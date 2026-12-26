@@ -935,7 +935,7 @@
         <span id="m2-header-badge" class="engine-pill engine-pill-m2" style="font-size: 10.5px; font-weight: 700; padding: 2px 8px;">M2 • RAYNER 4H: ONLINE (20X)</span>
         <span id="kpi-regime-badge" class="badge-gold" style="font-size: 10.5px; padding: 2px 6px;">LATERAL</span>
         <span id="kpi-btc-bias" class="badge-gold" style="font-size: 10.5px; padding: 2px 6px;">FAROL BTC: SYNC</span>
-        <span id="kpi-laya-news-badge" onclick="setEngineViewMode('both'); switchLayaTab('news');" class="badge-up" style="font-size: 10px; padding: 2px 7px; cursor: pointer;" title="Escudo de Notícias Cripto/Macro (Laya System 1) — clique para ver manchetes">LAYA NEWS: NORMAL</span>
+        <span id="kpi-laya-news-badge" onclick="openLayaThoughtModal()" class="badge-up" style="font-size: 10px; padding: 2px 7px; cursor: pointer;" title="Abrir Central Laya System 1 & Escudo de Notícias Cripto/Macro">LAYA NEWS: NORMAL</span>
       </div>
       <div style="display: flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); flex-wrap: wrap;">
         <span class="clean-hide-item">ADX: <b id="kpi-adx" style="color: #fff;">--</b></span>
@@ -4232,6 +4232,7 @@
 
     function renderLayaNewsSentinel(d) {
       if (!d) return;
+      window._lastLayaNewsData = d;
       const risk = String(d.risk_level || "NORMAL").toUpperCase();
       const cls = String(d.classifier || "STANDBY");
       const topBadge = document.getElementById("kpi-laya-news-badge");
@@ -4283,6 +4284,10 @@
           <div style="color:#EAECEF; font-size:9px; line-height:1.3; font-weight:600;">${safeTitle}</div>
         </a>`;
       }).join("");
+      const modal = document.getElementById("laya-thought-modal");
+      if (modal && modal.style.display === "flex") {
+        renderLayaThoughtModalContent(d);
+      }
     }
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -5419,161 +5424,135 @@
   }
 
   /* ==========================================================================
-     MODAL / BALÃO DE CONSCIÊNCIA COGNITIVA DA LAYA
+     CENTRAL LAYA SYSTEM 1 • ESCUDO DE NOTÍCIAS & COGNIÇÃO (V236)
      ========================================================================== */
+  function renderLayaThoughtModalContent(newsData) {
+    const body = document.getElementById("laya-thought-modal-body");
+    const riskPill = document.getElementById("laya-modal-risk-pill");
+    if (!body) return;
+
+    const d = newsData || window._lastLayaNewsData || {};
+    const risk = String(d.risk_level || "NORMAL").toUpperCase();
+    const cls = String(d.classifier || "LAYA SYSTEM 1");
+    const counts = d.counts || { CRITICAL_SHOCK: 0, BEARISH_PRESSURE: 0, BULLISH_CATALYST: 0, NEUTRAL_NOISE: 0 };
+    const items = Array.isArray(d.headlines) ? d.headlines : [];
+
+    if (riskPill) {
+      if (risk === "BLACK_SWAN_PAUSE") {
+        riskPill.textContent = "RISCO: CHOQUE (PAUSA 30M)";
+        riskPill.className = "badge-down";
+      } else if (risk === "ALERTA") {
+        riskPill.textContent = "RISCO: ALERTA";
+        riskPill.className = "badge-gold";
+      } else {
+        riskPill.textContent = "RISCO: NORMAL";
+        riskPill.className = "badge-up";
+      }
+    }
+
+    const newsCardsHtml = items.length === 0
+      ? `<div style="grid-column: 1 / -1; text-align: center; padding: 28px 12px; color: #848E9C; background: #0B0E11; border: 1px dashed #262626; border-radius: 6px;">
+           Nenhuma manchete carregada ainda. Clique em <b style="color:#0ECB81;">ESCANEAR NOTÍCIAS</b> acima para ler CoinDesk, Cointelegraph e Decrypt agora.
+         </div>`
+      : items.map(h => {
+          const imp = String(h.impact || "NEUTRAL_NOISE");
+          const confPct = Math.round(Number(h.confidence || 0) * 100);
+          const bsPct = Math.round(Number(h.black_swan_prob || 0) * 100);
+          let tag = "NEUTRO";
+          let col = "#848E9C";
+          let bg = "rgba(132,142,156,0.12)";
+          if (imp === "CRITICAL_SHOCK") { tag = "CHOQUE CRÍTICO"; col = "#FF1744"; bg = "rgba(255,23,68,0.14)"; }
+          else if (imp === "BEARISH_PRESSURE") { tag = "PRESSÃO BEAR"; col = "#F6465D"; bg = "rgba(246,70,93,0.12)"; }
+          else if (imp === "BULLISH_CATALYST") { tag = "CATALISADOR BULL"; col = "#0ECB81"; bg = "rgba(14,203,129,0.12)"; }
+          const safeLink = h.link || "#";
+          const safeTitle = String(h.title || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          const safeSummary = String(h.summary || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          const pubDate = h.published_iso ? new Date(h.published_iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "--";
+          return `
+            <a href="${safeLink}" target="_blank" rel="noopener noreferrer" style="display:flex; flex-direction:column; justify-content:space-between; gap:8px; text-decoration:none; background:#0B0E11; border:1px solid #22262e; border-left:3px solid ${col}; padding:12px 14px; border-radius:6px; transition: border-color 0.15s ease;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+                  <span style="color:${col}; background:${bg}; border:1px solid ${col}44; padding:2px 7px; border-radius:999px; font-weight:800; font-size:9px; letter-spacing:0.04em;">${tag} • ${confPct}%</span>
+                  <span style="color:#848E9C; font-size:9.5px;">${h.source || "RSS"} • ${pubDate}</span>
+                </div>
+                <div style="color:#F5F5F5; font-size:12.5px; line-height:1.4; font-weight:700; margin-bottom:5px; font-family: var(--font-sans, sans-serif);">${safeTitle}</div>
+                ${safeSummary ? `<div style="color:#9ca3af; font-size:10.5px; line-height:1.45; font-family: var(--font-sans, sans-serif); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${safeSummary}</div>` : ""}
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #1a1d24; padding-top:6px; font-size:9.5px;">
+                <span style="color:#848E9C;">PROBABILIDADE CISNE NEGRO: <b style="color:${bsPct >= 70 ? '#FF1744' : '#EAECEF'};">${bsPct}%</b></span>
+                <span style="color:#60a5fa; font-weight:700;">LER MATÉRIA ↗</span>
+              </div>
+            </a>`;
+        }).join("");
+
+    body.innerHTML = `
+      <!-- 1. O que a Laya faz na V236 (3 Pilares Reais) -->
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+        <div style="background: #0B0E11; border: 1px solid #22262e; border-top: 2px solid #0ECB81; padding: 11px 13px; border-radius: 6px;">
+          <div style="color: #0ECB81; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 4px;">FRENTE 1 • NEWS SENTINEL (RSS)</div>
+          <div style="color: #EAECEF; font-size: 11px; font-weight: 700; margin-bottom: 3px;">Escudo Anti-Cisne Negro</div>
+          <div style="color: #848E9C; font-size: 10px; line-height: 1.4; font-family: var(--font-sans, sans-serif);">Monitora CoinDesk, Cointelegraph e Decrypt a cada 5 min. Hacks, insolvências ou choques macro armam pausa protetiva de 30 min.</div>
+        </div>
+        <div style="background: #0B0E11; border: 1px solid #22262e; border-top: 2px solid #60a5fa; padding: 11px 13px; border-radius: 6px;">
+          <div style="color: #60a5fa; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 4px;">FRENTE 2 • ROTEADOR HERMES</div>
+          <div style="color: #EAECEF; font-size: 11px; font-weight: 700; margin-bottom: 3px;">System 1 Determinístico (v0.4.31)</div>
+          <div style="color: #848E9C; font-size: 10px; line-height: 1.4; font-family: var(--font-sans, sans-serif);">Classifica intenções de texto no chat do Hermes usando <code>laya-multilingual</code> sem gerar alucinações ou gastar tokens externos.</div>
+        </div>
+        <div style="background: #0B0E11; border: 1px solid #22262e; border-top: 2px solid #ff7a17; padding: 11px 13px; border-radius: 6px;">
+          <div style="color: #ff7a17; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 4px;">FRENTE 3 • GOVERNANÇA DUAL-ENGINE</div>
+          <div style="color: #EAECEF; font-size: 11px; font-weight: 700; margin-bottom: 3px;">Proteção Externa para M1 + M2</div>
+          <div style="color: #848E9C; font-size: 10px; line-height: 1.4; font-family: var(--font-sans, sans-serif);">Enquanto M1 (Titan 2H) e M2 (Rayner 4H ELITE 11) operam 100% no quantitativo, a Laya vigia choques de manchete fora do gráfico.</div>
+        </div>
+      </div>
+
+      <!-- 2. Termômetro de Sentimento (4 KPIs) -->
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+        <div style="background: #14171d; border: 1px solid #22262e; border-radius: 6px; padding: 9px 12px;">
+          <span style="color: #848E9C; font-size: 9px; display: block;">CHOQUES CRÍTICOS</span>
+          <b style="color: #FF1744; font-size: 18px;">${counts.CRITICAL_SHOCK || 0}</b>
+        </div>
+        <div style="background: #14171d; border: 1px solid #22262e; border-radius: 6px; padding: 9px 12px;">
+          <span style="color: #848E9C; font-size: 9px; display: block;">PRESSÃO BEAR</span>
+          <b style="color: #F6465D; font-size: 18px;">${counts.BEARISH_PRESSURE || 0}</b>
+        </div>
+        <div style="background: #14171d; border: 1px solid #22262e; border-radius: 6px; padding: 9px 12px;">
+          <span style="color: #848E9C; font-size: 9px; display: block;">CATALISADORES BULL</span>
+          <b style="color: #0ECB81; font-size: 18px;">${counts.BULLISH_CATALYST || 0}</b>
+        </div>
+        <div style="background: #14171d; border: 1px solid #22262e; border-radius: 6px; padding: 9px 12px;">
+          <span style="color: #848E9C; font-size: 9px; display: block;">RUÍDO NEUTRO</span>
+          <b style="color: #EAECEF; font-size: 18px;">${counts.NEUTRAL_NOISE || 0}</b>
+        </div>
+      </div>
+
+      <!-- 3. Feed Amplo de Manchetes Classificadas -->
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="color: #EAECEF; font-size: 11px; font-weight: 800; letter-spacing: 0.05em;">RADAR DE MANCHETES AO VIVO (${items.length})</span>
+          <span style="color: #848E9C; font-size: 9.5px;">CLASSIFICADOR: <b style="color:#EAECEF;">${cls}</b>${d.last_latency_ms ? ` • ${d.last_latency_ms}ms` : ""}</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(410px, 1fr)); gap: 10px;">
+          ${newsCardsHtml}
+        </div>
+      </div>
+    `;
+  }
+
   function openLayaThoughtModal(slot = null) {
     const modal = document.getElementById("laya-thought-modal");
-    const body = document.getElementById("laya-thought-modal-body");
-    if (!modal || !body) return;
-
-    let targetSlot = slot;
-    if (!targetSlot && window._activeSlotsData && window._activeSlotsData.length > 0) {
-      targetSlot = window._activeSlotsData[0];
-    }
-
-    if (targetSlot) {
-      const isLong = (targetSlot.side || '').toUpperCase() === 'BUY' || (targetSlot.side || '').toUpperCase() === 'LONG';
-      const cleanSym = (targetSlot.symbol || '').replace('-USDT-SWAP', '').replace('-SWAP', '').replace('-', '');
-      const meta = targetSlot.contract_meta || {};
-      const flash = targetSlot.flash_state || {};
-      const exitG = targetSlot.exit_guardian || {};
-      const isProt = (targetSlot.is_protected !== undefined) ? targetSlot.is_protected : (isLong ? (Number(targetSlot.current_stop || 0) >= Number(targetSlot.entry_price || 0)) : (Number(targetSlot.current_stop || 0) <= Number(targetSlot.entry_price || 0)));
-      const isBE = isProt && (Math.abs(Number(targetSlot.current_stop || 0) - Number(targetSlot.entry_price || 0)) / (Number(targetSlot.entry_price) || 1) <= 0.005 || targetSlot.protection_status === 'BREAKEVEN');
-      const isTrail = isProt && !isBE;
-
-      const pnl = Number(targetSlot.pnl_percent || 0);
-      const pnlColor = pnl >= 0 ? '#0ECB81' : '#F6465D';
-      const pnlSign = pnl >= 0 ? '+' : '';
-
-      body.innerHTML = `
-        <!-- Header da Posição Ativa -->
-        <div style="background: #0B0E11; border: 1.5px solid ${isProt ? '#00F0FF' : '#2B3139'}; padding: 12px 14px; border-radius: 4px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <b style="font-size: 18px; color: #FFF; letter-spacing: 0.05em;">${cleanSym}</b>
-            <span style="font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 3px; background: ${isLong ? 'rgba(14,203,129,0.2)' : 'rgba(246,70,93,0.2)'}; border: 1.5px solid ${isLong ? '#0ECB81' : '#F6465D'}; color: ${isLong ? '#0ECB81' : '#F6465D'};">
-              ${isLong ? '▲ LONG' : '▼ SHORT'} ${targetSlot.leverage || 20}X
-            </span>
-            <span class="${isBE ? 'badge-cyan' : (isTrail ? 'badge-up' : 'badge-gold')}" style="font-size: 9.5px; font-weight: 800; padding: 2px 7px;">
-              ${isBE ? 'BREAKEVEN ATIVADO (RISCO ZERO)' : (isTrail ? 'TRAILING STOP ATIVO' : 'DEFESA INICIAL')}
-            </span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 14px; font-size: 11px;">
-            <div><span style="color:#848E9C; font-size: 9px; display:block;">ENTRADA</span><b style="color:#FFF;">$${formatPriceSmart(targetSlot.entry_price)}</b></div>
-            <div><span style="color:#848E9C; font-size: 9px; display:block;">ATUAL</span><b style="color:#FFF;">$${formatPriceSmart(targetSlot.current_price || targetSlot.entry_price)}</b></div>
-            <div><span style="color:#848E9C; font-size: 9px; display:block;">STOP ATUAL</span><b style="color:${isBE ? '#00F0FF' : (isTrail ? '#0ECB81' : '#F6465D')};">$${formatPriceSmart(targetSlot.current_stop)}</b></div>
-            <div><span style="color:#848E9C; font-size: 9px; display:block;">ROI</span><b style="color:${pnlColor}; font-size: 13px;">${pnlSign}${pnl.toFixed(2)}%</b></div>
-          </div>
-        </div>
-
-        <!-- Seção 1: Racional Tático de Entrada -->
-        <div style="background: #181C24; border: 1px solid #2B3139; border-left: 3px solid var(--accent-gold); padding: 12px 14px; border-radius: 4px;">
-          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
-            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FCD535" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-            <b style="color: #FCD535; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;">Racional Cognitivo de Entrada (Fusão Águia-Encryptos)</b>
-          </div>
-          <p style="font-size: 11px; line-height: 1.5; color: #EAECEF; margin: 0 0 10px 0; background: #0B0E11; padding: 8px 10px; border-radius: 3px; border: 1px solid #20242C;">
-            ${targetSlot.rationale || targetSlot.pensamento || meta.rationale || "Setup estrutural validado: SMA 8 x SMA 21 no 2H alinhada, rejeição 5M e robôs de expansão ativos."}
-          </p>
-          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 9.5px;">
-            <div style="background: #0B0E11; padding: 6px; border: 1px solid #2B3139; border-radius: 2px;">
-              <span style="color:#848E9C; display:block; font-size: 8px;">RETRAÇÃO 2H</span>
-              <b style="color:#0ECB81;">ALINHADA (SMA 8/21)</b>
-            </div>
-            <div style="background: #0B0E11; padding: 6px; border: 1px solid #2B3139; border-radius: 2px;">
-              <span style="color:#848E9C; display:block; font-size: 8px;">ANTI-SQUEEZE (LSR)</span>
-              <b style="color:#00F0FF;">${meta.lsr ? Number(meta.lsr).toFixed(2) : '1.00'} (SEGURO)</b>
-            </div>
-            <div style="background: #0B0E11; padding: 6px; border: 1px solid #2B3139; border-radius: 2px;">
-              <span style="color:#848E9C; display:block; font-size: 8px;">EXPANSÃO 1C-EXP</span>
-              <b style="color:#FCD535;">30 (ROBÔS ON)</b>
-            </div>
-            <div style="background: #0B0E11; padding: 6px; border: 1px solid #2B3139; border-radius: 2px;">
-              <span style="color:#848E9C; display:block; font-size: 8px;">CONVICÇÃO LAYA</span>
-              <b style="color:#E1BEE7;">${meta.laya_decision || 'SELL (92%)'}</b>
-            </div>
-          </div>
-        </div>
-
-        <!-- Seção 2: Exit Guardian & Blindagem de Risco (Frente 1) -->
-        <div style="background: #181C24; border: 1px solid #2B3139; border-left: 3px solid ${isProt ? '#00F0FF' : '#FF1744'}; padding: 12px 14px; border-radius: 4px;">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${isProt ? '#00F0FF' : '#FF1744'}" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <b style="color: ${isProt ? '#00F0FF' : '#FFF'}; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;">Exit Guardian • Blindagem de Risco (Frente 1)</b>
-            </div>
-            <span class="${isProt ? 'badge-cyan' : 'badge-gold'}" style="font-size: 9px; font-weight: 800;">
-              ${isProt ? 'CAPITAL 100% BLINDADO' : 'RISCO CONTROLADO (-1.25%)'}
-            </span>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 9.5px;">
-            <div style="background: #0B0E11; padding: 8px; border: 1px solid #2B3139; border-radius: 2px;">
-              <span style="color:#848E9C; display:block; font-size: 8px;">STATUS DO BREAKEVEN</span>
-              <b style="color: ${isBE ? '#00F0FF' : (isTrail ? '#0ECB81' : '#FCD535')};">
-                ${isBE ? 'ATIVADO (Garantia Taxas OKX)' : (isTrail ? 'SUPERADO (Trailing Ativo)' : 'ARMADO (Gatilho +10% ROI)')}
-              </b>
-            </div>
-            <div style="background: #0B0E11; padding: 8px; border: 1px solid #2B3139; border-radius: 2px;">
-              <span style="color:#848E9C; display:block; font-size: 8px;">PANIC CUT PREVENTIVO</span>
-              <b style="color:#0ECB81;">DESLIGADO (Sem reversão 5M)</b>
-            </div>
-            <div style="background: #0B0E11; padding: 8px; border: 1px solid #2B3139; border-radius: 2px;">
-              <span style="color:#848E9C; display:block; font-size: 8px;">ESCADINHA DE LUCRO</span>
-              <b style="color:#FFF;">${flash.active_level || exitG.active_level || 'LUCRO_CURTO_SCALP'}</b>
-            </div>
-          </div>
-        </div>
-
-        <!-- Seção 3: Consenso Hermes e Reflexo de Par (Frentes 2 e 3) -->
-        <div style="background: #181C24; border: 1px solid #2B3139; border-left: 3px solid #B388FF; padding: 12px 14px; border-radius: 4px;">
-          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
-            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B388FF" stroke-width="2.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-            <b style="color: #B388FF; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;">Consenso Hermes ⇄ Laya & Reflexo de Par (Frentes 2 e 3)</b>
-          </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 9.5px;">
-            <div style="background: #0B0E11; padding: 8px; border: 1px solid #2B3139; border-radius: 2px;">
-              <span style="color:#848E9C; display:block; font-size: 8px;">ARBITRAGEM HERMES</span>
-              <b style="color:#0ECB81;">APROVADO POR CONSENSO (Score >= 80%)</b>
-              <span style="color:#848E9C; display:block; font-size: 8px; margin-top:3px;">Arbitragem confirmou confluência com fluxo macro.</span>
-            </div>
-            <div style="background: #0B0E11; padding: 8px; border: 1px solid #2B3139; border-radius: 2px;">
-              <span style="color:#848E9C; display:block; font-size: 8px;">MEMÓRIA EPISÓDICA (TRADE REFLEX)</span>
-              <b style="color:#FCD535;">BIAS POSITIVO (+6 pts)</b>
-              <span style="color:#848E9C; display:block; font-size: 8px; margin-top:3px;">Par com histórico recente vencedor no ciclo atual.</span>
-            </div>
-          </div>
-        </div>
-      `;
-    } else {
-      // Nenhum trade aberto no momento — mostra o status de prontidão e varredura
-      body.innerHTML = `
-        <div style="background: #0B0E11; border: 1px solid #2B3139; padding: 24px; border-radius: 4px; text-align: center;">
-          <div style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: rgba(252, 213, 53, 0.1); border: 1.5px solid var(--accent-gold); margin-bottom: 12px;">
-            <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="solving" data-size="24" data-color="#FCD535" width="24" height="24" style="width:24px;height:24px;"></canvas>
-          </div>
-          <h4 style="color: #FFF; font-size: 14px; margin: 0 0 6px 0; letter-spacing: 0.05em;">VARREDURA COGNITIVA EM CURSO</h4>
-          <p style="color: #848E9C; font-size: 11px; margin: 0 0 16px 0; max-width: 480px; margin-left: auto; margin-right: auto; line-height: 1.5;">
-            A Laya Soberana v0.4.22 está escaneando os 30 Titãs da OKX em tempo real. As 3 frentes de inteligência estão ativas e monitorando gatilhos de retração 2H.
-          </p>
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 540px; margin: 0 auto; font-size: 10px; text-align: left;">
-            <div style="background: #181C24; padding: 10px; border: 1px solid #2B3139; border-radius: 2px;">
-              <span style="color:#848E9C; display:block; font-size: 8px;">FRENTE 1: EXIT GUARDIAN</span>
-              <b style="color:#0ECB81;">ARMADO & VIGILANTE</b>
-            </div>
-            <div style="background: #181C24; padding: 10px; border: 1px solid #2B3139; border-radius: 2px;">
-              <span style="color:#848E9C; display:block; font-size: 8px;">FRENTE 2: ARBITRAGEM HERMES</span>
-              <b style="color:#00F0FF;">CONEXÃO RAG ATIVA</b>
-            </div>
-            <div style="background: #181C24; padding: 10px; border: 1px solid #2B3139; border-radius: 2px;">
-              <span style="color:#848E9C; display:block; font-size: 8px;">FRENTE 3: TRADE REFLEX</span>
-              <b style="color:#FCD535;">PONTUAÇÕES CALIBRADAS</b>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
+    if (!modal) return;
+    renderLayaThoughtModalContent(window._lastLayaNewsData || null);
     modal.style.display = "flex";
+    fetchLayaNewsSentinel();
   }
+
+  async function triggerLayaNewsScanFromModal() {
+    const btn = document.getElementById("btn-laya-modal-scan");
+    if (btn) { btn.textContent = "LENDO FEEDS..."; btn.disabled = true; }
+    await triggerLayaNewsScan();
+    if (btn) { btn.textContent = "ESCANEAR NOTÍCIAS"; btn.disabled = false; }
+  }
+  window.triggerLayaNewsScanFromModal = triggerLayaNewsScanFromModal;
 
   function closeLayaThoughtModal() {
     const modal = document.getElementById("laya-thought-modal");
@@ -5590,29 +5569,33 @@
 
   </script>
 
-  <!-- MODAL / BALÃO DE CONSCIÊNCIA COGNITIVA DA LAYA -->
-  <div id="laya-thought-modal" style="display: none; position: fixed; inset: 0; background: rgba(5, 7, 10, 0.82); backdrop-filter: blur(8px); z-index: 100000; align-items: center; justify-content: center; padding: 16px;">
-    <div style="background: #12151B; border: 1.5px solid var(--accent-gold); border-radius: 6px; width: 720px; max-width: 96vw; max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(240, 185, 11, 0.25); overflow: hidden;">
+  <!-- CENTRAL LAYA SYSTEM 1 • ESCUDO DE NOTÍCIAS & COGNIÇÃO (V236) -->
+  <div id="laya-thought-modal" style="display: none; position: fixed; inset: 0; background: rgba(5, 7, 10, 0.86); backdrop-filter: blur(8px); z-index: 100000; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #101216; border: 1px solid #2c2f36; border-radius: 10px; width: 980px; max-width: 95vw; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.92); overflow: hidden;">
       
       <!-- Modal Header -->
-      <div style="background: #181C24; border-bottom: 1px solid #2B3139; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="solving" data-size="18" data-color="#FCD535" width="18" height="18" style="width:18px;height:18px;"></canvas>
-          <b style="color: #FFF; font-size: 13px; letter-spacing: 0.06em; font-family: var(--font-mono);">LAYA COGNITIVE CONSCIOUSNESS • MODERNBERT 149M</b>
-          <span class="badge-gold" style="font-size: 8.5px; padding: 2px 6px;">v0.4.22</span>
+      <div style="background: #14171d; border-bottom: 1px solid #22262e; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="solving" data-size="18" data-color="#0ECB81" width="18" height="18" style="width:18px;height:18px;"></canvas>
+          <b style="color: #FFF; font-size: 13px; letter-spacing: 0.05em; font-family: var(--font-mono);">LAYA SYSTEM 1 • ESCUDO DE NOTÍCIAS & COGNIÇÃO</b>
+          <span class="badge-cyan" style="font-size: 9px; padding: 2px 7px;">v0.4.31</span>
+          <span id="laya-modal-risk-pill" class="badge-up" style="font-size: 9px; padding: 2px 7px;">RISCO: NORMAL</span>
         </div>
-        <button onclick="closeLayaThoughtModal()" class="btn-ghost" style="padding: 2px 8px; font-size: 12px; font-weight: 900; color: #848E9C; border-color: #2B3139; cursor: pointer;">✕</button>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button id="btn-laya-modal-scan" onclick="triggerLayaNewsScanFromModal()" class="btn-ghost" style="padding: 4px 10px; font-size: 10px; font-weight: 800; color: #0ECB81; border-color: rgba(14,203,129,0.45); cursor: pointer;">ESCANEAR NOTÍCIAS</button>
+          <button onclick="closeLayaThoughtModal()" class="btn-ghost" style="padding: 2px 8px; font-size: 12px; font-weight: 900; color: #848E9C; border-color: #2B3139; cursor: pointer;">✕</button>
+        </div>
       </div>
 
       <!-- Modal Body -->
-      <div id="laya-thought-modal-body" style="padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; font-family: var(--font-mono);">
+      <div id="laya-thought-modal-body" style="padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; font-family: var(--font-mono);">
         <!-- Conteúdo dinâmico injetado via JS -->
       </div>
 
       <!-- Modal Footer -->
-      <div style="background: #181C24; border-top: 1px solid #2B3139; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;">
-        <span style="font-size: 9px; color: #848E9C; font-family: var(--font-mono);">PROTOCOLO INSTITUCIONAL 1CRYPTEN • RESIDENT CHECKPOINT PYTORCH</span>
-        <button onclick="closeLayaThoughtModal()" class="btn-gold" style="padding: 5px 14px; font-size: 11px; font-weight: 800; cursor: pointer;">FECHAR</button>
+      <div style="background: #14171d; border-top: 1px solid #22262e; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between;">
+        <span style="font-size: 9.5px; color: #848E9C; font-family: var(--font-mono);">1CRYPTEN V236 • LAYA-MULTILINGUAL SYSTEM 1 + NEWS SENTINEL (RSS 5MIN)</span>
+        <button onclick="closeLayaThoughtModal()" class="btn-gold" style="padding: 5px 16px; font-size: 11px; font-weight: 800; cursor: pointer;">FECHAR</button>
       </div>
 
     </div>
