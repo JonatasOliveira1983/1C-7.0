@@ -429,7 +429,13 @@ if mcp is not None:
             with open(path, "r", encoding="utf-8") as f:
                 return {"status": "running", **_json.load(f)}
 
-        logger.info("[MCP] 17 ferramentas oficiais do 1Crypten registradas no MCP Server (incluindo Motor #2 Rayner 4H ELITE 11, Laya Sovereign Intelligence, OpenViking & Liquidity Zones).")
+        @mcp.tool()
+        async def get_laya_news_sentinel() -> Dict[str, Any]:
+            """Retorna o estado ao vivo do Escudo de Noticias Cripto/Macro (Laya System 1): nivel de risco (NORMAL/ALERTA/BLACK_SWAN_PAUSE) e manchetes classificadas."""
+            from services.laya_news_sentinel import laya_news_sentinel
+            return laya_news_sentinel.get_status()
+
+        logger.info("[MCP] 18 ferramentas oficiais do 1Crypten registradas no MCP Server (incluindo Motor #2 Rayner 4H ELITE 11, Laya News Sentinel, OpenViking & Liquidity Zones).")
     except Exception as _e_reg:
         logger.warning(f"[MCP-WARN] Failed to register tools on MCP Server: {_e_reg}")
 
@@ -463,7 +469,8 @@ def get_asgi_app():
                             {"name": "viking_search", "description": "Searches rules, cases and patterns in OpenViking context database."},
                             {"name": "viking_commit_lesson", "description": "Persists an episodic memory lesson to OpenViking and Obsidian Vault."},
                             {"name": "get_liquidity_zones_heatmap", "description": "Returns 2D liquidation heatmap, whale magnets and 3-zone Encryptos classification (Hunt, Dead Zone, Exhaustion)."},
-                            {"name": "get_motor2_rayner4h_status", "description": "Returns live state of Motor #2 (Rayner 4H Snowball ELITE 11, 10x/20x/50x dynamic leverage, open positions and 4H RSI10 radar)."}
+                            {"name": "get_motor2_rayner4h_status", "description": "Returns live state of Motor #2 (Rayner 4H Snowball ELITE 11, 10x/20x/50x dynamic leverage, open positions and 4H RSI10 radar)."},
+                            {"name": "get_laya_news_sentinel", "description": "Returns real-time crypto/macro news guardrail state classified by Laya System 1 (NORMAL, ALERTA, BLACK_SWAN_PAUSE) and recent headlines."}
                         ]
                     })
                 _mcp_asgi_app.routes.append(Route("/tools", _list_tools_endpoint, methods=["GET"]))

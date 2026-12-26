@@ -81,8 +81,8 @@
         <div style="display: flex; align-items: center; gap: 10px;">
           <div class="wise-brand-mark"></div>
           <div>
-            <div class="sh-brand-name">1CRYPTEN <span class="sh-version-pill">V230</span></div>
-            <div class="sh-brand-sub">Titan Sovereign OS</div>
+            <div class="sh-brand-name">1CRYPTEN <span class="sh-version-pill">V235</span></div>
+            <div class="sh-brand-sub">Dual-Engine Sovereign OS</div>
           </div>
         </div>
         <button onclick="window.toggleSidebar()" class="sh-close-btn" title="Fechar Menu">
@@ -125,7 +125,12 @@
         <div id="vitals-strip" style="padding: 6px 14px; display: flex; flex-direction: column; gap: 6px;">
           <div class="sh-vital-item">
             <span class="sh-vital-dot" data-vital="laya"></span>
-            <span class="sh-vital-label">Titan Engine &amp; Radar</span>
+            <span class="sh-vital-label">M1 • Titan 2H &amp; Radar</span>
+            <span class="sh-vital-state">ATIVO</span>
+          </div>
+          <div class="sh-vital-item">
+            <span class="sh-vital-dot" data-vital="rayner" style="background:#60a5fa;"></span>
+            <span class="sh-vital-label">M2 • Rayner 4H (ELITE 11)</span>
             <span class="sh-vital-state">ATIVO</span>
           </div>
           <div class="sh-vital-item">
@@ -149,10 +154,10 @@
       <div class="sh-sidebar-foot">
         <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px;">
           <span>PORTA 8085</span>
-          <span style="color: var(--green); font-weight: 700;">WISE SYSTEM</span>
+          <span style="color: var(--green); font-weight: 700;">GROK / XAI</span>
         </div>
         <div style="font-family: var(--font-mono); font-size: 9px; color: var(--text-dim);">
-          1Crypten V230 • 50X Cross Margin
+          1Crypten V235 • Dual-Engine M1+M2
         </div>
       </div>
     `;
@@ -171,7 +176,7 @@
           <a href="/" style="display: flex; align-items: center; gap: 8px; text-decoration: none;">
             <div class="wise-brand-mark"></div>
             <span class="wise-brand-title">1CRYPTEN</span>
-            <span class="sh-version-pill">V230</span>
+            <span class="sh-version-pill">V235</span>
           </a>
         </div>
 

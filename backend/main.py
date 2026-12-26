@@ -602,6 +602,20 @@ async def lifespan(app: FastAPI):
             except Exception as swing_err:
                 logger.error(f"Falha ao iniciar Sandbox Swing Service: {swing_err}")
 
+            # [V236-LAYA-NEWS-SENTINEL] Loop leve do Escudo de Noticias Cripto & Macro (Laya System 1)
+            async def _laya_news_sentinel_loop():
+                await asyncio.sleep(6)
+                from services.laya_news_sentinel import laya_news_sentinel
+                while True:
+                    try:
+                        await laya_news_sentinel.scan_once(allow_neural=True)
+                    except Exception as _ln_err:
+                        logger.warning(f"[LAYA-NEWS] Falha no ciclo RSS/Laya: {_ln_err}")
+                    await asyncio.sleep(300)
+
+            asyncio.create_task(_laya_news_sentinel_loop())
+            logger.info("[LAYA-NEWS] Escudo de Noticias System 1 (RSS + Laya Neural) agendado (ciclo 5min).")
+
             logger.info("✅ All background services started successfully!")
         except Exception as e:
             logger.error(f"FATAL Startup Error: {e}", exc_info=True)
@@ -844,6 +858,14 @@ try:
     logger.info("[RAYNER-4H] Rota /api/v1/rayner-4h/status registrada com sucesso.")
 except Exception as _e_r4h:
     logger.error(f"Erro ao registrar rotas do Rayner4HSnowballEngine: {_e_r4h}")
+
+# [V236-LAYA-NEWS] Rotas do Escudo de Noticias Cripto & Macro (Laya System 1)
+try:
+    from routes.laya_news_routes import router as laya_news_router
+    app.include_router(laya_news_router)
+    logger.info("[LAYA-NEWS] Rotas /api/v1/laya/news-sentinel registradas com sucesso.")
+except Exception as _e_lnr:
+    logger.error(f"Erro ao registrar rotas do LayaNewsSentinel: {_e_lnr}")
 
 
 # [V148-V172] High-Performance Universal Candles Proxy (Persistent Pool + Binance Fallback)

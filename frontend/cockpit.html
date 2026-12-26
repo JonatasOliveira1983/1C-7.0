@@ -926,28 +926,20 @@
   <!-- Main Container -->
   <main id="cockpit-main" class="cockpit-panoramic-main">
 
-    <!-- LAYA SOVEREIGN SYSTEM BANNER & TELEMETRIA TÁTICA HUD -->
+    <!-- DUAL-ENGINE SOVEREIGN SYSTEM BANNER -->
     <div class="cockpit-banner-row" style="display: flex; align-items: center; justify-content: space-between; background: #181A20; border: 1px solid #2B3139; border-left: 3px solid var(--accent-gold); padding: 7px 14px; margin-bottom: 8px; border-radius: 4px; flex-wrap: wrap; gap: 8px;">
-      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
         <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="solving" data-size="20" data-color="#FCD535" width="20" height="20" style="width:20px;height:20px;"></canvas>
         <span style="font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.5px; color: #fff;">1CRYPTEN COCKPIT</span>
-        <span class="clean-hide-item" class="badge-gold" style="font-size: 10.5px; font-weight: 700; padding: 2px 6px;">V224 SOBERANA</span>
-        <span id="laya-header-badge" class="badge-cyan" style="font-size: 11.5px; font-weight: 700; padding: 2px 8px;">TITAN ENGINE • ONLINE (AUTÔNOMO)</span>
-        <span id="kpi-regime-badge" class="badge-gold" style="font-size: 11px; padding: 2px 6px;">LATERAL</span>
-        <span id="kpi-btc-bias" class="badge-up" style="font-size: 11px; padding: 2px 6px;">BTC NEUTRO</span>
+        <span id="laya-header-badge" class="engine-pill engine-pill-m1" style="font-size: 10.5px; font-weight: 700; padding: 2px 8px;">M1 • TITAN 2H: ONLINE (50X)</span>
+        <span id="m2-header-badge" class="engine-pill engine-pill-m2" style="font-size: 10.5px; font-weight: 700; padding: 2px 8px;">M2 • RAYNER 4H: ONLINE (20X)</span>
+        <span id="kpi-regime-badge" class="badge-gold" style="font-size: 10.5px; padding: 2px 6px;">LATERAL</span>
+        <span id="kpi-btc-bias" class="badge-gold" style="font-size: 10.5px; padding: 2px 6px;">FAROL BTC: SYNC</span>
+        <span id="kpi-laya-news-badge" onclick="setEngineViewMode('both'); switchLayaTab('news');" class="badge-up" style="font-size: 10px; padding: 2px 7px; cursor: pointer;" title="Escudo de Notícias Cripto/Macro (Laya System 1) — clique para ver manchetes">LAYA NEWS: NORMAL</span>
       </div>
       <div style="display: flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); flex-wrap: wrap;">
-        <span class="clean-hide-item">ADX ORÁCULO: <b id="kpi-adx" style="color: #fff;">24.2</b></span>
-        <span style="color: #333;">|</span>
-        <span>TREND: <b id="kpi-btc-var" style="color: #fff;">+0.12%</b></span>
-        <span style="color: #333;">|</span>
-        <span class="clean-hide-item">GATING: <b id="kpi-gating" style="color: var(--accent-gold);">ESTÁVEL</b></span>
-        <span style="color: #333;">|</span>
-        <span class="clean-hide-item">KRONOS: <b id="kpi-kronos-score" style="color: #B388FF;">50.0 PTS</b> <span style="font-size: 10px; color: #888;">(AAAI 2026)</span></span>
-        <span style="color: #333;">|</span>
-        <span class="clean-hide-item">NEVER GIVE BACK: <b style="color: #0ECB81;">ARMADO (5 ESCADINHAS)</b></span>
-        <span style="color: #333;">|</span>
-        <span class="clean-hide-item">RADAR: <b style="color: #fff;">OKX RUBIK</b></span>
+        <span class="clean-hide-item">ADX: <b id="kpi-adx" style="color: #fff;">--</b></span>
+        <span>BTC 2H: <b id="kpi-btc-var" style="color: #fff;">+0.00%</b></span>
         <span style="color: #333;">|</span>
         <span id="cockpit-clock" style="color: #aaa;">--:--:--</span>
       </div>
@@ -970,7 +962,6 @@
               <button id="btn-chart-solo" class="btn-ghost" style="padding: 4px 8px; font-size: 10px;" onclick="setChartGridMode('solo')">SOLO (1)</button>
               <button id="btn-chart-dual" class="btn-ghost" style="padding: 4px 8px; font-size: 10px;" onclick="setChartGridMode('dual')">DUAL (2)</button>
               <button id="btn-chart-quad" class="btn-gold" style="padding: 4px 8px; font-size: 10px;" onclick="setChartGridMode('quad')">QUAD (4)</button>
-              <button class="btn-ghost" style="padding: 4px 8px; font-size: 10px; color: #FF1744; border-color: #551010; margin-left: 6px;" onclick="openResetModal()" title="Limpa todo o histórico e restaura a banca para $100,000.00 pristine">RESET BANCA ($100K)</button>
             </div>
           </div>
 
@@ -982,18 +973,18 @@
                 <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
                   <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="weaving" data-size="16" data-color="#FCD535" width="16" height="16" style="width:16px;height:16px;"></canvas>
                   <span id="chart-header-badge-0" class="badge-gold" style="font-size: 9px; padding: 2px 5px;">G1 • BTC (2H)</span>
-                  <input id="chart-sym-0" class="input-lamborghini font-mono" style="padding: 1px 4px; font-size: 10px; width: 75px; text-transform: uppercase;" value="BTCUSDT" onchange="updateChart(0)">
+                  <input id="chart-sym-0" class="input-lamborghini font-mono" style="padding: 1px 4px; font-size: 10px; width: 62px; text-transform: uppercase;" value="BTCUSDT" onchange="updateChart(0)">
                   <span id="chart-laya-badge-0" class="badge-cyan" style="font-size: 8px; padding: 2px 4px; font-weight: 700;">LAYA: SCAN</span>
-                  <span id="chart-kronos-badge-0" style="font-size: 8px; font-family: var(--font-mono); color: #B388FF; padding: 1px 4px; background: rgba(179,136,255,0.08); border: 1px solid rgba(179,136,255,0.3); border-radius: 2px;" title="Kronos AI Transformer Projection">❖ K: --</span>
                   <span id="chart-flow-badge-0" style="font-size: 8px; font-family: var(--font-mono); color: #8899aa; padding: 1px 4px; background: #070a0e; border: 1px solid #141c26; border-radius: 2px;" title="Fluxo Institucional OKX Rubik">LSR: --</span>
                 </div>
                 <div style="display: flex; gap: 2px; align-items: center; flex-shrink: 0;">
-                  <button id="btn-tf-0-1" class="btn-ghost btn-tf" data-tf="1" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(0, '1')">1M</button>
-                  <button id="btn-tf-0-5" class="btn-ghost btn-tf" data-tf="5" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(0, '5')">5M</button>
-                  <button id="btn-tf-0-15" class="btn-ghost btn-tf" data-tf="15" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(0, '15')">15M</button>
-                  <button id="btn-tf-0-30" class="btn-ghost btn-tf" data-tf="30" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(0, '30')">30M</button>
-                  <button id="btn-tf-0-60" class="btn-ghost btn-tf" data-tf="60" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(0, '60')">1H</button>
-                  <button id="btn-tf-0-120" class="btn-gold btn-tf" data-tf="120" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(0, '120')">2H</button>
+                  <button id="btn-tf-0-1" class="btn-ghost btn-tf" data-tf="1" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(0, '1')">1M</button>
+                  <button id="btn-tf-0-5" class="btn-ghost btn-tf" data-tf="5" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(0, '5')">5M</button>
+                  <button id="btn-tf-0-15" class="btn-ghost btn-tf" data-tf="15" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(0, '15')">15M</button>
+                  <button id="btn-tf-0-30" class="btn-ghost btn-tf" data-tf="30" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(0, '30')">30M</button>
+                  <button id="btn-tf-0-60" class="btn-ghost btn-tf" data-tf="60" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(0, '60')">1H</button>
+                  <button id="btn-tf-0-120" class="btn-gold btn-tf" data-tf="120" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(0, '120')">2H</button>
+                  <button id="btn-tf-0-240" class="btn-ghost btn-tf" data-tf="240" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(0, '240')">4H</button>
                   <span style="font-size: 7.5px; font-family: var(--font-mono); color: #8899aa; background: rgba(255,255,255,0.05); padding: 1px 4px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.08); margin-left: 2px;"><span style="color:#FFFFFF; font-weight:700;">● SMA 8</span> <span style="color:#F0B90B; font-weight:700; margin-left: 3px;">● SMA 21</span></span>
                 </div>
               </div>
@@ -1012,11 +1003,10 @@
                     <span id="hud-status-badge-0" class="badge-ghost" style="font-size: 8px; padding: 1px 3px; color: var(--text-muted);">RADAR ATIVO</span>
                     <span id="hud-live-price-0" style="color: #FFFFFF; font-weight: 800; font-size: 9.5px;">--</span>
                   </div>
-                  <div style="display: flex; gap: 6px; font-size: 8px; border-top: 1px solid #141c24; padding-top: 2px; flex-wrap: wrap;">
+                  <div id="hud-order-strip-0" style="display: none; gap: 6px; font-size: 8px; border-top: 1px solid #141c24; padding-top: 2px; flex-wrap: wrap;">
                     <span style="color: #FFC000;">ENTRADA: <b id="hud-entry-txt-0" style="color: #FFF;">--</b></span>
                     <span style="color: #00E676;">ALVO: <b id="hud-target-txt-0" style="color: #00E676;">--</b></span>
                     <span style="color: #FF1744;">STOP: <b id="hud-stop-txt-0" style="color: #FF1744;">--</b></span>
-                    <span style="color: #B388FF;">❖ KRONOS: <b id="hud-kronos-txt-0" style="color: #D1C4E9;">--</b></span>
                   </div>
                 </div>
               </div>
@@ -1027,19 +1017,19 @@
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-shrink: 0; min-height: 26px; gap: 4px; overflow-x: auto; white-space: nowrap;">
                 <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
                   <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="weaving" data-size="16" data-color="#FCD535" width="16" height="16" style="width:16px;height:16px;"></canvas>
-                  <span id="chart-header-badge-1" class="badge-gold" style="font-size: 9px; padding: 2px 5px;">G2 • BTC (2H)</span>
-                  <input id="chart-sym-1" class="input-lamborghini font-mono" style="padding: 1px 4px; font-size: 10px; width: 75px; text-transform: uppercase;" value="BTCUSDT" onchange="updateChart(1)">
+                  <span id="chart-header-badge-1" class="badge-gold" style="font-size: 9px; padding: 2px 5px;">G2 • ETH (2H)</span>
+                  <input id="chart-sym-1" class="input-lamborghini font-mono" style="padding: 1px 4px; font-size: 10px; width: 62px; text-transform: uppercase;" value="ETHUSDT" onchange="updateChart(1)">
                   <span id="chart-laya-badge-1" class="badge-cyan" style="font-size: 8px; padding: 2px 4px; font-weight: 700;">LAYA: SCAN</span>
-                  <span id="chart-kronos-badge-1" style="font-size: 8px; font-family: var(--font-mono); color: #B388FF; padding: 1px 4px; background: rgba(179,136,255,0.08); border: 1px solid rgba(179,136,255,0.3); border-radius: 2px;" title="Kronos AI Transformer Projection">❖ K: --</span>
                   <span id="chart-flow-badge-1" style="font-size: 8px; font-family: var(--font-mono); color: #8899aa; padding: 1px 4px; background: #070a0e; border: 1px solid #141c26; border-radius: 2px;" title="Fluxo Institucional OKX Rubik">LSR: --</span>
                 </div>
                 <div style="display: flex; gap: 2px; align-items: center; flex-shrink: 0;">
-                  <button id="btn-tf-1-1" class="btn-ghost btn-tf" data-tf="1" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(1, '1')">1M</button>
-                  <button id="btn-tf-1-5" class="btn-ghost btn-tf" data-tf="5" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(1, '5')">5M</button>
-                  <button id="btn-tf-1-15" class="btn-ghost btn-tf" data-tf="15" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(1, '15')">15M</button>
-                  <button id="btn-tf-1-30" class="btn-ghost btn-tf" data-tf="30" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(1, '30')">30M</button>
-                  <button id="btn-tf-1-60" class="btn-ghost btn-tf" data-tf="60" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(1, '60')">1H</button>
-                  <button id="btn-tf-1-120" class="btn-gold btn-tf" data-tf="120" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(1, '120')">2H</button>
+                  <button id="btn-tf-1-1" class="btn-ghost btn-tf" data-tf="1" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(1, '1')">1M</button>
+                  <button id="btn-tf-1-5" class="btn-ghost btn-tf" data-tf="5" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(1, '5')">5M</button>
+                  <button id="btn-tf-1-15" class="btn-ghost btn-tf" data-tf="15" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(1, '15')">15M</button>
+                  <button id="btn-tf-1-30" class="btn-ghost btn-tf" data-tf="30" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(1, '30')">30M</button>
+                  <button id="btn-tf-1-60" class="btn-ghost btn-tf" data-tf="60" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(1, '60')">1H</button>
+                  <button id="btn-tf-1-120" class="btn-gold btn-tf" data-tf="120" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(1, '120')">2H</button>
+                  <button id="btn-tf-1-240" class="btn-ghost btn-tf" data-tf="240" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(1, '240')">4H</button>
                   <span style="font-size: 7.5px; font-family: var(--font-mono); color: #8899aa; background: rgba(255,255,255,0.05); padding: 1px 4px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.08); margin-left: 2px;"><span style="color:#FFFFFF; font-weight:700;">● SMA 8</span> <span style="color:#F0B90B; font-weight:700; margin-left: 3px;">● SMA 21</span></span>
                 </div>
               </div>
@@ -1058,11 +1048,10 @@
                     <span id="hud-status-badge-1" class="badge-ghost" style="font-size: 8px; padding: 1px 3px; color: var(--text-muted);">RADAR ATIVO</span>
                     <span id="hud-live-price-1" style="color: #FFFFFF; font-weight: 800; font-size: 9.5px;">--</span>
                   </div>
-                  <div style="display: flex; gap: 6px; font-size: 8px; border-top: 1px solid #141c24; padding-top: 2px; flex-wrap: wrap;">
+                  <div id="hud-order-strip-1" style="display: none; gap: 6px; font-size: 8px; border-top: 1px solid #141c24; padding-top: 2px; flex-wrap: wrap;">
                     <span style="color: #FFC000;">ENTRADA: <b id="hud-entry-txt-1" style="color: #FFF;">--</b></span>
                     <span style="color: #00E676;">ALVO: <b id="hud-target-txt-1" style="color: #00E676;">--</b></span>
                     <span style="color: #FF1744;">STOP: <b id="hud-stop-txt-1" style="color: #FF1744;">--</b></span>
-                    <span style="color: #B388FF;">❖ KRONOS: <b id="hud-kronos-txt-1" style="color: #D1C4E9;">--</b></span>
                   </div>
                 </div>
               </div>
@@ -1073,19 +1062,19 @@
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-shrink: 0; min-height: 26px; gap: 4px; overflow-x: auto; white-space: nowrap;">
                 <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
                   <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="weaving" data-size="16" data-color="#FCD535" width="16" height="16" style="width:16px;height:16px;"></canvas>
-                  <span id="chart-header-badge-2" class="badge-gold" style="font-size: 9px; padding: 2px 5px;">G3 • BTC (2H)</span>
-                  <input id="chart-sym-2" class="input-lamborghini font-mono" style="padding: 1px 4px; font-size: 10px; width: 75px; text-transform: uppercase;" value="BTCUSDT" onchange="updateChart(2)">
+                  <span id="chart-header-badge-2" class="badge-gold" style="font-size: 9px; padding: 2px 5px;">G3 • SOL (2H)</span>
+                  <input id="chart-sym-2" class="input-lamborghini font-mono" style="padding: 1px 4px; font-size: 10px; width: 62px; text-transform: uppercase;" value="SOLUSDT" onchange="updateChart(2)">
                   <span id="chart-laya-badge-2" class="badge-cyan" style="font-size: 8px; padding: 2px 4px; font-weight: 700;">LAYA: SCAN</span>
-                  <span id="chart-kronos-badge-2" style="font-size: 8px; font-family: var(--font-mono); color: #B388FF; padding: 1px 4px; background: rgba(179,136,255,0.08); border: 1px solid rgba(179,136,255,0.3); border-radius: 2px;" title="Kronos AI Transformer Projection">❖ K: --</span>
                   <span id="chart-flow-badge-2" style="font-size: 8px; font-family: var(--font-mono); color: #8899aa; padding: 1px 4px; background: #070a0e; border: 1px solid #141c26; border-radius: 2px;" title="Fluxo Institucional OKX Rubik">LSR: --</span>
                 </div>
                 <div style="display: flex; gap: 2px; align-items: center; flex-shrink: 0;">
-                  <button id="btn-tf-2-1" class="btn-ghost btn-tf" data-tf="1" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(2, '1')">1M</button>
-                  <button id="btn-tf-2-5" class="btn-ghost btn-tf" data-tf="5" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(2, '5')">5M</button>
-                  <button id="btn-tf-2-15" class="btn-ghost btn-tf" data-tf="15" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(2, '15')">15M</button>
-                  <button id="btn-tf-2-30" class="btn-ghost btn-tf" data-tf="30" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(2, '30')">30M</button>
-                  <button id="btn-tf-2-60" class="btn-ghost btn-tf" data-tf="60" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(2, '60')">1H</button>
-                  <button id="btn-tf-2-120" class="btn-gold btn-tf" data-tf="120" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(2, '120')">2H</button>
+                  <button id="btn-tf-2-1" class="btn-ghost btn-tf" data-tf="1" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(2, '1')">1M</button>
+                  <button id="btn-tf-2-5" class="btn-ghost btn-tf" data-tf="5" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(2, '5')">5M</button>
+                  <button id="btn-tf-2-15" class="btn-ghost btn-tf" data-tf="15" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(2, '15')">15M</button>
+                  <button id="btn-tf-2-30" class="btn-ghost btn-tf" data-tf="30" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(2, '30')">30M</button>
+                  <button id="btn-tf-2-60" class="btn-ghost btn-tf" data-tf="60" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(2, '60')">1H</button>
+                  <button id="btn-tf-2-120" class="btn-gold btn-tf" data-tf="120" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(2, '120')">2H</button>
+                  <button id="btn-tf-2-240" class="btn-ghost btn-tf" data-tf="240" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(2, '240')">4H</button>
                   <span style="font-size: 7.5px; font-family: var(--font-mono); color: #8899aa; background: rgba(255,255,255,0.05); padding: 1px 4px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.08); margin-left: 2px;"><span style="color:#FFFFFF; font-weight:700;">● SMA 8</span> <span style="color:#F0B90B; font-weight:700; margin-left: 3px;">● SMA 21</span></span>
                 </div>
               </div>
@@ -1104,11 +1093,10 @@
                     <span id="hud-status-badge-2" class="badge-ghost" style="font-size: 8px; padding: 1px 3px; color: var(--text-muted);">RADAR ATIVO</span>
                     <span id="hud-live-price-2" style="color: #FFFFFF; font-weight: 800; font-size: 9.5px;">--</span>
                   </div>
-                  <div style="display: flex; gap: 6px; font-size: 8px; border-top: 1px solid #141c24; padding-top: 2px; flex-wrap: wrap;">
+                  <div id="hud-order-strip-2" style="display: none; gap: 6px; font-size: 8px; border-top: 1px solid #141c24; padding-top: 2px; flex-wrap: wrap;">
                     <span style="color: #FFC000;">ENTRADA: <b id="hud-entry-txt-2" style="color: #FFF;">--</b></span>
                     <span style="color: #00E676;">ALVO: <b id="hud-target-txt-2" style="color: #00E676;">--</b></span>
                     <span style="color: #FF1744;">STOP: <b id="hud-stop-txt-2" style="color: #FF1744;">--</b></span>
-                    <span style="color: #B388FF;">❖ KRONOS: <b id="hud-kronos-txt-2" style="color: #D1C4E9;">--</b></span>
                   </div>
                 </div>
               </div>
@@ -1119,19 +1107,19 @@
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-shrink: 0; min-height: 26px; gap: 4px; overflow-x: auto; white-space: nowrap;">
                 <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
                   <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="weaving" data-size="16" data-color="#FCD535" width="16" height="16" style="width:16px;height:16px;"></canvas>
-                  <span id="chart-header-badge-3" class="badge-gold" style="font-size: 9px; padding: 2px 5px;">G4 • BTC (2H)</span>
-                  <input id="chart-sym-3" class="input-lamborghini font-mono" style="padding: 1px 4px; font-size: 10px; width: 75px; text-transform: uppercase;" value="BTCUSDT" onchange="updateChart(3)">
+                  <span id="chart-header-badge-3" class="badge-gold" style="font-size: 9px; padding: 2px 5px;">G4 • ARB (2H)</span>
+                  <input id="chart-sym-3" class="input-lamborghini font-mono" style="padding: 1px 4px; font-size: 10px; width: 62px; text-transform: uppercase;" value="ARBUSDT" onchange="updateChart(3)">
                   <span id="chart-laya-badge-3" class="badge-cyan" style="font-size: 8px; padding: 2px 4px; font-weight: 700;">LAYA: SCAN</span>
-                  <span id="chart-kronos-badge-3" style="font-size: 8px; font-family: var(--font-mono); color: #B388FF; padding: 1px 4px; background: rgba(179,136,255,0.08); border: 1px solid rgba(179,136,255,0.3); border-radius: 2px;" title="Kronos AI Transformer Projection">❖ K: --</span>
                   <span id="chart-flow-badge-3" style="font-size: 8px; font-family: var(--font-mono); color: #8899aa; padding: 1px 4px; background: #070a0e; border: 1px solid #141c26; border-radius: 2px;" title="Fluxo Institucional OKX Rubik">LSR: --</span>
                 </div>
                 <div style="display: flex; gap: 2px; align-items: center; flex-shrink: 0;">
-                  <button id="btn-tf-3-1" class="btn-ghost btn-tf" data-tf="1" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(3, '1')">1M</button>
-                  <button id="btn-tf-3-5" class="btn-ghost btn-tf" data-tf="5" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(3, '5')">5M</button>
-                  <button id="btn-tf-3-15" class="btn-ghost btn-tf" data-tf="15" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(3, '15')">15M</button>
-                  <button id="btn-tf-3-30" class="btn-ghost btn-tf" data-tf="30" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(3, '30')">30M</button>
-                  <button id="btn-tf-3-60" class="btn-ghost btn-tf" data-tf="60" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(3, '60')">1H</button>
-                  <button id="btn-tf-3-120" class="btn-gold btn-tf" data-tf="120" style="padding: 1px 4px; font-size: 8.5px;" onclick="setChartInterval(3, '120')">2H</button>
+                  <button id="btn-tf-3-1" class="btn-ghost btn-tf" data-tf="1" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(3, '1')">1M</button>
+                  <button id="btn-tf-3-5" class="btn-ghost btn-tf" data-tf="5" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(3, '5')">5M</button>
+                  <button id="btn-tf-3-15" class="btn-ghost btn-tf" data-tf="15" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(3, '15')">15M</button>
+                  <button id="btn-tf-3-30" class="btn-ghost btn-tf" data-tf="30" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(3, '30')">30M</button>
+                  <button id="btn-tf-3-60" class="btn-ghost btn-tf" data-tf="60" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(3, '60')">1H</button>
+                  <button id="btn-tf-3-120" class="btn-gold btn-tf" data-tf="120" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(3, '120')">2H</button>
+                  <button id="btn-tf-3-240" class="btn-ghost btn-tf" data-tf="240" style="padding: 1px 3px; font-size: 8px;" onclick="setChartInterval(3, '240')">4H</button>
                   <span style="font-size: 7.5px; font-family: var(--font-mono); color: #8899aa; background: rgba(255,255,255,0.05); padding: 1px 4px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.08); margin-left: 2px;"><span style="color:#FFFFFF; font-weight:700;">● SMA 8</span> <span style="color:#F0B90B; font-weight:700; margin-left: 3px;">● SMA 21</span></span>
                 </div>
               </div>
@@ -1150,11 +1138,10 @@
                     <span id="hud-status-badge-3" class="badge-ghost" style="font-size: 8px; padding: 1px 3px; color: var(--text-muted);">RADAR ATIVO</span>
                     <span id="hud-live-price-3" style="color: #FFFFFF; font-weight: 800; font-size: 9.5px;">--</span>
                   </div>
-                  <div style="display: flex; gap: 6px; font-size: 8px; border-top: 1px solid #141c24; padding-top: 2px; flex-wrap: wrap;">
+                  <div id="hud-order-strip-3" style="display: none; gap: 6px; font-size: 8px; border-top: 1px solid #141c24; padding-top: 2px; flex-wrap: wrap;">
                     <span style="color: #FFC000;">ENTRADA: <b id="hud-entry-txt-3" style="color: #FFF;">--</b></span>
                     <span style="color: #00E676;">ALVO: <b id="hud-target-txt-3" style="color: #00E676;">--</b></span>
                     <span style="color: #FF1744;">STOP: <b id="hud-stop-txt-3" style="color: #FF1744;">--</b></span>
-                    <span style="color: #B388FF;">❖ KRONOS: <b id="hud-kronos-txt-3" style="color: #D1C4E9;">--</b></span>
                   </div>
                 </div>
               </div>
@@ -1221,22 +1208,25 @@
               <b id="side-margin-allocated" style="color: #29ABE2; font-size: 13.5px;">$0.00 (0%)</b>
             </div>
             <div style="padding: 2px 0;">
-              <span style="color: #848E9C; display: block; font-size: 9.5px; font-weight: 600; text-transform: uppercase;">ALOCAÇÃO DE LOTES (50X CRUZADA)</span>
+              <span style="color: #848E9C; display: block; font-size: 9px; font-weight: 600; text-transform: uppercase;">M1 • TITAN 2H (50X CRUZADA)</span>
               <div style="display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap;">
-                <b id="kpi-slots" style="color: #FFF; font-size: 13px;">
-                  LOTE 1: <span id="kpi-unprotected-slots" style="color:#FCD535; font-weight: 900;">0</span>/2 EM RISCO • TOTAL: <span id="kpi-scalp-slots" style="color:#0ECB81; font-weight: 900;">0</span>/8
+                <b id="kpi-slots" style="color: #FFF; font-size: 12.5px;">
+                  <span id="kpi-unprotected-slots" style="color:#ff7a17; font-weight: 900;">0</span>/2 RISCO • <span id="kpi-scalp-slots" style="color:#0ECB81; font-weight: 900;">0</span>/8 SLOTS
                 </b>
-                <span id="kpi-slots-sub" style="font-size: 9px; color: #848E9C; font-family: var(--font-mono);">$10,000/ORDEM • ALVO CHÃO 300% (+$30,000)</span>
+                <span id="kpi-slots-sub" style="font-size: 8.5px; color: #848E9C; font-family: var(--font-mono);">$10K/LOTE • ALVO +300%</span>
               </div>
             </div>
             <div style="padding: 2px 0;">
-              <span style="color: #848E9C; display: block; font-size: 9.5px; font-weight: 600; text-transform: uppercase;">TETO DE RISCO MESA</span>
-              <span id="kpi-risk-cap" class="badge-gold" style="font-size: 10px; padding: 1px 5px;">RISK: 0% / 8%</span>
+              <span style="color: #848E9C; display: block; font-size: 9px; font-weight: 600; text-transform: uppercase;">M2 • RAYNER 4H (ELITE 11)</span>
+              <div style="display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap;">
+                <b id="kpi-m2-slots" style="color: #60a5fa; font-size: 12.5px;">0/1 RISCO • 20X</b>
+                <span id="kpi-m2-ladder-sub" style="font-size: 8.5px; color: #848E9C; font-family: var(--font-mono);">+$15K P/ 50X • ZR ILIM.</span>
+              </div>
             </div>
           </div>
 
           <details class="clean-details">
-            <summary class="clean-details-summary">Detalhes de Governança, Funding &amp; Comissões</summary>
+            <summary class="clean-details-summary">Detalhes de Governança, Funding, Comissões &amp; Reset</summary>
           <!-- PAINEL SOBERANO DE PROTEÇÕES E GOVERNANÇA INSTITUCIONAL (OPÇÃO B) -->
           <div id="sovereign-protection-panel" style="margin-top: 5px; background: #0B0E11; border: 1px solid #2B3139; border-radius: 3px; padding: 5px 8px; font-family: var(--font-mono);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; border-bottom: 1px solid #1c2128; padding-bottom: 3px;">
@@ -1324,40 +1314,50 @@
               </div>
             </div>
           </div>
+
+          <!-- Ação Administrativa de Reset da Banca (protegida dentro do acordeão) -->
+          <div style="margin-top: 6px; display: flex; justify-content: space-between; align-items: center; padding-top: 5px; border-top: 1px dashed #22262e;">
+            <span style="font-size: 9px; color: #848E9C; font-family: var(--font-mono);">CONTROLE DE CICLO PAPER ($100K)</span>
+            <button class="btn-ghost" style="padding: 3px 9px; font-size: 9.5px; font-weight: 700; color: #FF1744; border-color: rgba(255, 23, 68, 0.45);" onclick="openResetModal()" title="Limpa todo o histórico e restaura a banca para $100,000.00 pristine">RESET BANCA ($100K)</button>
+          </div>
           </details>
         </div>
 
 
-        <!-- CARD: LAYA SOBERANA • CONSCIÊNCIA SUPREMA (100% EXPANDIDA VERTICAL ZERO-SCROLL) -->
+        <!-- CARD: COMANDO DUAL-ENGINE (M1 TITAN 2H + M2 RAYNER 4H) -->
         <div id="card-laya-sovereign" class="card-lamborghini" style="background: #181A20; border-left: 3px solid var(--accent-gold); display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; max-height: 100%; overflow: hidden; margin-bottom: 0; padding: 6px 8px;">
-          <div class="card-lamborghini-header" style="padding-bottom: 4px; margin-bottom: 4px; flex-shrink: 0;">
+          <div class="card-lamborghini-header" style="padding-bottom: 4px; margin-bottom: 4px; flex-shrink: 0; flex-wrap: wrap; gap: 4px;">
             <div style="display: flex; align-items: center; gap: 6px;">
               <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="solving" data-size="16" data-color="#FCD535" width="16" height="16" style="width:16px;height:16px;"></canvas>
-              <span class="card-title" style="color: #fff; font-size: 13px; font-weight: 800; letter-spacing: 0.08em;">TITAN ENGINE • COMANDO TÁTICO</span>
+              <span id="dual-cmd-title" class="card-title" style="color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 0.06em;">COMANDO DUAL-ENGINE</span>
             </div>
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <button onclick="openLayaThoughtModal()" class="btn-ghost" style="padding: 2px 8px; font-size: 10.5px; font-weight: 800; border-color: rgba(252, 213, 53, 0.6); color: #FCD535; border-radius: 2px; background: rgba(252, 213, 53, 0.12); cursor: pointer;" title="Abrir Balão de Consciência Cognitiva da Laya">❖ BALÃO COGNITIVO</button>
-              <span id="laya-status-badge" class="badge-gold" style="font-size: 10px; padding: 2px 6px;">SOBERANA • ONLINE</span>
+            <div style="display: flex; align-items: center; gap: 4px;">
+              <div id="engine-view-selector" style="display: inline-flex; background: #0B0E11; border: 1px solid #2B3139; border-radius: 999px; padding: 1px; gap: 2px;">
+                <button id="btn-eng-both" onclick="setEngineViewMode('both')" class="btn-gold" style="padding: 2px 7px; font-size: 8.5px; font-weight: 800; border-radius: 999px; border: none;">AMBOS</button>
+                <button id="btn-eng-m1" onclick="setEngineViewMode('m1')" class="btn-ghost" style="padding: 2px 7px; font-size: 8.5px; font-weight: 700; border-radius: 999px; border: none;">M1 TITAN</button>
+                <button id="btn-eng-m2" onclick="setEngineViewMode('m2')" class="btn-ghost" style="padding: 2px 7px; font-size: 8.5px; font-weight: 700; border-radius: 999px; border: none;">M2 RAYNER</button>
+              </div>
+              <button onclick="openLayaThoughtModal()" class="btn-ghost" style="padding: 2px 6px; font-size: 9px; font-weight: 700; border-color: rgba(252, 213, 53, 0.45); color: #FCD535; border-radius: 999px; cursor: pointer;" title="Abrir Balão de Consciência Cognitiva da Laya">LAYA</button>
             </div>
           </div>
 
-          <!-- Telemetria do Regime & Farol Macro -->
+          <!-- Telemetria Unificada Dual-Engine -->
           <div style="background: #0B0E11; border: 1px solid #2B3139; padding: 4px 8px; font-family: var(--font-mono); font-size: 9px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 6px; border-radius: 2px; flex-shrink: 0;">
             <div>
-              <span style="color: #848E9C; font-size: 7.5px; display: block; text-transform: uppercase; font-weight: 700;">MODO ATIVO</span>
-              <b id="laya-regime-mode" style="color: #0ECB81; font-size: 10px;">MEAN-REVERSION</b>
+              <span style="color: #848E9C; font-size: 7.5px; display: block; text-transform: uppercase; font-weight: 700;">M1 REGIME</span>
+              <b id="laya-regime-mode" style="color: #0ECB81; font-size: 9.5px;">SYNC...</b>
             </div>
             <div>
-              <span style="color: #848E9C; font-size: 7.5px; display: block; text-transform: uppercase; font-weight: 700;">ADX ORÁCULO</span>
-              <b id="laya-master-adx" style="color: #EAECEF; font-size: 10px;">14.5</b>
+              <span style="color: #848E9C; font-size: 7.5px; display: block; text-transform: uppercase; font-weight: 700;">ADX / BTC</span>
+              <b id="laya-master-adx" style="color: #EAECEF; font-size: 9.5px;">--</b>
             </div>
             <div>
               <span style="color: #848E9C; font-size: 7.5px; display: block; text-transform: uppercase; font-weight: 700;">FAROL BTC 2H</span>
-              <b id="laya-btc-bias-badge" style="color: #F6465D; font-size: 10px;">BEAR (VETO LONG)</b>
+              <b id="laya-btc-bias-badge" style="color: #FCD535; font-size: 9.5px;">SYNC...</b>
             </div>
             <div>
-              <span style="color: #848E9C; font-size: 7.5px; display: block; text-transform: uppercase; font-weight: 700;">STATUS FLASH</span>
-              <b style="color: #29ABE2; font-size: 10px;">GUARD 50X</b>
+              <span style="color: #848E9C; font-size: 7.5px; display: block; text-transform: uppercase; font-weight: 700;">M2 ESCADA</span>
+              <b id="m2-ladder-badge" style="color: #60a5fa; font-size: 9.5px;">20X • 0/1</b>
             </div>
           </div>
 
@@ -1411,22 +1411,46 @@
             </div>
           </div>
 
-          <!-- Sub-abas Táticas da Laya -->
-          <div style="display: flex; gap: 3px; margin-bottom: 6px; border-bottom: 1px solid #2B3139; padding-bottom: 4px; flex-shrink: 0; overflow-x: auto;">
-            <button id="tab-laya-ranking" onclick="switchLayaTab('ranking')" class="btn-gold" style="padding: 3px 6px; font-size: 9px; font-weight: 800; border-left: 2px solid var(--accent-gold);">RANKING 1-30</button>
-            <button id="tab-laya-thoughts" onclick="switchLayaTab('thoughts')" class="btn-ghost" style="padding: 3px 6px; font-size: 9px;">STREAM TEXTO</button>
-            <button id="tab-laya-whales" onclick="switchLayaTab('whales')" class="btn-ghost" style="padding: 3px 6px; font-size: 9px;">BALEIAS (RUBIK)</button>
-            <button id="tab-laya-candidates" onclick="switchLayaTab('candidates')" class="btn-ghost" style="padding: 3px 6px; font-size: 9px;">CANDIDATOS</button>
+          <!-- Sub-abas Táticas Dual-Engine -->
+          <div id="laya-tabs-bar" style="display: flex; gap: 3px; margin-bottom: 6px; border-bottom: 1px solid #2B3139; padding-bottom: 4px; flex-shrink: 0; overflow-x: auto; flex-wrap: nowrap;">
+            <button id="tab-laya-ranking" onclick="switchLayaTab('ranking')" class="btn-gold" style="padding: 3px 6px; font-size: 8.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">M1 RANKING</button>
+            <button id="tab-laya-rayner" onclick="switchLayaTab('rayner')" class="btn-ghost" style="padding: 3px 6px; font-size: 8.5px; color: #60a5fa; white-space: nowrap; flex-shrink: 0;">M2 ELITE 11</button>
+            <button id="tab-laya-news" onclick="switchLayaTab('news')" class="btn-ghost" style="padding: 3px 6px; font-size: 8.5px; color: #0ECB81; white-space: nowrap; flex-shrink: 0;">NEWS</button>
+            <button id="tab-laya-thoughts" onclick="switchLayaTab('thoughts')" class="btn-ghost" style="padding: 3px 6px; font-size: 8.5px; white-space: nowrap; flex-shrink: 0;">STREAM</button>
+            <button id="tab-laya-whales" onclick="switchLayaTab('whales')" class="btn-ghost" style="padding: 3px 6px; font-size: 8.5px; white-space: nowrap; flex-shrink: 0;">BALEIAS</button>
+            <button id="tab-laya-candidates" onclick="switchLayaTab('candidates')" class="btn-ghost" style="padding: 3px 6px; font-size: 8.5px; white-space: nowrap; flex-shrink: 0;">SETUPS</button>
           </div>
 
-          <!-- Pane 0: Ranking Tático de 1 a 30 (Termômetro de Gatilhos - DEFAULT) -->
+          <!-- Pane 0: Ranking Tático de 1 a 30 (Motor #1 Titan) -->
           <div id="pane-laya-ranking" class="laya-tab-pane active-tab" style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; flex-shrink: 0;">
-              <span style="font-size: 8px; color: #848E9C; font-weight: 700; letter-spacing: 0.5px;">PRIORIDADE DE GATILHO (SCORE & BARRAS):</span>
+              <span style="font-size: 8px; color: #848E9C; font-weight: 700; letter-spacing: 0.5px;">M1 TITAN 2H • PRIORIDADE DE GATILHO:</span>
               <span id="laya-ranking-subtext" style="font-size: 7.5px; color: var(--accent-gold); font-family: var(--font-mono);">TOP 30 ATIVOS</span>
             </div>
             <div id="laya-ranked-list" style="background: #05070A; border: 1px solid #1B232D; border-radius: 3px; padding: 4px 6px; font-family: var(--font-mono); font-size: 9px; flex: 1 1 0; height: 100%; min-height: 0; max-height: none; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;">
               <div style="color: #555; text-align: center; padding: 30px 0;">SINCRONIZANDO RANKING INSTITUCIONAL...</div>
+            </div>
+          </div>
+
+          <!-- Pane M2: Radar Motor #2 Rayner 4H Snowball (ELITE 11 ao vivo) -->
+          <div id="pane-laya-rayner" class="laya-tab-pane" style="display: none; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; flex-shrink: 0;">
+              <span style="font-size: 8px; color: #60a5fa; font-weight: 700; letter-spacing: 0.5px;">M2 RAYNER 4H • ELITE 11 (EMA200 + RSI10):</span>
+              <span id="m2-rayner-subtext" style="font-size: 7.5px; color: #60a5fa; font-family: var(--font-mono);">SINCRONIZANDO...</span>
+            </div>
+            <div id="m2-rayner-elite-list" style="background: #05070A; border: 1px solid #1B232D; border-radius: 3px; padding: 4px 6px; font-family: var(--font-mono); font-size: 9px; flex: 1 1 0; height: 100%; min-height: 0; max-height: none; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;">
+              <div style="color: #555; text-align: center; padding: 30px 0;">CARREGANDO RADAR ELITE 11 (4H)...</div>
+            </div>
+          </div>
+
+          <!-- Pane News: Laya News Sentinel (System 1 — Escudo Anti-Cisne Negro) -->
+          <div id="pane-laya-news" class="laya-tab-pane" style="display: none; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; flex-shrink: 0; gap: 6px;">
+              <span id="laya-news-meta" style="font-size: 8px; color: #0ECB81; font-weight: 700; letter-spacing: 0.4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">LAYA SYSTEM 1 • ESCUDO DE NOTÍCIAS</span>
+              <button id="btn-laya-news-scan" onclick="triggerLayaNewsScan()" class="btn-ghost" style="padding: 1px 6px; font-size: 7.5px; font-weight: 700; color: #0ECB81; border-color: rgba(14,203,129,0.4); flex-shrink: 0;">ESCANEAR</button>
+            </div>
+            <div id="laya-news-list" style="background: #05070A; border: 1px solid #1B232D; border-radius: 3px; padding: 4px 6px; font-family: var(--font-mono); font-size: 9px; flex: 1 1 0; height: 100%; min-height: 0; max-height: none; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;">
+              <div style="color: #555; text-align: center; padding: 30px 0;">CARREGANDO MANCHETES CRIPTO/MACRO...</div>
             </div>
           </div>
 
@@ -1463,15 +1487,15 @@
             </div>
           </div>
 
-          <!-- Resumo de Decisão Tática Atual -->
-          <div id="laya-latest-decision" style="background: #090d12; border: 1px solid #16202a; padding: 4px 8px; font-family: var(--font-mono); font-size: 9px; display: flex; flex-direction: column; gap: 2px; margin-top: 6px; border-radius: 2px; flex-shrink: 0;">
-            <div style="display: flex; justify-content: space-between;">
-              <span style="color: #848E9C;">DECISÃO ENTRADA (G1):</span>
-              <span id="laya-entry-decision" style="color: #0ECB81; font-weight: 800;">BUY • AUTORIZADO</span>
+          <!-- Resumo de Regras V235 Dual-Engine -->
+          <div id="laya-latest-decision" style="background: #090d12; border: 1px solid #16202a; padding: 4px 8px; font-family: var(--font-mono); font-size: 8.5px; display: flex; flex-direction: column; gap: 2px; margin-top: 6px; border-radius: 2px; flex-shrink: 0;">
+            <div style="display: flex; justify-content: space-between; gap: 6px;">
+              <span style="color: #848E9C;">STATUS GATE (M1):</span>
+              <span id="laya-entry-decision" style="color: #FCD535; font-weight: 800;">SINCRONIZANDO...</span>
             </div>
-            <div style="display: flex; justify-content: space-between;">
-              <span style="color: #848E9C;">ESCADINHA 50X:</span>
-              <span id="laya-exit-decision" style="color: #29ABE2; font-weight: 800;">D1(+50% BE) ➔ D5(+300% CHÃO / +$3,000)</span>
+            <div style="display: flex; justify-content: space-between; gap: 6px;">
+              <span style="color: #848E9C;">REGRAS V235:</span>
+              <span id="laya-exit-decision" style="color: #a1a1aa; font-weight: 700;">M1: D1 +45% / D2 +75% -> +300% | M2: BE 1.2 ATR -> RSI 45/55</span>
             </div>
           </div>
         </div>
@@ -1486,8 +1510,8 @@
           <div class="card-lamborghini-header" style="display: flex; flex-direction: column; gap: 6px; padding: 8px 12px;">
             <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: nowrap; gap: 6px;">
               <div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; overflow: hidden;">
-                <span class="card-title" style="white-space: nowrap; font-size: 13.5px;">
-                  <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="working" data-size="16" data-color="#FCD535" width="16" height="16" style="width:16px;height:16px;"></canvas> CUSTÓDIA SWING 2H (8 SLOTS)
+                <span class="card-title" style="white-space: nowrap; font-size: 13px;">
+                  <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="working" data-size="16" data-color="#FCD535" width="16" height="16" style="width:16px;height:16px;"></canvas> CUSTÓDIA UNIFICADA (M1 + M2)
                 </span>
                 <span id="active-slots-count" class="badge-gold" style="font-size: 10px; font-weight: 800; padding: 2px 6px; flex-shrink: 0;">0/8</span>
                 <span id="custody-m1-badge" class="engine-pill engine-pill-m1" title="Ordens abertas pelo Motor #1 (Titan 2H/30M)">M1 TITAN: 0</span>
@@ -1502,17 +1526,21 @@
                 </button>
               </div>
             </div>
-            <!-- Sub-faixa Tática de Intenções da Laya integrada ao Painel de Custódia -->
-            <div id="custody-laya-intention-strip" style="display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; background: rgba(24, 26, 32, 0.85); border: 1px solid rgba(252, 213, 53, 0.25); border-left: 3px solid var(--accent-gold); padding: 5px 10px; border-radius: 3px; gap: 6px;">
-              <div style="display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                <span style="color: var(--accent-gold); font-weight: 800; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;">
-                  <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #00F0FF; box-shadow: 0 0 6px #00F0FF;"></span>
-                  TITAN RADAR:
-                </span>
-                <span id="custody-laya-intention-txt" style="color: #FFFFFF; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">CARREGANDO INTENÇÃO TÁTICA...</span>
+            <!-- Sub-faixa Tática Dual-Engine (M1 Titan + M2 Rayner) -->
+            <div id="custody-laya-intention-strip" style="display: flex; flex-direction: column; gap: 4px; font-family: var(--font-mono); font-size: 11px; background: rgba(24, 26, 32, 0.85); border: 1px solid #262626; padding: 6px 10px; border-radius: 4px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                <div style="display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                  <span style="color: #ff7a17; font-weight: 800; letter-spacing: 0.4px; flex-shrink: 0;">M1 TITAN 2H:</span>
+                  <span id="custody-laya-intention-txt" style="color: #EAECEF; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">SINCRONIZANDO...</span>
+                </div>
+                <span style="font-size: 9.5px; color: #848E9C; flex-shrink: 0;">50X • 2+2+2+2</span>
               </div>
-              <div style="font-size: 10.5px; color: #848E9C; flex-shrink: 0;">
-                EXPANSÃO 2+2+2+2
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 4px;">
+                <div style="display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                  <span style="color: #60a5fa; font-weight: 800; letter-spacing: 0.4px; flex-shrink: 0;">M2 RAYNER 4H:</span>
+                  <span id="custody-m2-intention-txt" style="color: #EAECEF; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">SINCRONIZANDO ELITE 11...</span>
+                </div>
+                <span id="custody-m2-meta-txt" style="font-size: 9.5px; color: #60a5fa; flex-shrink: 0;">20X • ZR ILIM.</span>
               </div>
             </div>
           </div>
@@ -1785,6 +1813,7 @@
       if (tf === "30" || tf === "30m" || tf === "30M") return "candle30m";
       if (tf === "60") return "candle1H";
       if (tf === "120" || tf === "2H" || tf === "2h") return "candle2H";
+      if (tf === "240" || tf === "4H" || tf === "4h") return "candle4H";
       return "candle1m";
     }
 
@@ -1998,6 +2027,7 @@
       else if (sTf === "30" || sTf === "30m") okxBar = "30m";
       else if (sTf === "60" || sTf === "1h") okxBar = "1H";
       else if (sTf === "120" || sTf === "2h" || sTf === "2") okxBar = "2H";
+      else if (sTf === "240" || sTf === "4h" || sTf === "4") okxBar = "4H";
 
       try {
         let klines = [];
@@ -2320,24 +2350,17 @@
         });
         priceLinesList[i] = [];
       }
+      const orderStrip = document.getElementById(`hud-order-strip-${i}`);
+      if (orderStrip) orderStrip.style.display = "none";
       const entryTxt = document.getElementById(`hud-entry-txt-${i}`);
       const targetTxt = document.getElementById(`hud-target-txt-${i}`);
       const stopTxt = document.getElementById(`hud-stop-txt-${i}`);
       const statusBadge = document.getElementById(`hud-status-badge-${i}`);
-      const kronosTxt = document.getElementById(`hud-kronos-txt-${i}`);
-      const kronosBadge = document.getElementById(`chart-kronos-badge-${i}`);
       if (entryTxt) entryTxt.textContent = "--";
       if (targetTxt) targetTxt.textContent = "--";
       if (stopTxt) {
         stopTxt.textContent = "--";
         stopTxt.style.color = "var(--text-muted)";
-      }
-      if (kronosTxt) {
-        kronosTxt.textContent = "--";
-        kronosTxt.style.color = "var(--text-muted)";
-      }
-      if (kronosBadge) {
-        kronosBadge.textContent = "❖ KRONOS: --";
       }
       if (statusBadge) {
         statusBadge.textContent = "RADAR ATIVO";
@@ -2610,12 +2633,13 @@
         }
       }
 
-      // Atualiza textos do HUD flutuante do Gráfico i
+      // Atualiza textos do HUD flutuante do Gráfico i e exibe faixa de ordem ativa
+      const orderStrip = document.getElementById(`hud-order-strip-${i}`);
+      if (orderStrip) orderStrip.style.display = "flex";
       const entryTxt = document.getElementById(`hud-entry-txt-${i}`);
       const targetTxt = document.getElementById(`hud-target-txt-${i}`);
       const stopTxt = document.getElementById(`hud-stop-txt-${i}`);
       const statusBadge = document.getElementById(`hud-status-badge-${i}`);
-      const kronosTxt = document.getElementById(`hud-kronos-txt-${i}`);
 
       if (entryTxt) entryTxt.textContent = "$" + formatPriceSmart(ne);
       if (targetTxt && safeTarget > 0) {
@@ -2626,17 +2650,6 @@
         const diffS = ((safeStop - ne) / ne * 100 * (isLong ? 1 : -1)).toFixed(2);
         stopTxt.textContent = "$" + formatPriceSmart(safeStop) + ` (${diffS}%)`;
         stopTxt.style.color = finalStatus.includes('TRAILING') ? '#00E676' : (finalStatus.includes('BE') ? '#29ABE2' : '#FF1744');
-      }
-      if (kronosTxt) {
-        if (nk > 0) {
-          const diffK = ((nk - ne) / ne * 100).toFixed(2);
-          const signK = Number(diffK) >= 0 ? '+' : '';
-          kronosTxt.textContent = "$" + formatPriceSmart(nk) + ` (${signK}${diffK}%)`;
-          kronosTxt.style.color = '#B388FF';
-        } else {
-          kronosTxt.textContent = "--";
-          kronosTxt.style.color = "var(--text-muted)";
-        }
       }
       if (statusBadge) {
         statusBadge.textContent = finalStatus;
@@ -2654,27 +2667,30 @@
       focusedSlot = slot;
       selectedSlotSymbol = slot.symbol;
       const symClean = (slot.symbol || 'SOL-USDT-SWAP').replace("-SWAP", "").replace("-", "").toUpperCase();
+      const engMeta = getEngineMeta(slot);
+      const slotTf = engMeta.defaultTf || "120";
+      const tfLabel = slotTf === "240" ? "4H" : (slotTf === "120" ? "2H" : (slotTf === "60" ? "1H" : (slotTf + "M")));
       
       chartSymbols[targetChartIndex] = symClean;
-      chartIntervals[targetChartIndex] = "120"; // Padrão 2H soberano para alinhamento Bruno Aguiar
+      chartIntervals[targetChartIndex] = slotTf;
 
       const symInput = document.getElementById(`chart-sym-${targetChartIndex}`);
       if (symInput) symInput.value = symClean;
 
       const badgeCard = document.getElementById(`chart-header-badge-${targetChartIndex}`);
       const coinName = symClean.replace("USDT", "");
-      if (badgeCard) badgeCard.textContent = `G${targetChartIndex+1} • ${coinName} (1H)`;
+      if (badgeCard) badgeCard.innerHTML = `G${targetChartIndex+1} • ${coinName} (${tfLabel}) <span class="${engMeta.pillClass}" style="margin-left: 4px;">${engMeta.shortTag}</span>`;
 
       // Atualiza os botoes de TF do grafico alvo
-      ["1", "5", "15", "30", "60", "120"].forEach(tf => {
+      ["1", "5", "15", "30", "60", "120", "240"].forEach(tf => {
         const b = document.getElementById(`btn-tf-${targetChartIndex}-${tf}`);
         if (b) {
-          b.className = (tf === "120") ? "btn-gold btn-tf" : "btn-ghost btn-tf";
+          b.className = (tf === slotTf) ? "btn-gold btn-tf" : "btn-ghost btn-tf";
         }
       });
 
-      // Carrega os candles no TF 1H
-      loadCandlesForChart(targetChartIndex, symClean, "60");
+      // Carrega os candles no TF nativo do motor (2H M1 / 4H M2)
+      loadCandlesForChart(targetChartIndex, symClean, slotTf);
       renderSlotOrderLines(targetChartIndex, slot);
       evaluateLayaForCharts();
 
@@ -2826,7 +2842,7 @@
       if (badgeCard) {
         const sym = (chartSymbols[index] || "BTCUSDT").replace("-SWAP", "").replace("-", "").toUpperCase();
         const coinName = sym.replace("USDT", "");
-        const tfLabel = interval === "120" ? "2H" : (interval === "60" ? "1H" : (interval + "M"));
+        const tfLabel = interval === "240" ? "4H" : (interval === "120" ? "2H" : (interval === "60" ? "1H" : (interval + "M")));
         badgeCard.textContent = `G${index+1} • ${coinName} (${tfLabel})`;
       }
       loadCandlesForChart(index, chartSymbols[index], interval);
@@ -2853,7 +2869,7 @@
           shortTag: 'M2 RAYNER 4H',
           pillClass: 'engine-pill engine-pill-m2',
           lineColor: '#5ea3ff',
-          defaultTf: '120'
+          defaultTf: '240'
         };
       }
       if (eid === 'MOTOR_3_LATERAL_1H' || strat.includes('SIDEWAYS_XSEC')) {
@@ -3010,7 +3026,7 @@
             if (input) input.value = symClean;
 
             // Atualiza os botoes de TF
-            ["1", "5", "15", "30", "60", "120"].forEach(tf => {
+            ["1", "5", "15", "30", "60", "120", "240"].forEach(tf => {
               const b = document.getElementById(`btn-tf-${i}-${tf}`);
               if (b) {
                 b.className = (tf === chartIntervals[i]) ? "btn-gold btn-tf" : "btn-ghost btn-tf";
@@ -3019,7 +3035,7 @@
 
             const badgeCard = document.getElementById(`chart-header-badge-${i}`);
             const coinName = symClean.replace("USDT", "");
-            const tfLabel = chartIntervals[i] === "120" ? "2H" : (chartIntervals[i] === "60" ? "1H" : (chartIntervals[i] + "M"));
+            const tfLabel = chartIntervals[i] === "240" ? "4H" : (chartIntervals[i] === "120" ? "2H" : (chartIntervals[i] === "60" ? "1H" : (chartIntervals[i] + "M")));
             if (badgeCard) {
               badgeCard.innerHTML = `G${i+1} • ${coinName} (${tfLabel}) <span class="${engMeta.pillClass}" style="margin-left: 6px;">${engMeta.badge}</span>`;
             }
@@ -3030,7 +3046,7 @@
 
             renderSlotOrderLines(i, slot);
           } else {
-            // Sem ordem para este gráfico: exibe BTCUSDT no timeframe padrão 1H
+            // Sem ordem para este gráfico: exibe os 4 ativos de vigília (BTC, ETH, SOL, ARB)
             const defaultSymbols = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "ARBUSDT"];
             const btcSym = defaultSymbols[i] || "BTCUSDT";
             const defaultTf = "120";
@@ -3050,16 +3066,17 @@
             if (input) input.value = btcSym;
 
             // Atualiza o botão de timeframe
-            ["1", "5", "15", "30", "60", "120"].forEach(tf => {
+            ["1", "5", "15", "30", "60", "120", "240"].forEach(tf => {
               const b = document.getElementById(`btn-tf-${i}-${tf}`);
               if (b) {
                 b.className = (tf === chartIntervals[i]) ? "btn-gold btn-tf" : "btn-ghost btn-tf";
               }
             });
 
-            const tfLabel = chartIntervals[i] === "120" ? "2H" : (chartIntervals[i] === "60" ? "1H" : (chartIntervals[i] + "M"));
+            const coinName = btcSym.replace("USDT", "");
+            const tfLabel = chartIntervals[i] === "240" ? "4H" : (chartIntervals[i] === "120" ? "2H" : (chartIntervals[i] === "60" ? "1H" : (chartIntervals[i] + "M")));
             const badgeCard = document.getElementById(`chart-header-badge-${i}`);
-            if (badgeCard) badgeCard.textContent = `G${i+1} • BTC (${tfLabel})`;
+            if (badgeCard) badgeCard.textContent = `G${i+1} • ${coinName} (${tfLabel})`;
 
             if (needReload) {
               loadCandlesForChart(i, btcSym, chartIntervals[i]);
@@ -3474,8 +3491,10 @@
 
         if (d.allocated_margin_usd !== undefined) {
           const allocPct = d.allocation_percent || 0;
-          document.getElementById("side-margin-allocated").textContent = `$${Number(d.allocated_margin_usd).toFixed(2)} (${allocPct}%)`;
-          document.getElementById("kpi-risk-cap").textContent = `RISK: ${allocPct}% / 6%`;
+          const mEl = document.getElementById("side-margin-allocated");
+          if (mEl) mEl.textContent = `$${Number(d.allocated_margin_usd).toFixed(2)} (${allocPct}%)`;
+          const rcEl = document.getElementById("kpi-risk-cap");
+          if (rcEl) rcEl.textContent = `RISK: ${allocPct}% / 6%`;
         }
         if (d.total_active_slots !== undefined) {
           const scalpCount = d.active_scalping_slots !== undefined ? d.active_scalping_slots : d.total_active_slots;
@@ -3491,16 +3510,26 @@
 
           const slotsSubEl = document.getElementById("kpi-slots-sub");
           if (slotsSubEl) {
-            slotsSubEl.textContent = `$10,000/ORDEM • 50X CRUZADA • ALVO CHÃO 300% (+$30,000)`;
+            slotsSubEl.textContent = `$10K/LOTE • ALVO +300% (+$30K)`;
           }
         }
 
-        // Atualização do Farol Macro BTC
-        const btcBiasBadge = document.getElementById("laya-btc-bias-badge");
-        if (btcBiasBadge && d.btc_macro_bias) {
-          const isBear = String(d.btc_macro_bias).includes("BEAR");
-          btcBiasBadge.textContent = isBear ? "BEAR (VETO LONGS)" : "BULL (EXPANSÃO)";
-          btcBiasBadge.style.color = isBear ? "#F6465D" : "#0ECB81";
+        // Atualização Unificada do Farol Macro BTC (Fonte Única de Verdade)
+        if (d.btc_macro_bias) {
+          const biasRaw = String(d.btc_macro_bias).toUpperCase();
+          window._unifiedBtcMacroBias = biasRaw;
+          const isBear = biasRaw.includes("BEAR");
+          const isBull = biasRaw.includes("BULL");
+          const btcBiasBadge = document.getElementById("laya-btc-bias-badge");
+          if (btcBiasBadge) {
+            btcBiasBadge.textContent = isBear ? "BEAR (VETO LONGS)" : (isBull ? "BULL (EXPANSÃO)" : "NEUTRO");
+            btcBiasBadge.style.color = isBear ? "#F6465D" : (isBull ? "#0ECB81" : "#FCD535");
+          }
+          const topBtcBias = document.getElementById("kpi-btc-bias");
+          if (topBtcBias) {
+            topBtcBias.textContent = isBear ? "FAROL BTC: BEAR" : (isBull ? "FAROL BTC: BULL" : "FAROL BTC: NEUTRO");
+            topBtcBias.className = isBear ? "badge-down" : (isBull ? "badge-up" : "badge-gold");
+          }
         }
 
         // Atualização de Delta Direcional e Comissões OKX
@@ -3682,11 +3711,15 @@
             if (i === 0) {
               const entryDec = document.getElementById("laya-entry-decision");
               if (entryDec) {
-                if (isBuy) {
-                  entryDec.textContent = `BUY (${conf}%) • AUTORIZADO`;
+                const macroBear = String(window._unifiedBtcMacroBias || "").includes("BEAR");
+                if (isBuy && macroBear) {
+                  entryDec.textContent = `BUY (${conf}%) • VETADO PELO FAROL BTC`;
+                  entryDec.style.color = "#FF1744";
+                } else if (isBuy) {
+                  entryDec.textContent = `BUY (${conf}%) • ALINHADO`;
                   entryDec.style.color = "#00E676";
                 } else if (isSell) {
-                  entryDec.textContent = `SELL (${conf}%) • AUTORIZADO`;
+                  entryDec.textContent = `SELL (${conf}%) • ALINHADO`;
                   entryDec.style.color = "#FF1744";
                 } else {
                   entryDec.textContent = `HOLD (${conf}%) • PRESERVANDO`;
@@ -3753,8 +3786,8 @@
         const hdr = document.getElementById("laya-header-badge");
         if (hdr) {
           const mode = d.regime_mode || "TREND_SNIPER";
-          hdr.textContent = `TITAN ENGINE • ONLINE [${mode}]`;
-          hdr.className = "badge-cyan";
+          hdr.textContent = `M1 • TITAN 2H: ONLINE [${mode}]`;
+          hdr.className = "engine-pill engine-pill-m1";
         }
 
         const kpiAdx = document.getElementById("kpi-adx");
@@ -3790,16 +3823,16 @@
         }
 
         const kpiBtcBias = document.getElementById("kpi-btc-bias");
-        if (kpiBtcBias && d.btc_trend_pct !== undefined) {
+        if (kpiBtcBias && !window._unifiedBtcMacroBias && d.btc_trend_pct !== undefined) {
           const pct = Number(d.btc_trend_pct);
           if (pct > 0.5) {
-            kpiBtcBias.textContent = "BTC ALTA";
+            kpiBtcBias.textContent = "FAROL BTC: ALTA";
             kpiBtcBias.className = "badge-up";
           } else if (pct < -0.5) {
-            kpiBtcBias.textContent = "BTC BAIXA";
+            kpiBtcBias.textContent = "FAROL BTC: BAIXA";
             kpiBtcBias.className = "badge-down";
           } else {
-            kpiBtcBias.textContent = "BTC NEUTRO";
+            kpiBtcBias.textContent = "FAROL BTC: NEUTRO";
             kpiBtcBias.className = "badge-gold";
           }
         }
@@ -3898,10 +3931,14 @@
     function switchLayaTab(tab) {
       window._activeLayaTab = tab;
       const rBtn = document.getElementById("tab-laya-ranking");
+      const m2Btn = document.getElementById("tab-laya-rayner");
+      const nBtn = document.getElementById("tab-laya-news");
       const tBtn = document.getElementById("tab-laya-thoughts");
       const wBtn = document.getElementById("tab-laya-whales");
       const cBtn = document.getElementById("tab-laya-candidates");
       const rPane = document.getElementById("pane-laya-ranking");
+      const m2Pane = document.getElementById("pane-laya-rayner");
+      const nPane = document.getElementById("pane-laya-news");
       const tPane = document.getElementById("pane-laya-thoughts");
       const wPane = document.getElementById("pane-laya-whales");
       const cPane = document.getElementById("pane-laya-candidates");
@@ -3909,6 +3946,16 @@
       if (rBtn) {
         rBtn.className = tab === 'ranking' ? 'btn-gold' : 'btn-ghost';
         rBtn.style.fontWeight = tab === 'ranking' ? '800' : '400';
+      }
+      if (m2Btn) {
+        m2Btn.className = tab === 'rayner' ? 'btn-gold' : 'btn-ghost';
+        m2Btn.style.fontWeight = tab === 'rayner' ? '800' : '600';
+        m2Btn.style.color = tab === 'rayner' ? '#0a0a0a' : '#60a5fa';
+      }
+      if (nBtn) {
+        nBtn.className = tab === 'news' ? 'btn-gold' : 'btn-ghost';
+        nBtn.style.fontWeight = tab === 'news' ? '800' : '600';
+        nBtn.style.color = tab === 'news' ? '#0a0a0a' : '#0ECB81';
       }
       if (tBtn) {
         tBtn.className = tab === 'thoughts' ? 'btn-gold' : 'btn-ghost';
@@ -3933,6 +3980,26 @@
         } else {
           rPane.classList.remove('active-tab');
           rPane.style.setProperty('display', 'none', 'important');
+        }
+      }
+      if (m2Pane) {
+        if (tab === 'rayner') {
+          m2Pane.classList.add('active-tab');
+          m2Pane.style.setProperty('display', 'flex', 'important');
+          fetchMotor2RaynerStatus();
+        } else {
+          m2Pane.classList.remove('active-tab');
+          m2Pane.style.setProperty('display', 'none', 'important');
+        }
+      }
+      if (nPane) {
+        if (tab === 'news') {
+          nPane.classList.add('active-tab');
+          nPane.style.setProperty('display', 'flex', 'important');
+          fetchLayaNewsSentinel();
+        } else {
+          nPane.classList.remove('active-tab');
+          nPane.style.setProperty('display', 'none', 'important');
         }
       }
       if (tPane) {
@@ -3964,6 +4031,270 @@
       }
     }
     window.switchLayaTab = switchLayaTab;
+
+    /* ==========================================================================
+       SELETOR DUAL-ENGINE (AMBOS | M1 TITAN | M2 RAYNER) & TELEMETRIA M2
+       ========================================================================== */
+    function openRaynerSymbolInChart(sym) {
+      const clean = String(sym || "BTCUSDT").replace("-SWAP", "").replace("-", "").toUpperCase();
+      setChartSymbol(0, clean);
+      setChartInterval(0, "240");
+    }
+    window.openRaynerSymbolInChart = openRaynerSymbolInChart;
+
+    function setEngineViewMode(mode) {
+      const valid = (mode === "m1" || mode === "m2") ? mode : "both";
+      window._engineViewMode = valid;
+      try { localStorage.setItem("1c_engine_view_mode", valid); } catch (e) {}
+
+      const bBoth = document.getElementById("btn-eng-both");
+      const bM1 = document.getElementById("btn-eng-m1");
+      const bM2 = document.getElementById("btn-eng-m2");
+      if (bBoth) bBoth.className = valid === "both" ? "btn-gold" : "btn-ghost";
+      if (bM1) bM1.className = valid === "m1" ? "btn-gold" : "btn-ghost";
+      if (bM2) bM2.className = valid === "m2" ? "btn-gold" : "btn-ghost";
+
+      const titleEl = document.getElementById("dual-cmd-title");
+      if (titleEl) {
+        titleEl.textContent = valid === "m1" ? "M1 • TITAN 2H (COMANDO)" : (valid === "m2" ? "M2 • RAYNER 4H (ELITE 11)" : "COMANDO DUAL-ENGINE");
+      }
+
+      const gaugeEl = document.getElementById("titan-breadth-gauge-container");
+      if (gaugeEl) {
+        gaugeEl.style.display = (valid === "m2") ? "none" : "flex";
+      }
+
+      const rBtn = document.getElementById("tab-laya-ranking");
+      const m2Btn = document.getElementById("tab-laya-rayner");
+      const tBtn = document.getElementById("tab-laya-thoughts");
+      const wBtn = document.getElementById("tab-laya-whales");
+      const cBtn = document.getElementById("tab-laya-candidates");
+
+      if (valid === "m2") {
+        if (rBtn) rBtn.style.display = "none";
+        if (wBtn) wBtn.style.display = "none";
+        if (cBtn) cBtn.style.display = "none";
+        if (tBtn) tBtn.style.display = "none";
+        if (m2Btn) m2Btn.style.display = "inline-flex";
+        switchLayaTab("rayner");
+      } else if (valid === "m1") {
+        if (rBtn) rBtn.style.display = "inline-flex";
+        if (wBtn) wBtn.style.display = "inline-flex";
+        if (cBtn) cBtn.style.display = "inline-flex";
+        if (tBtn) tBtn.style.display = "inline-flex";
+        if (m2Btn) m2Btn.style.display = "none";
+        if (window._activeLayaTab === "rayner") switchLayaTab("ranking");
+      } else {
+        if (rBtn) rBtn.style.display = "inline-flex";
+        if (m2Btn) m2Btn.style.display = "inline-flex";
+        if (tBtn) tBtn.style.display = "inline-flex";
+        if (wBtn) wBtn.style.display = "inline-flex";
+        if (cBtn) cBtn.style.display = "inline-flex";
+      }
+    }
+    window.setEngineViewMode = setEngineViewMode;
+
+    async function fetchMotor2RaynerStatus() {
+      try {
+        const res = await fetch("/api/v1/rayner-4h/status", { cache: "no-store" });
+        if (!res.ok) return;
+        const d = await res.json();
+        window._lastRaynerStatus = d;
+
+        const ls = d.last_scan || {};
+        const st = d.state || {};
+        const lev = Number(d.leverage || ls.leverage || st.leverage || 20);
+        const riskUsed = Number(d.unprotected_risk_slots !== undefined ? d.unprotected_risk_slots : (ls.unprotected_risk_slots !== undefined ? ls.unprotected_risk_slots : 0));
+        const riskMax = Number(d.max_unprotected_risk || ls.max_unprotected_risk || 1);
+        const zrCount = Number(d.zero_risk_slots !== undefined ? d.zero_risk_slots : (ls.zero_risk_slots || 0));
+        const equity = Number(d.equity || ls.equity || st.equity || 100000);
+        const to50x = Math.max(0, 115000 - equity);
+        const online = d.online !== false && d.status !== "offline";
+
+        const m2Hdr = document.getElementById("m2-header-badge");
+        if (m2Hdr) {
+          m2Hdr.textContent = `M2 • RAYNER 4H: ${online ? "ONLINE" : "STANDBY"} (${lev}X)`;
+        }
+
+        const kpiM2Slots = document.getElementById("kpi-m2-slots");
+        if (kpiM2Slots) {
+          kpiM2Slots.textContent = `${riskUsed}/${riskMax} RISCO • ${lev}X${zrCount > 0 ? ` • ${zrCount} ZR` : ""}`;
+        }
+        const kpiM2Sub = document.getElementById("kpi-m2-ladder-sub");
+        if (kpiM2Sub) {
+          kpiM2Sub.textContent = lev >= 50 ? "COLCHÃO 50X ATIVO • ZR ILIM." : `+$${(to50x / 1000).toFixed(1)}K P/ 50X • ZR ILIM.`;
+        }
+        const m2LadderBadge = document.getElementById("m2-ladder-badge");
+        if (m2LadderBadge) {
+          m2LadderBadge.textContent = `${lev}X • ${riskUsed}/${riskMax}`;
+        }
+
+        const radar = Array.isArray(d.radar) ? d.radar : (Array.isArray(ls.radar) ? ls.radar : (Array.isArray(st.radar) ? st.radar : []));
+        let closest = null;
+        let minDist = 999;
+        radar.forEach(item => {
+          const rsi = Number(item.rsi10 || 50);
+          const trend = String(item.trend || "").toUpperCase();
+          const dist = trend === "BULL" ? Math.max(0, rsi - 30) : (trend === "BEAR" ? Math.max(0, 70 - rsi) : Math.min(Math.abs(rsi - 30), Math.abs(70 - rsi)));
+          if (dist < minDist) {
+            minDist = dist;
+            closest = { ...item, dist };
+          }
+        });
+
+        const m2IntTxt = document.getElementById("custody-m2-intention-txt");
+        if (m2IntTxt) {
+          if (closest) {
+            const cSym = String(closest.symbol || "").replace("-USDT-SWAP", "");
+            const cSide = closest.trend === "BULL" ? "LONG <=30" : "SHORT >=70";
+            m2IntTxt.textContent = `ELITE 11 (${radar.length}) • ${riskUsed}/${riskMax} RISCO • PRÓXIMO: ${cSym} RSI ${Number(closest.rsi10).toFixed(1)} (${cSide})`;
+          } else {
+            m2IntTxt.textContent = `ELITE 11 ATIVO • ${riskUsed}/${riskMax} RISCO • AGUARDANDO FECHAMENTO 4H`;
+          }
+        }
+        const m2MetaTxt = document.getElementById("custody-m2-meta-txt");
+        if (m2MetaTxt) {
+          m2MetaTxt.textContent = `${lev}X • ZR ILIM.`;
+        }
+
+        const subEl = document.getElementById("m2-rayner-subtext");
+        if (subEl) {
+          subEl.textContent = `${lev}X • ${riskUsed}/${riskMax} RISCO • ${radar.length || 11} PARES`;
+        }
+
+        const listEl = document.getElementById("m2-rayner-elite-list");
+        if (listEl) {
+          if (radar.length === 0) {
+            listEl.innerHTML = `<div style="color:#848E9C; text-align:center; padding:24px 8px;">AGUARDANDO PRÓXIMO CICLO DE VARREDURA 4H (ELITE 11)...</div>`;
+          } else {
+            const sorted = [...radar].sort((a, b) => {
+              const da = a.trend === "BULL" ? Math.max(0, Number(a.rsi10 || 50) - 30) : Math.max(0, 70 - Number(a.rsi10 || 50));
+              const db = b.trend === "BULL" ? Math.max(0, Number(b.rsi10 || 50) - 30) : Math.max(0, 70 - Number(b.rsi10 || 50));
+              return da - db;
+            });
+            listEl.innerHTML = sorted.map((it, idx) => {
+              const symShort = String(it.symbol || "").replace("-USDT-SWAP", "");
+              const symUsdt = `${symShort}USDT`;
+              const trend = String(it.trend || "NEUTRAL").toUpperCase();
+              const isBull = trend === "BULL";
+              const rsi = Number(it.rsi10 || 50);
+              const price = Number(it.close || it.price || 0);
+              const ema200 = Number(it.ema200 || 0);
+              const dist = isBull ? Math.max(0, rsi - 30) : Math.max(0, 70 - rsi);
+              const isArmed = dist <= 3.0;
+              const borderCol = isArmed ? "#0ECB81" : (isBull ? "#60a5fa" : "#F6465D");
+              const pctProx = Math.max(6, Math.min(100, Math.round(100 - dist * 2.4)));
+              const targetTxt = isBull ? "LONG <= 30" : "SHORT >= 70";
+              return `<div onclick="openRaynerSymbolInChart('${symUsdt}')" style="cursor:pointer; background:#0B0E11; border:1px solid #1E2329; border-left:3px solid ${borderCol}; padding:5px 7px; border-radius:2px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+                  <span style="font-weight:800; color:#FFF; font-size:9.5px;">#${String(idx + 1).padStart(2, "0")} ${symShort} <span style="color:${isBull ? "#0ECB81" : "#F6465D"}; font-size:8.5px;">${trend} 4H</span></span>
+                  <span style="color:${isArmed ? "#0ECB81" : "#60a5fa"}; font-size:8.5px; font-weight:800;">RSI10: ${rsi.toFixed(1)} (${targetTxt})</span>
+                </div>
+                <div style="height:3px; background:#1a1d24; border-radius:2px; overflow:hidden; margin-bottom:3px;">
+                  <div style="width:${pctProx}%; height:100%; background:${borderCol};"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:8px; color:#848E9C;">
+                  <span>PREÇO: <b style="color:#EAECEF;">$${price > 10 ? price.toFixed(2) : price.toFixed(4)}</b></span>
+                  <span>EMA200: <b>$${ema200 > 10 ? ema200.toFixed(2) : ema200.toFixed(4)}</b></span>
+                  <span>DIST: <b style="color:${isArmed ? "#0ECB81" : "#EAECEF"};">${dist.toFixed(1)} pts</b></span>
+                </div>
+              </div>`;
+            }).join("");
+          }
+        }
+      } catch (e) {}
+    }
+    window.fetchMotor2RaynerStatus = fetchMotor2RaynerStatus;
+
+    async function fetchLayaNewsSentinel() {
+      try {
+        const res = await fetch("/api/v1/laya/news-sentinel", { cache: "no-store" });
+        if (!res.ok) return;
+        const d = await res.json();
+        renderLayaNewsSentinel(d);
+      } catch (e) {}
+    }
+    window.fetchLayaNewsSentinel = fetchLayaNewsSentinel;
+
+    async function triggerLayaNewsScan() {
+      const btn = document.getElementById("btn-laya-news-scan");
+      if (btn) { btn.textContent = "LENDO..."; btn.disabled = true; }
+      try {
+        const res = await fetch("/api/v1/laya/news-sentinel/scan?allow_neural=true", { method: "POST" });
+        if (res.ok) {
+          const d = await res.json();
+          renderLayaNewsSentinel(d);
+        }
+      } catch (e) {}
+      if (btn) { btn.textContent = "ESCANEAR"; btn.disabled = false; }
+    }
+    window.triggerLayaNewsScan = triggerLayaNewsScan;
+
+    function renderLayaNewsSentinel(d) {
+      if (!d) return;
+      const risk = String(d.risk_level || "NORMAL").toUpperCase();
+      const cls = String(d.classifier || "STANDBY");
+      const topBadge = document.getElementById("kpi-laya-news-badge");
+      if (topBadge) {
+        if (risk === "BLACK_SWAN_PAUSE") {
+          topBadge.textContent = "LAYA NEWS: CHOQUE (PAUSA)";
+          topBadge.className = "badge-down";
+        } else if (risk === "ALERTA") {
+          topBadge.textContent = "LAYA NEWS: ALERTA";
+          topBadge.className = "badge-gold";
+        } else {
+          topBadge.textContent = "LAYA NEWS: NORMAL";
+          topBadge.className = "badge-up";
+        }
+        topBadge.title = d.pause_reason || `Classificador: ${cls}`;
+      }
+
+      const metaEl = document.getElementById("laya-news-meta");
+      if (metaEl) {
+        const shortCls = cls.includes("NEURAL") ? "LAYA NEURAL 0.4.31" : "LAYA SYSTEM 1";
+        metaEl.textContent = `${shortCls} • RISCO: ${risk}${d.last_latency_ms ? ` (${d.last_latency_ms}ms)` : ""}`;
+        metaEl.style.color = risk === "BLACK_SWAN_PAUSE" ? "#FF1744" : (risk === "ALERTA" ? "#FCD535" : "#0ECB81");
+      }
+
+      const listEl = document.getElementById("laya-news-list");
+      if (!listEl) return;
+      const items = Array.isArray(d.headlines) ? d.headlines : [];
+      if (items.length === 0) {
+        listEl.innerHTML = `<div style="color:#848E9C; text-align:center; padding:24px 8px;">AGUARDANDO PRIMEIRA VARREDURA RSS... CLIQUE EM ESCANEAR.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(h => {
+        const imp = String(h.impact || "NEUTRAL_NOISE");
+        const confPct = Math.round(Number(h.confidence || 0) * 100);
+        const bsPct = Math.round(Number(h.black_swan_prob || 0) * 100);
+        let tag = "NEUTRO";
+        let col = "#848E9C";
+        if (imp === "CRITICAL_SHOCK") { tag = "CHOQUE"; col = "#FF1744"; }
+        else if (imp === "BEARISH_PRESSURE") { tag = "BEAR"; col = "#F6465D"; }
+        else if (imp === "BULLISH_CATALYST") { tag = "BULL"; col = "#0ECB81"; }
+        const safeLink = h.link || "#";
+        const safeTitle = String(h.title || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return `<a href="${safeLink}" target="_blank" rel="noopener noreferrer" style="display:block; text-decoration:none; background:#0B0E11; border:1px solid #1E2329; border-left:3px solid ${col}; padding:5px 7px; border-radius:2px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:2px;">
+            <span style="color:${col}; font-weight:800; font-size:8px;">${tag} (${confPct}%) • ${h.source || "RSS"}</span>
+            <span style="color:#667; font-size:7.5px;">CISNE: ${bsPct}%</span>
+          </div>
+          <div style="color:#EAECEF; font-size:9px; line-height:1.3; font-weight:600;">${safeTitle}</div>
+        </a>`;
+      }).join("");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      try {
+        const savedMode = localStorage.getItem("1c_engine_view_mode") || "both";
+        setEngineViewMode(savedMode);
+      } catch (e) {}
+      fetchMotor2RaynerStatus();
+      fetchLayaNewsSentinel();
+      setInterval(fetchMotor2RaynerStatus, 10000);
+      setInterval(fetchLayaNewsSentinel, 30000);
+    });
 
     function renderLayaWhaleRadar(whaleFlow) {
       const container = document.getElementById("laya-whale-radar-container");
