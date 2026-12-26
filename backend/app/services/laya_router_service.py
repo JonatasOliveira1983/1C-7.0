@@ -184,6 +184,13 @@ class LayaRouterService:
         self._last_symbol_thought: Dict[str, str] = {}
         self._scan_lock: Optional[asyncio.Lock] = None
         self.btc_climate_cache: Dict[str, Any] = {"regime": "ALTCOIN_EXPANSION"}
+        # [V229-MULTI-TIMEFRAME-MACRO-LOCK] Atributos HTF Bitcoin (1D, 4H, 2H)
+        self._btc_4h_dir: str = "BEAR"
+        self._btc_1d_dir: str = "BEAR"
+        self._btc_1d_above_sma8: bool = False
+        self._btc_2h_dir: str = "BEAR"
+        self._htf_4h_info: Dict[str, Any] = {}
+        self._htf_1d_info: Dict[str, Any] = {}
         self.universal_market_stats: Dict[str, Any] = {
             "total_pairs": 507,
             "liquid_pairs": 0,
@@ -445,6 +452,175 @@ class LayaRouterService:
             "diff_pct": diff_pct
         }
 
+    def is_btc_repique_in_progress(
+        self,
+        btc_price: float,
+        btc_sma8: float,
+        btc_sma21: float,
+        candles_2h: List[Dict[str, float]] = None,
+        candles_1h: List[Any] = None
+    ) -> bool:
+        """
+        [V228-ANTI-REPIQUE-BTC-LINHA-AMARELA]
+        Detecta se o Bitcoin está em movimento ativo de repique de alta buscando a SMA 21 de 2H (Linha Amarela).
+        Condições:
+        1. BTC em regime macro de baixa (preço abaixo da SMA 21 de 2H com folga > 0.35%).
+        2. O preço do BTC está em ascensão recente em direção à SMA 21:
+           - Último candle de 2H é verde (close > open) ou o preço atual subiu substancialmente da mínima recente;
+           - OU o preço já furou a SMA 8 para cima em direção à SMA 21;
+           - E o preço AINDA NÃO atingiu a SMA 21 (btc_price < btc_sma21 * 0.998) com rejeição confirmada (pavio >= 20%).
+        Quando True, qualquer abertura em SHORT na frota (especialmente altcoins) é VETADA
+        porque o repique do Bitcoin arrasta o mercado todo para cima.
+        """
+        if btc_sma21 <= 0 or btc_price <= 0:
+            return False
+
+        # Se BTC já está acima da SMA21, a regra de repique abaixo da média não se aplica
+        if btc_price >= (btc_sma21 * 0.998):
+            return False
+
+        # Distância até a SMA21 de 2H
+        dist_to_sma21_pct = ((btc_sma21 - btc_price) / btc_sma21) * 100.0
+        if dist_to_sma21_pct < 0.25:
+            # Já está colado na média (área de teste/sweep)
+            return False
+
+        # Verifica se o movimento recente é ascendente (repique)
+        is_advancing_up = False
+        if candles_2h and len(candles_2h) >= 2:
+            last_c = candles_2h[-1]
+            prev_c = candles_2h[-2]
+            c_open = float(last_c.get("open", 0.0))
+            c_close = float(last_c.get("close", btc_price))
+            c_low = float(last_c.get("low", c_close))
+            # Se candle atual é verde
+            if c_close > c_open:
+                is_advancing_up = True
+            # Se o preço subiu mais de 0.8% da mínima recente da vela
+            if c_low > 0 and ((btc_price - c_low) / c_low) > 0.008:
+                is_advancing_up = True
+            # Se o close atual superou a máxima ou close da vela anterior
+            if c_close > float(prev_c.get("close", 0.0)):
+                is_advancing_up = True
+
+        # Se o preço superou a SMA 8 e caminha para a SMA 21
+        if btc_sma8 > 0 and btc_price >= (btc_sma8 * 0.995):
+            is_advancing_up = True
+
+        return is_advancing_up
+
+    def calculate_htf_trend_regime(self, candles_raw: List[Any], tf_name: str = "4H") -> Dict[str, Any]:
+        """
+        [V229-MULTI-TIMEFRAME-MACRO-LOCK]
+        Calcula as médias móveis SMA 8 e SMA 21 para timeframes maiores (4H e 1D).
+        candles_raw pode vir em ordem decrescente (OKX padrão index 0 mais recente) ou crescente.
+        Ordena cronologicamente crescente para cálculo correto de SMA.
+        """
+        if not candles_raw or len(candles_raw) < 21:
+            return {
+                "regime": "BEAR",  # Fail-safe defensivo: sem dados HTF suficientes, assume BEAR
+                "sma8": 0.0,
+                "sma21": 0.0,
+                "price": 0.0,
+                "diff_pct": 0.0,
+                "above_sma8": False,
+                "tf": tf_name,
+                "reason": "Candles HTF insuficientes"
+            }
+
+        try:
+            sorted_c = sorted(candles_raw, key=lambda c: int(c[0]))
+            closes = [float(c[4]) for c in sorted_c]
+            current_price = closes[-1]
+            sma8 = sum(closes[-8:]) / 8.0
+            sma21 = sum(closes[-21:]) / 21.0
+            diff_pct = ((sma8 - sma21) / sma21) * 100.0 if sma21 > 0 else 0.0
+
+            # Invariante HTF Institucional V229:
+            # Para ser BULL em 4H ou 1D, EXIGE categoricamente SMA8 > SMA21 E preço >= SMA21.
+            # Se SMA8 < SMA21 OU preço < SMA21, o regime é ESTRITAMENTE BEAR.
+            if sma8 > sma21 and current_price >= sma21:
+                regime = "BULL"
+            elif sma8 < sma21 or current_price < sma21:
+                regime = "BEAR"
+            else:
+                regime = "NEUTRAL"
+
+            return {
+                "regime": regime,
+                "sma8": round(sma8, 2),
+                "sma21": round(sma21, 2),
+                "price": round(current_price, 2),
+                "diff_pct": round(diff_pct, 2),
+                "above_sma8": bool(sma8 > 0 and current_price >= sma8),
+                "tf": tf_name
+            }
+        except Exception as e:
+            logger.warning(f"[HTF-TREND] Erro ao calcular regime {tf_name}: {e}")
+            return {
+                "regime": "BEAR",
+                "sma8": 0.0,
+                "sma21": 0.0,
+                "price": 0.0,
+                "diff_pct": 0.0,
+                "above_sma8": False,
+                "tf": tf_name,
+                "reason": str(e)
+            }
+
+    INSTITUTIONAL_500K_UNIVERSE = {"BTC", "ETH", "SOL", "XRP", "BNB", "AVAX", "LINK", "DOGE"}
+
+    def is_institutional_500k_liquid(self, symbol: str) -> bool:
+        """[V234-INSTITUTIONAL-500K-LIQUIDITY-GATE]:
+        Apenas ativos Tier 1 e Tier 2 de liquidez institucional profunda na OKX (slippage <= 0.05%)
+        podem abrir lotes de $500.000 nocionais (50X). Bloqueia Tier 3 ($1.500+ de fricção por stop)."""
+        base = str(symbol or "").upper().replace("-USDT-SWAP", "").replace("USDT", "").replace("-", "").strip()
+        return base in self.INSTITUTIONAL_500K_UNIVERSE
+
+    def is_2h_box_position_valid(self, direction: str, range_pos_2h: float) -> bool:
+        """[V234-2H-BOX-EDGE-DISCIPLINE]:
+        - SHORT exige range_pos_2h >= 55.0% (proibido vender fundo ou terço inferior da caixa de 24h).
+        - LONG exige range_pos_2h <= 45.0% (proibido comprar topo esticado da caixa de 24h)."""
+        d = str(direction or "").upper()
+        if d == "SHORT":
+            return float(range_pos_2h) >= 55.0
+        if d == "LONG":
+            return float(range_pos_2h) <= 45.0
+        return False
+
+    def is_htf_macro_long_allowed(self, candidate: Dict[str, Any]) -> bool:
+        """
+        [V229/V234-STRICT-TRIPLE-HTF-MACRO-LOCK]
+        Portão de Tendência Macro para LONG (validado no Backtest Walk-Forward 45d OKX PF 2.30):
+        Exige estritamente Alinhamento Triplo de Alta: 1D BULL + 4H BULL + 2H BULL
+        (SMA8 > SMA21 e preço >= SMA21 em todos os três timeframes).
+        Extirpado o atalho de compra com 1D em BEAR que comprava topo de repique.
+        """
+        direction = candidate.get("direction", "").upper()
+        if direction != "LONG":
+            return True
+
+        btc_4h = getattr(self, "_btc_4h_dir", "BEAR")
+        btc_1d = getattr(self, "_btc_1d_dir", "BEAR")
+        btc_2h = getattr(self, "_btc_2h_dir", "BEAR")
+
+        return btc_1d == "BULL" and btc_4h == "BULL" and btc_2h == "BULL"
+
+    def is_htf_macro_short_allowed(self, candidate: Dict[str, Any]) -> bool:
+        """
+        [V234-BILATERAL-HTF-MACRO-SHORT-LOCK]
+        Portão Bilateral de Tendência Macro para SHORT (validado no Backtest Walk-Forward 45d OKX PF 2.30):
+        Exige 4H BEAR + 2H BEAR no Bitcoin. Terminantemente proibido abrir SHORT contra puxadas
+        de alta de 2H ou 4H do Bitcoin.
+        """
+        direction = candidate.get("direction", "").upper()
+        if direction != "SHORT":
+            return True
+
+        btc_4h = getattr(self, "_btc_4h_dir", "BEAR")
+        btc_2h = getattr(self, "_btc_2h_dir", "BEAR")
+        return btc_4h == "BEAR" and btc_2h == "BEAR"
+
     def register_directional_penalty(self, symbol: str, direction: str, penalty_pts: int, reason: str = ""):
         """[V193] Registra penalidade de quarentena apenas para uma direcao especifica (LONG ou SHORT)."""
         clean = symbol.replace("-USDT-SWAP", "").replace("USDT", "").upper()
@@ -669,19 +845,30 @@ class LayaRouterService:
             is_green_candle = c_close > c_open
             body_ratio = abs(c_close - c_open) / candle_range
 
-            # --- IDENTIFICACAO DO GRAU DE ENTRADA: GRAU 2 (LIQUIDITY SNATCH SMA21) VS GRAU 1 (REJEICAO SMA8) ---
-            reached_sma21 = recent_high >= (ref_sma21 * 0.998) or (sma21 > 0 and recent_high >= (sma21 * 0.998))
+            # --- IDENTIFICACAO DO GRAU DE ENTRADA: GRAU 2 (LIQUIDITY SNATCH SMA21 2H) VS GRAU 1 (REJEICAO SMA8) ---
+            # Se ref_sma21 (SMA 21 de 2H) estiver ativa, o Grau 2 exige teste na Linha Amarela de 2H!
+            reached_sma21 = (ref_sma21 > 0 and recent_high >= (ref_sma21 * 0.998)) or (ref_sma21 <= 0 and sma21 > 0 and recent_high >= (sma21 * 0.998))
 
             if reached_sma21:
-                # [V225-SWEEP-EXHAUSTION-CALIBRATED]:
-                # O preço subiu além da SMA8 e testou a Linha Amarela (SMA21).
-                # Autoriza exaustão se houver pavio superior >= 14%, vela fechando em devolução bear ou abaixo da SMA21
-                sma21_exhaustion = upper_wick_ratio >= 0.14 or not is_green_candle or c_close <= ref_sma21
+                # [V228-GRAU-2-VALOR-MINIMO-TESTE]: Se a SMA21 de 2H estiver a mais de 0.45% acima de c_close,
+                # o repique ainda está em trânsito e não atingiu a resistência real
+                if ref_sma21 > 0 and c_close < (ref_sma21 * 0.9955):
+                    return {
+                        "has_pullback_setup": False,
+                        "score_boost": 0,
+                        "reason": f"VETO_AGUARDANDO_SWEEP_EXAUSTAO: Preco ({c_close:.4f}) a {((ref_sma21-c_close)/ref_sma21)*100:.2f}% abaixo da SMA21 ({ref_sma21:.4f}). Aguardando teste no topo da Linha Amarela.",
+                        "pullback_type": "AWAITING_SMA21_EXHAUSTION"
+                    }
+
+                # [V228-GRAU-2-REJEICAO-REAL]:
+                # Exige pavio de rejeição real (>= 18%) OU candle fechando em devolução bear evidente.
+                # c_close <= ref_sma21 isolado NUNCA mais autoriza entrada em candles de força compradora.
+                sma21_exhaustion = upper_wick_ratio >= 0.18 or (not is_green_candle and upper_wick_ratio >= 0.08)
                 if not sma21_exhaustion:
                     return {
                         "has_pullback_setup": False,
                         "score_boost": 0,
-                        "reason": f"VETO_AGUARDANDO_SWEEP_EXAUSTAO: Preco testando SMA21 ({ref_sma21:.4f}) sem rejeicao bear comprovada. Aguardando fim da pressao compradora.",
+                        "reason": f"VETO_AGUARDANDO_SWEEP_EXAUSTAO: Preco testando SMA21 ({ref_sma21:.4f}) sem rejeicao bear comprovada (pavio {upper_wick_ratio*100:.0f}%). Aguardando fim da pressao compradora.",
                         "pullback_type": "AWAITING_SMA21_EXHAUSTION"
                     }
                 
@@ -690,8 +877,32 @@ class LayaRouterService:
                 # [V226-SNIPER-RISK-CAP-50X]: Stop logo acima da rejeição/sweep (+0.25%) com teto de 0.70% de preço (-35% ROI)
                 local_res = max(c_high, ref_sma21, sma21)
                 sl_price = round(min(local_res * 1.0025, c_close * 1.0070), 4)
+
+                # [V228-ANTI-STOP-ABAIXO-SMA21]:
+                # Se a resistência institucional da SMA 21 de 2H estiver acima da entrada,
+                # o stop loss NÃO PODE ficar posicionado abaixo dela!
+                if ref_sma21 > 0 and sl_price < ref_sma21:
+                    return {
+                        "has_pullback_setup": False,
+                        "score_boost": 0,
+                        "reason": f"VETO_STOP_ABAIXO_SMA21: Stop projetado ({sl_price:.4f}) ficaria abaixo da SMA21 ({ref_sma21:.4f}). Aguardando teste no topo da media para evitar stop em repique.",
+                        "pullback_type": "STOP_BELOW_RESISTANCE"
+                    }
+
                 tier_boost = 30
             else:
+                # [V228-ANTI-SURGE-SMART-MONEY]:
+                # Se o preço furou a SMA 8 de 2H para cima e fechou acima dela,
+                # o repique está caminhando em direção à SMA 21 (Linha Amarela).
+                # Veta entrada precipitada de Grau 1 para não vender no caminho da média amarela!
+                if sma8_2h > 0 and c_close > (sma8_2h * 1.0035):
+                    return {
+                        "has_pullback_setup": False,
+                        "score_boost": 0,
+                        "reason": f"VETO_SMART_MONEY_REPIQUE: Preco furou a SMA8 ({sma8_2h:.4f}) e caminha em direcao a SMA21 ({ref_sma21:.4f}). Aguardando exaustao na Linha Amarela (Grau 2).",
+                        "pullback_type": "AWAITING_SMA21_SWEEP"
+                    }
+
                 # [V225-SNIPER-SMA8-CALIBRATED]:
                 # O preco tocou na Linha Branca (SMA8).
                 # Autoriza Grau 1 se a vela apresentar fechamento bear, c_close <= SMA8 ou pavio superior >= 12%.
@@ -804,7 +1015,7 @@ class LayaRouterService:
             body_ratio = abs(c_open - c_close) / candle_range
 
             # --- IDENTIFICACAO DO GRAU DE ENTRADA: GRAU 2 (TESTE/SWEEP SMA21) VS GRAU 1 (ABSORCAO SMA8) ---
-            reached_sma21 = recent_low <= (ref_sma21 * 1.002) or (sma21 > 0 and recent_low <= (sma21 * 1.002))
+            reached_sma21 = (ref_sma21 > 0 and recent_low <= (ref_sma21 * 1.002)) or (ref_sma21 <= 0 and sma21 > 0 and recent_low <= (sma21 * 1.002))
 
             if reached_sma21:
                 # O preco caiu alem da SMA8 e testou a Linha Amarela (SMA21) buscando liquidez de stops retail
@@ -961,6 +1172,18 @@ class LayaRouterService:
 
             if is_prot:
                 continue
+
+            # [V234-DEGRAU2-SNOWBALL-UNLOCK]: Em produção (quando flash_state está presente),
+            # só destrava slots 3..8 quando o trade anterior já travou Degrau 2 (stop_roi >= 30.0% = >= +$2.000 líquidos)
+            f_state = getattr(t, "flash_state", None) or (t.get("flash_state") if isinstance(t, dict) else None)
+            if isinstance(f_state, dict) and "stop_roi" in f_state:
+                try:
+                    if float(f_state.get("stop_roi", -100.0)) < 30.0:
+                        unprotected_count += 1
+                    continue
+                except Exception:
+                    unprotected_count += 1
+                    continue
 
             if not curr_sl or not ent_p:
                 unprotected_count += 1
@@ -3026,18 +3249,34 @@ class LayaRouterService:
                 sorted_cands = sorted(self.candidate_setups.values(), key=lambda x: x.get("score", 0), reverse=True)
                 top_syms = [c.get("clean_sym", c.get("symbol", "")).replace("-USDT-SWAP", "").replace("USDT", "") for c in sorted_cands if c.get("clean_sym") or c.get("symbol")][:3]
 
-            if total_active >= 8:
+            from services.database_service import database_service
+            from config import settings
+            base_bank = float(getattr(settings, "OKX_SIMULATED_BALANCE", 100000.0))
+            curr_bal = float(getattr(database_service, "current_consolidated_balance", base_bank) or base_bank)
+            eq_floor = float(getattr(database_service, "equity_floor", 0.0) or 0.0)
+            hard_floor = eq_floor if eq_floor > base_bank else (base_bank * 0.85)
+
+            if curr_bal <= hard_floor:
+                fleet_status = f"{total_active}/8 ATIVAS (HARD LOCK PISO SOBERANO)"
+                laya_intention = f"TRAVADO: PISO SOBERANO (${hard_floor:,.2f}) • BANCA ${curr_bal:,.2f} • RESET PARA NOVO CICLO"
+            elif total_active >= 8:
                 fleet_status = f"{total_active}/8 ATIVAS (TETO MÁXIMO)"
                 laya_intention = "TETO DA FROTA (8/8) • MONITORANDO TRAILING"
             elif unprotected_count >= 2:
                 fleet_status = f"{total_active}/8 ATIVAS ({protected_count} RISCO ZERO • {unprotected_count} EM RISCO)"
-                laya_intention = f"2/2 EM RISCO VIVO • AGUARDANDO BREAKEVEN (+35% ROI) PARA EXPANDIR"
+                laya_intention = f"2/2 EM RISCO VIVO • AGUARDANDO BREAKEVEN (+45% ROI) PARA EXPANDIR"
             else:
                 fleet_status = f"{total_active}/8 ATIVAS ({protected_count} RISCO ZERO • {unprotected_count} EM RISCO)"
-                if top_syms:
-                    laya_intention = f"SLOT {total_active+1}/8 LIVRE • VIGIANDO PULLBACK EM [{', '.join(top_syms)}] • FAROL BTC SHORT"
+                if self.is_htf_macro_long_allowed({"direction": "LONG"}):
+                    farol_lbl = "FAROL BTC LONG"
+                elif getattr(self, "_btc_2h_dir", "BEAR") == "BEAR":
+                    farol_lbl = "FAROL BTC SHORT"
                 else:
-                    laya_intention = f"SLOT {total_active+1}/8 LIVRE • VARRENDO UNIVERSO OKX POR PULLBACK 30M"
+                    farol_lbl = "FAROL BTC NEUTRO (TRAVA HTF)"
+                if top_syms:
+                    laya_intention = f"SLOT {total_active+1}/8 LIVRE • VIGIANDO PULLBACK EM [{', '.join(top_syms)}] • {farol_lbl}"
+                else:
+                    laya_intention = f"SLOT {total_active+1}/8 LIVRE • VARRENDO UNIVERSO OKX POR PULLBACK 30M • {farol_lbl}"
         except Exception as e_intent:
             pass
 
@@ -3373,24 +3612,45 @@ class LayaRouterService:
             "lead_lag": lead_lag_tag
         }
 
-        # [V196-FAROL-MACRO-BTC-2H]: Avalia estrutura deterministica de 2H do Bitcoin
+        # [V196-FAROL-MACRO-BTC-2H & V229-MULTI-TIMEFRAME-LOCK]: Avalia estrutura deterministica de 1D, 4H e 2H do Bitcoin
         btc_h1_kline = []
+        btc_4h_kline = []
+        btc_1d_kline = []
         try:
             from services.okx_rest import okx_rest_service
             btc_h1_kline = await okx_rest_service.get_klines("BTC-USDT-SWAP", interval="60", limit=48)
+            btc_4h_kline = await okx_rest_service.get_klines("BTC-USDT-SWAP", interval="4H", limit=48)
+            btc_1d_kline = await okx_rest_service.get_klines("BTC-USDT-SWAP", interval="1D", limit=48)
             if not btc_h1_kline:
                 btc_h1_kline = await okx_rest_service.get_klines("BTCUSDT", interval="60", limit=48)
+            if not btc_4h_kline:
+                btc_4h_kline = await okx_rest_service.get_klines("BTCUSDT", interval="4H", limit=48)
+            if not btc_1d_kline:
+                btc_1d_kline = await okx_rest_service.get_klines("BTCUSDT", interval="1D", limit=48)
         except Exception as _e_btc_kl:
             logger.debug(f"[FAROL-BTC] Falha ao coletar klines BTC: {_e_btc_kl}")
 
-        if not btc_h1_kline:
+        if not btc_h1_kline or not btc_4h_kline or not btc_1d_kline:
             try:
                 async with httpx.AsyncClient(timeout=2.5) as client:
-                    r_f = await client.get("https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=48")
-                    if r_f.status_code == 200:
-                        raw = r_f.json()
-                        if isinstance(raw, list) and len(raw) >= 6:
-                            btc_h1_kline = [[str(c[0]), str(c[1]), str(c[2]), str(c[3]), str(c[4]), str(c[5])] for c in raw]
+                    if not btc_h1_kline:
+                        r_f = await client.get("https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=48")
+                        if r_f.status_code == 200:
+                            raw = r_f.json()
+                            if isinstance(raw, list) and len(raw) >= 6:
+                                btc_h1_kline = [[str(c[0]), str(c[1]), str(c[2]), str(c[3]), str(c[4]), str(c[5])] for c in raw]
+                    if not btc_4h_kline:
+                        r_4h = await client.get("https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=4h&limit=48")
+                        if r_4h.status_code == 200:
+                            raw4 = r_4h.json()
+                            if isinstance(raw4, list) and len(raw4) >= 21:
+                                btc_4h_kline = [[str(c[0]), str(c[1]), str(c[2]), str(c[3]), str(c[4]), str(c[5])] for c in raw4]
+                    if not btc_1d_kline:
+                        r_1d = await client.get("https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1d&limit=48")
+                        if r_1d.status_code == 200:
+                            raw1 = r_1d.json()
+                            if isinstance(raw1, list) and len(raw1) >= 21:
+                                btc_1d_kline = [[str(c[0]), str(c[1]), str(c[2]), str(c[3]), str(c[4]), str(c[5])] for c in raw1]
             except Exception:
                 pass
 
@@ -3401,6 +3661,37 @@ class LayaRouterService:
         if (btc_trend_bias < -0.3 or (btc_sma_info.get("sma8", 0) < btc_sma_info.get("sma21", 0) and btc_sma_info.get("sma21", 0) > 0)):
             btc_macro_dir = "BEAR"
 
+        # [V229-MULTI-TIMEFRAME-MACRO-LOCK]: Cálculo do Regime HTF (4H e 1D)
+        htf_4h = self.calculate_htf_trend_regime(btc_4h_kline, tf_name="4H")
+        htf_1d = self.calculate_htf_trend_regime(btc_1d_kline, tf_name="1D")
+        self._btc_4h_dir = htf_4h.get("regime", "BEAR")
+        self._btc_1d_dir = htf_1d.get("regime", "BEAR")
+        self._btc_1d_above_sma8 = bool(htf_1d.get("above_sma8", False))
+        self._btc_2h_dir = btc_macro_dir
+        self._htf_4h_info = htf_4h
+        self._htf_1d_info = htf_1d
+
+        # [V228-ANTI-REPIQUE-BTC-LINHA-AMARELA]
+        btc_sma8_val = float(btc_sma_info.get("sma8", 0.0) or 0.0)
+        btc_sma21_val = float(btc_sma_info.get("sma21", 0.0) or 0.0)
+        btc_seeking_sma21 = self.is_btc_repique_in_progress(
+            btc_price=btc_px,
+            btc_sma8=btc_sma8_val,
+            btc_sma21=btc_sma21_val,
+            candles_2h=btc_c2h,
+            candles_1h=btc_h1_kline
+        )
+        self._btc_seeking_sma21 = btc_seeking_sma21
+        self._last_btc_sma21 = btc_sma21_val
+
+        if btc_seeking_sma21:
+            self.log_thought(
+                "BTC-REPIQUE",
+                f"[FAROL BTC REPIQUE ATIVO]: Bitcoin (${btc_px:,.0f}) subindo em direção à Linha Amarela (SMA21 2H: ${btc_sma21_val:,.0f}). SHORTs em altcoins bloqueados até confirmação de exaustão no topo.",
+                action="VETO_BTC_REPIQUE",
+                confidence=98
+            )
+
         btc_supp_lbl = btc_intel.get("support_label", "$65,000")
         btc_supp_dist = btc_intel.get("dist_support_pct", 0.0)
         self._btc_in_support_zone = btc_intel.get("in_major_support_zone", False)
@@ -3408,7 +3699,7 @@ class LayaRouterService:
 
         self.log_thought(
             "BTC-ORACLE",
-            f"Farol BTC: ${btc_px:,.0f} ({btc_chg:+.2f}%) | Suporte Macro: {btc_supp_lbl} ({btc_supp_dist:.1f}% dist) | BTC.D: {btcd_val:.2f}% | Spread Spot x Futuros: {spread_val:+.3f}% ({lead_lag_tag}) | Clima: {climate_tag}",
+            f"Farol BTC: ${btc_px:,.0f} ({btc_chg:+.2f}%) | 1D: {self._btc_1d_dir} | 4H: {self._btc_4h_dir} (SMA21: ${htf_4h.get('sma21', 0):,.0f}) | 2H: {btc_macro_dir} | Suporte Macro: {btc_supp_lbl} ({btc_supp_dist:.1f}% dist) | BTC.D: {btcd_val:.2f}% | Spread Spot x Futuros: {spread_val:+.3f}% ({lead_lag_tag}) | Clima: {climate_tag}",
             action="ORACULO",
             confidence=96
         )
@@ -3719,65 +4010,60 @@ class LayaRouterService:
                 range_pos_2h = ((price - low_2h_window) / span_2h) * 100.0
 
             if regime_2h["regime"] == "SHORT_ONLY":
-                # REGRA CRÍTICA V227: Identifica Repique em médias (Grau 1 / Grau 2). Purga breakdown a seco!
-                pullback_30m = self.calculate_30m_pullback_trigger(clean_sym, c30m_local, price, "SHORT", lsr=lsr, btc_dominance=getattr(self, "_last_btc_dominance", 58.0), btc_trend_bias=btc_trend_bias, bot_ignition=bot_on, c_exp=c_exp, sma8_2h=regime_2h.get("sma8", 0.0), sma21_2h=regime_2h.get("sma21", 0.0))
-
-                # [V227-PURGA-BREAKDOWN-A-SECO & VETO-FUNDO-ESTICADO]:
-                # 1. Extirpado rompimento seco no fundo: a Pullback Hunter EXIGE repique com rejeição confirmada!
-                # 2. Se o preço estiver > 2.0% esticado abaixo da SMA 21 de 2H, veto absoluto de vender o fundo da exaustão!
-                sma21_val = float(regime_2h.get("sma21", 0.0) or 0.0)
-                is_overextended = (sma21_val > 0 and price < (sma21_val * 0.980))
-
-                if pullback_30m["has_pullback_setup"]:
-                    if is_overextended and pullback_30m.get("pullback_type") != "SNIPER_SMA21_EXHAUSTION_SHORT":
-                        multi_eval["qualifies"] = False
-                        rationale = f"VETO FUNDO ESTICADO 2H: Preço (${price:,.4f}) esticado >2.0% abaixo da SMA 21 (${sma21_val:,.4f}). Risco crítico de bear trap. Exigido repique de alívio na média."
-                    else:
-                        is_btc_supp = getattr(self, "_btc_in_support_zone", False)
-                        is_grau_2 = (pullback_30m.get("pullback_type") == "SNIPER_SMA21_EXHAUSTION_SHORT")
-                        if is_btc_supp and not is_grau_2:
-                            multi_eval["qualifies"] = False
-                            supp_val = getattr(self, "_btc_major_support", 65000.0)
-                            rationale = f"VETO VENDER FUNDO (SUPORTE BTC ${supp_val:,.0f}): Repique na SMA8 insuficiente. Exigido Sweep completo na Linha Amarela (SMA21) enquanto BTC estiver em suporte."
-                        else:
-                            strat_name = "LAYA_PULLBACK_HUNTER_2H_30M"
-                            direction = "SHORT"
-                            multi_eval["qualifies"] = True
-                            multi_eval["strategy"] = strat_name
-                            multi_eval["direction"] = direction
-                            score = min(99, 88 + pullback_30m.get("score_boost", 0))
-                            # [V226-SNIPER-STOP-CAP]: Stop sniper no sweep da média com teto rígido de 0.70% de preço (= -35% ROI / -$3.500 máx de perda)
-                            calc_sl = pullback_30m.get("stop_loss", round(price * 1.0050, 4))
-                            stop_loss = min(calc_sl, round(price * 1.0070, 4))
-                            target = pullback_30m.get("target", round(price * 0.940, 4))
-                            stop_dist = abs(stop_loss - price) / price if price > 0 else 0.005
-                            target_dist = abs(price - target) / price if price > 0 else 0.060
-                            multi_eval["stop_loss"] = stop_loss
-                            multi_eval["target"] = target
-                            multi_eval["stop_dist"] = stop_dist
-                            multi_eval["target_dist"] = target_dist
-                            trigger_desc = pullback_30m.get('reason')
-                            rationale = f"PULLBACK HUNTER 2H/30M (SHORT): {regime_2h.get('reason')} | {trigger_desc} [Pos 2H: {range_pos_2h:.0f}%]"
+                if not self.is_htf_macro_short_allowed({"direction": "SHORT"}):
+                    multi_eval["qualifies"] = False
+                    rationale = f"VETO MACRO HTF BULL LOCK: Proibido abrir SHORT contra alta macro do Bitcoin (4H: {getattr(self, '_btc_4h_dir', 'BEAR')}, 2H: {btc_macro_dir})."
+                elif not self.is_2h_box_position_valid("SHORT", range_pos_2h):
+                    multi_eval["qualifies"] = False
+                    rationale = f"VETO FUNDO DE CAIXA 2H: Preço em {range_pos_2h:.1f}% da amplitude de 2H (${low_2h_window:,.1f} - ${high_2h_window:,.1f}). Proibido vender fundo (< 55%). Aguardando repique na metade superior."
                 else:
-                    if range_pos_2h < 62.0:
-                        multi_eval["qualifies"] = False
-                        rationale = f"VETO MEIO DE ACUMULAÇÃO 2H: Preço em {range_pos_2h:.1f}% da amplitude de 2H (${low_2h_window:,.1f} - ${high_2h_window:,.1f}). Sem repique nas médias."
+                    # REGRA CRÍTICA V227/V234: Identifica Repique em médias (Grau 1 / Grau 2) apenas na metade superior da caixa!
+                    pullback_30m = self.calculate_30m_pullback_trigger(clean_sym, c30m_local, price, "SHORT", lsr=lsr, btc_dominance=getattr(self, "_last_btc_dominance", 58.0), btc_trend_bias=btc_trend_bias, bot_ignition=bot_on, c_exp=c_exp, sma8_2h=regime_2h.get("sma8", 0.0), sma21_2h=regime_2h.get("sma21", 0.0))
+                    sma21_val = float(regime_2h.get("sma21", 0.0) or 0.0)
+                    is_overextended = (sma21_val > 0 and price < (sma21_val * 0.980))
+
+                    if pullback_30m["has_pullback_setup"]:
+                        if is_overextended and pullback_30m.get("pullback_type") != "SNIPER_SMA21_EXHAUSTION_SHORT":
+                            multi_eval["qualifies"] = False
+                            rationale = f"VETO FUNDO ESTICADO 2H: Preço (${price:,.4f}) esticado >2.0% abaixo da SMA 21 (${sma21_val:,.4f}). Risco crítico de bear trap. Exigido repique de alívio na média."
+                        else:
+                            is_btc_supp = getattr(self, "_btc_in_support_zone", False)
+                            is_grau_2 = (pullback_30m.get("pullback_type") == "SNIPER_SMA21_EXHAUSTION_SHORT")
+                            if is_btc_supp and not is_grau_2:
+                                multi_eval["qualifies"] = False
+                                supp_val = getattr(self, "_btc_major_support", 65000.0)
+                                rationale = f"VETO VENDER FUNDO (SUPORTE BTC ${supp_val:,.0f}): Repique na SMA8 insuficiente. Exigido Sweep completo na Linha Amarela (SMA21) enquanto BTC estiver em suporte."
+                            else:
+                                strat_name = "LAYA_PULLBACK_HUNTER_2H_30M"
+                                direction = "SHORT"
+                                multi_eval["qualifies"] = True
+                                multi_eval["strategy"] = strat_name
+                                multi_eval["direction"] = direction
+                                score = min(99, 88 + pullback_30m.get("score_boost", 0))
+                                calc_sl = pullback_30m.get("stop_loss", round(price * 1.0050, 4))
+                                stop_loss = min(calc_sl, round(price * 1.0070, 4))
+                                target = pullback_30m.get("target", round(price * 0.940, 4))
+                                stop_dist = abs(stop_loss - price) / price if price > 0 else 0.005
+                                target_dist = abs(price - target) / price if price > 0 else 0.060
+                                multi_eval["stop_loss"] = stop_loss
+                                multi_eval["target"] = target
+                                multi_eval["stop_dist"] = stop_dist
+                                multi_eval["target_dist"] = target_dist
+                                trigger_desc = pullback_30m.get('reason')
+                                rationale = f"PULLBACK HUNTER 2H/30M (SHORT): {regime_2h.get('reason')} | {trigger_desc} [Pos 2H: {range_pos_2h:.0f}%]"
                     else:
                         multi_eval["qualifies"] = False
-                        rationale = f"VETO 2H SHORT_ONLY: {pullback_30m.get('reason')}"
+                        rationale = f"VETO 2H SHORT_ONLY: {pullback_30m.get('reason')} [Pos 2H: {range_pos_2h:.0f}%]"
             
             elif regime_2h["regime"] == "LONG_ONLY":
-                # REGRA CRÍTICA V222 (TRAVA MACRO DE ALTA):
-                # Compras (LONG) exigem OBRIGATORIAMENTE que o Bitcoin esteja em regime BULL confirmado (SMA 8 > SMA 21 no 2H)
-                # E que o preço tenha rompido estruturalmente a resistência do caixote de acumulação anterior!
-                # Proibido comprar repique intradiário em tendência macro de baixa de 2H/4H!
-                is_btc_bull_macro = (btc_macro_dir == "BULL") or (clean_sym == "BTCUSDT" and regime_2h.get("diff_pct", 0) >= 0.35)
-                if not is_btc_bull_macro:
+                # REGRA V229/V234 (1D + 4H + 2H BULL estrito + Piso da Caixa <= 45%):
+                is_htf_long_ok = self.is_htf_macro_long_allowed({"direction": "LONG"})
+                if not is_htf_long_ok:
                     multi_eval["qualifies"] = False
-                    rationale = f"VETO MACRO TENDÊNCIA BAIXA: Proibido abrir LONG. O Bitcoin não rompeu resistência macro (Status: {btc_macro_dir}). Repique em baixa serve apenas para SHORT."
-                elif range_pos_2h > 38.0:
+                    rationale = f"VETO MACRO HTF BEAR LOCK: Proibido abrir LONG. Bitcoin em regime BEAR nos timeframes maiores (1D: {getattr(self, '_btc_1d_dir', 'BEAR')}, 4H: {getattr(self, '_btc_4h_dir', 'BEAR')}, 2H: {btc_macro_dir}). Repique intradiário serve apenas para armar SHORT de exaustão."
+                elif not self.is_2h_box_position_valid("LONG", range_pos_2h):
                     multi_eval["qualifies"] = False
-                    rationale = f"VETO TOPO DE ACUMULAÇÃO 2H: Preço em {range_pos_2h:.1f}% da amplitude de 2H. Proibido comprar no topo da caixa. Aguardando recuo testar o piso da consolidação (faixa inferior <= 38%)."
+                    rationale = f"VETO TOPO DE ACUMULAÇÃO 2H: Preço em {range_pos_2h:.1f}% da amplitude de 2H. Proibido comprar no topo da caixa (> 45%). Aguardando recuo testar o piso da consolidação."
                 else:
                     pullback_30m = self.calculate_30m_pullback_trigger(clean_sym, c30m_local, price, "LONG", lsr=lsr, btc_dominance=getattr(self, "_last_btc_dominance", 58.0), btc_trend_bias=btc_trend_bias, bot_ignition=bot_on, c_exp=c_exp, sma8_2h=regime_2h.get("sma8", 0.0), sma21_2h=regime_2h.get("sma21", 0.0))
                     if pullback_30m["has_pullback_setup"]:
@@ -3787,7 +4073,6 @@ class LayaRouterService:
                         multi_eval["strategy"] = strat_name
                         multi_eval["direction"] = direction
                         score = min(99, 88 + pullback_30m.get("score_boost", 0))
-                        # [V226-SNIPER-STOP-CAP]: Stop sniper na absorção da média com piso rígido de 0.70% de preço (= -35% ROI / -$3.500 máx de perda)
                         calc_sl = pullback_30m.get("stop_loss", round(price * 0.9950, 4))
                         stop_loss = max(calc_sl, round(price * 0.9930, 4))
                         target = pullback_30m.get("target", round(price * 1.060, 4))
@@ -3802,11 +4087,9 @@ class LayaRouterService:
                         multi_eval["qualifies"] = False
                         rationale = f"VETO 2H LONG_ONLY: {pullback_30m.get('reason')}"
             else:
-                # [V227-MERCADO-NEUTRO-OU-CONSOLIDACAO]:
-                # Em consolidação/neutralidade sem rompimento de alta:
-                # Se o preço estiver abaixo da SMA 21 de 2H ou se o BTC não for expressamente BULL:
-                # O regime autoriza SHORT se houver Repique autêntico em 30M (Grau 1 / Grau 2). Veto a breakdown seco!
-                if price <= regime_2h.get("sma21", price) or btc_macro_dir != "BULL":
+                # [V234-CONSOLIDACAO-COM-TRAVA-BILATERAL-E-BORDA-2H]:
+                # Em consolidação, SHORT só é autorizado se o BTC estiver em 4H+2H BEAR E o preço estiver no teto da caixa (>= 55%)!
+                if self.is_htf_macro_short_allowed({"direction": "SHORT"}) and self.is_2h_box_position_valid("SHORT", range_pos_2h) and price <= regime_2h.get("sma21", price) * 1.004:
                     pullback_30m = self.calculate_30m_pullback_trigger(clean_sym, c30m_local, price, "SHORT", lsr=lsr, btc_dominance=getattr(self, "_last_btc_dominance", 58.0), btc_trend_bias=btc_trend_bias, bot_ignition=bot_on, c_exp=c_exp, sma8_2h=regime_2h.get("sma8", 0.0), sma21_2h=regime_2h.get("sma21", 0.0))
                     sma21_val = float(regime_2h.get("sma21", 0.0) or 0.0)
                     is_overextended = (sma21_val > 0 and price < (sma21_val * 0.980))
@@ -3822,7 +4105,6 @@ class LayaRouterService:
                             multi_eval["strategy"] = strat_name
                             multi_eval["direction"] = direction
                             score = min(99, 88 + pullback_30m.get("score_boost", 0))
-                            # [V226-SNIPER-STOP-CAP]: Stop sniper no sweep da média com teto rígido de 0.70% de preço (= -35% ROI / -$3.500 máx de perda)
                             calc_sl = pullback_30m.get("stop_loss", round(price * 1.0050, 4))
                             stop_loss = min(calc_sl, round(price * 1.0070, 4))
                             target = pullback_30m.get("target", round(price * 0.940, 4))
@@ -3835,15 +4117,11 @@ class LayaRouterService:
                             trigger_desc = pullback_30m.get('reason')
                             rationale = f"PULLBACK HUNTER 2H/30M (SHORT): {regime_2h.get('reason')} | {trigger_desc} [Pos 2H: {range_pos_2h:.0f}%]"
                     else:
-                        if range_pos_2h < 62.0:
-                            multi_eval["qualifies"] = False
-                            rationale = f"VETO MEIO DE ACUMULAÇÃO 2H: Preço em {range_pos_2h:.1f}% da amplitude de 2H. Proibido vender no meio da caixa sem repique nas médias."
-                        else:
-                            multi_eval["qualifies"] = False
-                            rationale = f"VETO 2H CONSOLIDAÇÃO: Sem gatilho de exaustão no teto."
+                        multi_eval["qualifies"] = False
+                        rationale = f"VETO 2H CONSOLIDAÇÃO: Sem gatilho de exaustão no teto ({range_pos_2h:.1f}%)."
                 else:
                     multi_eval["qualifies"] = False
-                    rationale = f"VETO 2H INDEFINIDO: Sem tendência clara e sem rompimento estrutural de resistência."
+                    rationale = f"VETO MEIO/FUNDO DE ACUMULAÇÃO 2H OU MACRO: Pos 2H {range_pos_2h:.1f}% | BTC 4H:{getattr(self, '_btc_4h_dir', 'BEAR')} 2H:{btc_macro_dir}."
 
             # [V222-EXCLUSIVIDADE-SOBERANA-PULLBACK-HUNTER]:
             # Apenas a estratégia LAYA_PULLBACK_HUNTER_2H_30M pode abrir novas posições na frota.
@@ -3926,14 +4204,17 @@ class LayaRouterService:
                     is_at_support_floor = (c_range is not None and c_range < 40.0)
 
                     if is_hunt_zone and is_pullback_or_edge and not is_at_support_floor and not is_pump_ignition and not _macro_vetoed:
+                        # [V232-RADAR-ONLY-LIQUIDITY-HUNT]: LAYA_LIQUIDITY_HUNT foi descontinuada para abertura (V222);
+                        # mantida apenas como observação de radar (score 68, qualifies=False) para não roubar vagas do Kronos nem mascarar o diagnóstico 2H/30M.
+                        _prev_2h_reason = rationale
                         strat_name = "LAYA_LIQUIDITY_HUNT"
-                        score = 88
-                        multi_eval["qualifies"] = True
+                        score = 68
+                        multi_eval["qualifies"] = False
                         multi_eval["stop_loss"] = stop_loss
                         multi_eval["target"] = target
                         multi_eval["stop_dist"] = stop_dist
                         multi_eval["target_dist"] = target_dist
-                        rationale = f"CAÇADA DE LIQUIDEZ (HUNT SHORT): Preço em recuo técnico (1C-Range: {c_range:.0f}%) a favor do Ímã dominante de ${target_vol_m:.1f}M USD em ${target_p:.4f} ({lifecycle_obj.get('distance_pct', 0)}% de espaço)."
+                        rationale = f"RADAR LIQUIDEZ (HUNT SHORT): Preço em recuo técnico (1C-Range: {c_range:.0f}%) a favor do Ímã de ${target_vol_m:.1f}M em ${target_p:.4f} | [2H/30M]: {_prev_2h_reason}"
                     elif is_pump_ignition:
                         multi_eval["qualifies"] = False
                         strat_name = "MONITOR"
@@ -3980,14 +4261,15 @@ class LayaRouterService:
                     is_dump_ignition = (has_volume_spike and spike_direction == "BEARISH") or (vwap > 0 and price <= vwap * 0.94)
 
                     if is_hunt_zone and is_dip_or_edge and not is_at_resistance_ceiling and not is_dump_ignition and not _macro_vetoed:
+                        _prev_2h_reason = rationale
                         strat_name = "LAYA_LIQUIDITY_HUNT"
-                        score = 88
-                        multi_eval["qualifies"] = True
+                        score = 68
+                        multi_eval["qualifies"] = False
                         multi_eval["stop_loss"] = stop_loss
                         multi_eval["target"] = target
                         multi_eval["stop_dist"] = stop_dist
                         multi_eval["target_dist"] = target_dist
-                        rationale = f"CAÇADA DE LIQUIDEZ (HUNT LONG): Preço em desconto técnico (1C-Range: {c_range:.0f}%) a favor do Ímã dominante de ${target_vol_m:.1f}M USD em ${target_p:.4f} ({lifecycle_obj.get('distance_pct', 0)}% de espaço)."
+                        rationale = f"RADAR LIQUIDEZ (HUNT LONG): Preço em desconto técnico (1C-Range: {c_range:.0f}%) a favor do Ímã de ${target_vol_m:.1f}M em ${target_p:.4f} | [2H/30M]: {_prev_2h_reason}"
                     elif is_dump_ignition:
                         multi_eval["qualifies"] = False
                         strat_name = "MONITOR"
@@ -4204,13 +4486,15 @@ class LayaRouterService:
         if daily_profit_pct > 0:
             self.log_thought("SISTEMA", f"️ [BANCA NO LUCRO]: Lucro acumulado {daily_profit_pct:+.2f}% (+${current_sandbox_balance-base_bank:.2f}). Piso Soberano ativo protegendo capital. 8 slots operacionais (Score >= {effective_min_score}%).", action="CAPITAL_FLOW", confidence=90)
 
-        # [V227-HARD-KILL-SWITCH-PISO-SOBERANO]: Se a banca tocou ou furou o Piso Soberano (80% do lucro travado),
-        # congela sumariamente a abertura de qualquer nova ordem. NENHUM centavo do cofre pode ser devolvido!
+        # [V231-HARD-KILL-SWITCH-PISO-SOBERANO]: Trava novas ordens se a banca perfurou o Piso Soberano
+        # (seja o piso de lucro travado após +10% de colchão, seja o piso emergencial de 85% da banca base).
         equity_floor_val = float(getattr(database_service, "equity_floor", 0.0) or 0.0)
-        if equity_floor_val > base_bank and current_sandbox_balance <= equity_floor_val:
+        emergency_floor_val = base_bank * 0.85
+        effective_hard_floor = equity_floor_val if equity_floor_val > base_bank else emergency_floor_val
+        if current_sandbox_balance <= effective_hard_floor:
             self.log_thought(
                 "PISO_SOBERANO",
-                f"[VETO PISO SOBERANO HARD LOCK]: Banca atual (${current_sandbox_balance:,.2f}) atingiu ou perfurou o Piso Protegido (${equity_floor_val:,.2f}). Novas ordens terminantemente BLOQUEADAS para assegurar os lucros do cofre (Never Give Back).",
+                f"[VETO PISO SOBERANO HARD LOCK]: Banca atual (${current_sandbox_balance:,.2f}) atingiu ou perfurou o Piso Protegido (${effective_hard_floor:,.2f}). Novas ordens terminantemente BLOQUEADAS para assegurar os lucros do cofre (Never Give Back).",
                 action="VETO_PISO_SOBERANO",
                 confidence=100
             )
@@ -4234,11 +4518,11 @@ class LayaRouterService:
                     conn.close()
                     if row and row[0]:
                         time_since_stop = time.time() - float(row[0])
-                        if time_since_stop < 1800.0:
-                            rem_stop_pause = int(1800.0 - time_since_stop)
+                        if time_since_stop < 3600.0:
+                            rem_stop_pause = int(3600.0 - time_since_stop)
                             self.log_thought(
                                 "CIRCUIT_BREAKER",
-                                f"[PAUSA ANTI-REPIQUE PÓS-STOP]: Stop institucional recente ocorreu há {int(time_since_stop)}s. Aguardando {rem_stop_pause}s de resfriamento para evitar perdas em série.",
+                                f"[PAUSA ANTI-REPIQUE PÓS-STOP 60M]: Stop institucional recente ocorreu há {int(time_since_stop)}s. Aguardando {rem_stop_pause}s de resfriamento para evitar perdas em série.",
                                 action="CIRCUIT_BREAKER_STOP_HOLD",
                                 confidence=98
                             )
@@ -4306,17 +4590,31 @@ class LayaRouterService:
                 c_sym = cand.get("symbol", "")
                 is_btc_cand = ("BTC" in c_sym.upper() or c_clean == "BTCUSDT")
 
-                # [V225-BTC-FIRST-E-SIMBIOSE]: Se a frota estiver zerada, prioriza o BTC.
-                # Se o BTC estiver em regime BEAR macro confirmado, autoriza altcoins pioneiras
-                # dos Titãs qualificadas (score >= MIN_ENTRY_SCORE) operando estritamente em SHORT.
+                # [V228-BTC-FIRST-SOBERANO]: Se a mesa estiver zerada (0 trades ativos), a PRIMEIRA ordem
+                # da frota (Slot 1) deve ser OBRIGATORIAMENTE o Bitcoin (BTC-USDT-SWAP).
+                # Purga canônica definitiva da brecha de altcoin pioneira da V225. Nenhuma altcoin pode abrir sem o BTC ancorar o fluxo.
                 if is_empty_fleet and not is_btc_cand:
-                    btc_bear_confirmed = (btc_macro_dir == "BEAR" or btc_trend_bias <= -0.2)
-                    alt_short_qualified = (c_dir == "SHORT" and c_strat == "LAYA_PULLBACK_HUNTER_2H_30M" and c_score >= self.MIN_ENTRY_SCORE)
-                    if not (btc_bear_confirmed and alt_short_qualified):
-                        continue
+                    continue
+
+                # [V228-VETO-BTC-REPIQUE-EM-ANDAMENTO]:
+                # Se a ordem for SHORT em altcoin, e o Bitcoin estiver em repique ativo em direção à Linha Amarela (SMA21),
+                # veta sumariamente a entrada para não vender fundo enquanto o BTC puxa o mercado para cima.
+                if c_dir == "SHORT" and not is_btc_cand and getattr(self, "_btc_seeking_sma21", False) and not c_bot:
+                    continue
 
                 # [V221-SIMBIOSE-DIRECIONAL-100%]: Se a frota já tem direção ancorada, veta qualquer direção oposta
                 if fleet_direction and c_dir != fleet_direction:
+                    continue
+
+                # [V234-INSTITUTIONAL-500K-LIQUIDITY-GATE]: Bloqueia Tier 3 ilíquida ($1.500+ de slippage em 50X)
+                if not self.is_institutional_500k_liquid(c_clean or c_sym):
+                    continue
+
+                # [V229/V234-BILATERAL-MULTI-TIMEFRAME-MACRO-LOCK]:
+                # LONG exige 1D + 4H + 2H BULL estrito; SHORT exige 4H + 2H BEAR estrito
+                if c_dir == "LONG" and not self.is_htf_macro_long_allowed(cand):
+                    continue
+                if c_dir == "SHORT" and not self.is_htf_macro_short_allowed(cand):
                     continue
 
                 # 1. Checagens básicas de custódia e cooldown
@@ -4385,8 +4683,8 @@ class LayaRouterService:
 
                 # 4. Farol Macro e Clima (Aplicável a 100% das estratégias sem exceção)
                 if True:
-                    # Tolerância Zero para compras sem BTC em regime BULL estrutural confirmado
-                    if c_dir == "LONG" and (btc_macro_dir != "BULL" or btc_trend_bias <= 0.0):
+                    # [V230-CALIBRATED-MACRO-LOCK]: 4H + 2H BULL + 1D >= SMA8
+                    if c_dir == "LONG" and (btc_trend_bias <= 0.0 or not self.is_htf_macro_long_allowed({"direction": "LONG"})):
                         continue
                     if btc_trend_bias > 1.0 and c_dir == "SHORT":
                         continue
@@ -4514,12 +4812,12 @@ class LayaRouterService:
                 # [INVARIANTE SOBERANA INVIOLÁVEL 2H SMA BRUNO AGUIAR + ENCRYPTOS]
                 # Nenhuma estratégia pode operar contra a tendência do timeframe 2H!
                 if "BTC" in cand_sym.upper():
-                    # Para o proprio BTC, valida sua direcao contra seu regime macro 2H
-                    if cand_dir == "LONG" and (btc_macro_dir != "BULL" or btc_trend_bias < 0.0):
+                    # [V230-CALIBRATED-MACRO-LOCK]: Para o proprio BTC, valida 4H + 2H BULL + 1D >= SMA8
+                    if cand_dir == "LONG" and (btc_trend_bias < 0.0 or not self.is_htf_macro_long_allowed({"direction": "LONG"})):
                         self.log_thought(
                             clean_name,
-                            f"[VETO FAROL BTC SOBERANO]: LONG bloqueado para BTC. Bitcoin em regime {btc_macro_dir} (bias {btc_trend_bias:+.2f}%).",
-                            action="VETO_FAROL_BTC",
+                            f"[VETO MACRO HTF BEAR LOCK]: LONG bloqueado para BTC. Bitcoin em regime BEAR nos timeframes maiores (1D: {getattr(self, '_btc_1d_dir', 'BEAR')}, 4H: {getattr(self, '_btc_4h_dir', 'BEAR')}, 2H: {btc_macro_dir}).",
+                            action="VETO_HTF_BEAR",
                             confidence=99
                         )
                         continue
@@ -4559,25 +4857,23 @@ class LayaRouterService:
                     d_data = d_data or {}
                     is_outlier = self.is_decorrelated_outlier(d_data) or bool(cand.get("alt_pump_ignition"))
 
-                    # [MOTOR 1: VETO SOBERANO DO FAROL BTC MACRO 2H]
-                    # Tolerância Zero: Proibido abrir LONG em qualquer altcoin sem Bitcoin estritamente em BULL no 2H!
-                    # Excecao Unica: Rompimento comprovado de acumulacao com alt_pump_ignition E volume explosivo.
-                    is_btc_bull = (btc_macro_dir == "BULL" and btc_trend_bias >= 0.0)
-                    has_exceptional_pump = bool(cand.get("alt_pump_ignition") and cand.get("bot_ignition"))
-                    if cand_dir == "LONG" and not is_btc_bull and not has_exceptional_pump:
+                    # [MOTOR 1: VETO SOBERANO DO FAROL BTC MACRO HTF (4H + 2H BULL + 1D >= SMA8)]
+                    is_btc_bull_htf = (btc_trend_bias >= 0.0 and self.is_htf_macro_long_allowed({"direction": "LONG"}))
+                    if cand_dir == "LONG" and not is_btc_bull_htf:
                         self.log_thought(
                             clean_name,
-                            f"[VETO FAROL BTC SOBERANO]: LONG bloqueado para {cand_sym}. Bitcoin nao esta em regime BULL 2H (Regime: {btc_macro_dir}, Bias: {btc_trend_bias:+.2f}%). Tolerancia zero para compras de altcoins sem BTC em alta confirmada.",
-                            action="VETO_FAROL_BTC",
+                            f"[VETO MACRO HTF BEAR LOCK]: LONG bloqueado para {cand_sym}. Bitcoin em BEAR nos timeframes maiores (1D: {getattr(self, '_btc_1d_dir', 'BEAR')}, 4H: {getattr(self, '_btc_4h_dir', 'BEAR')}, 2H: {btc_macro_dir}). Tolerancia zero para compras em macro tendencia de baixa.",
+                            action="VETO_HTF_BEAR",
                             confidence=99
                         )
                         continue
-                    elif cand_dir == "SHORT" and btc_trend_bias > 1.2 and not is_outlier:
+                    elif cand_dir == "SHORT" and (getattr(self, "_btc_seeking_sma21", False) or btc_trend_bias > 1.2) and not is_outlier:
+                        repique_txt = f"Bitcoin em repique ativo buscando a Linha Amarela (SMA21: ${getattr(self, '_last_btc_sma21', 0.0):,.0f})" if getattr(self, "_btc_seeking_sma21", False) else f"Ativo correlacionado ao BTC em rali de alta ({btc_trend_bias:+.2f}%)"
                         self.log_thought(
                             clean_name,
-                            f"[VETO FAROL BTC MACRO]: SHORT bloqueado para {cand_sym}. Ativo correlacionado ao BTC em rali de alta ({btc_trend_bias:+.2f}%). Proibido vender altcoins correlacionadas contra o Bitcoin.",
-                            action="VETO_FAROL_BTC",
-                            confidence=98
+                            f"[VETO FAROL BTC REPIQUE]: SHORT bloqueado para {cand_sym}. {repique_txt}. Proibido vender altcoins correlacionadas contra o repique do Bitcoin.",
+                            action="VETO_BTC_REPIQUE",
+                            confidence=99
                         )
                         continue
 

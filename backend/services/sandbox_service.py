@@ -1639,34 +1639,34 @@ class SandboxService:
                         database_service.lock_in_active = False
                         logger.info("🛡️ [LOCK-IN-DEACTIVATED] Banca recuou abaixo do valor inicial. Protocolo inativado.")
 
-                # [V217-EQUITY-DEFENSE-100K] Defesa Progressiva de Patrimônio ($100k)
+                # [V217-EQUITY-DEFENSE-100K & V233-REALIZED-WATERMARK-ONLY] Defesa Progressiva de Patrimônio ($100k)
                 base = float(getattr(settings, 'OKX_SIMULATED_BALANCE', 100000.0))
-                emergency_floor = base * 0.85  # Piso de emergência de -15% ($85.000,00) caso não haja lucro travado
+                lock_ratio = float(getattr(settings, "EQUITY_DEFENSE_LOCK_RATIO", 0.80))
+                realized_balance = float(self.base_balance_cache)
+                prev_peak = float(getattr(database_service, "equity_peak", base) or base)
 
-                # [V227-HIGH-WATERMARK-RATCHET]:
-                # Se a banca consolidada estiver abaixo do equity_floor (por recuo prévio à trava dura),
-                # recalibra o pico para a banca consolidada atual, ancorando o novo piso
-                # em 80% do lucro restante. A partir daqui, o Hard Kill Switch
-                # NUNCA mais permite recuo abaixo deste novo piso!
-                if consolidated < database_service.equity_floor and database_service.equity_peak > consolidated:
-                    logger.warning(
-                        f"🛡️ [V227-FLOOR-REANCHOR] Recalibrando Piso Soberano da banca atual (${consolidated:.2f}): "
-                        f"Pico reancorado de ${database_service.equity_peak:.2f} -> ${consolidated:.2f}"
-                    )
-                    database_service.equity_peak = consolidated
-
-                if consolidated > database_service.equity_peak:
-                    database_service.equity_peak = consolidated
-
-                peak_profit = max(0.0, database_service.equity_peak - base)
-                profit_pct = (consolidated - base) / base * 100.0 if base > 0 else 0.0
-
-                min_defense_profit = base * 0.03  # Exige ao menos 3% de lucro real ($300) para começar a travar lucro
-                if peak_profit >= min_defense_profit:
-                    lock_ratio = getattr(settings, "EQUITY_DEFENSE_LOCK_RATIO", 0.80)
-                    database_service.equity_floor = base + (peak_profit * lock_ratio)
+                new_peak, new_floor = self.compute_sovereign_watermark(
+                    realized_balance=realized_balance,
+                    previous_peak=prev_peak,
+                    base_balance=base,
+                    lock_ratio=lock_ratio,
+                )
+                if new_peak > prev_peak:
+                    database_service.equity_peak = new_peak
+                    try:
+                        from models.database import BancaStatus
+                        async with database_service.AsyncSessionLocal() as session:
+                            b_obj = await session.get(BancaStatus, 1)
+                            if b_obj and database_service.equity_peak > (b_obj.configured_balance or 0.0):
+                                b_obj.configured_balance = database_service.equity_peak
+                                await session.commit()
+                    except Exception:
+                        pass
                 else:
-                    database_service.equity_floor = emergency_floor
+                    database_service.equity_peak = prev_peak
+
+                database_service.equity_floor = new_floor
+                profit_pct = (consolidated - base) / base * 100.0 if base > 0 else 0.0
 
                 stop_l1 = getattr(settings, "EQUITY_DEFENSE_STOP_L1", 7.0)
                 stop_l2 = getattr(settings, "EQUITY_DEFENSE_STOP_L2", 5.0)
@@ -1732,6 +1732,41 @@ class SandboxService:
                 last_blocklist_check = time.time()
 
             await asyncio.sleep(1.0)
+
+    def compute_sovereign_watermark(
+        self,
+        realized_balance: float,
+        previous_peak: float,
+        base_balance: float = 100000.0,
+        lock_ratio: float = 0.80,
+    ) -> tuple:
+        """[V233-REALIZED-WATERMARK-ONLY]:
+        Atualiza o High Watermark (equity_peak) e o Piso Soberano (equity_floor) ESTRITAMENTE
+        pelo saldo REALIZADO no cofre (nunca por PnL flutuante aberto não travado),
+        exigindo o colchão mínimo de +10% realizados (V231) antes de armar o Hard Lock de 80%."""
+        new_peak = max(float(previous_peak), float(realized_balance))
+        peak_profit = max(0.0, new_peak - float(base_balance))
+        min_defense_profit = float(base_balance) * 0.10
+        if peak_profit >= min_defense_profit:
+            new_floor = float(base_balance) + (peak_profit * float(lock_ratio))
+        else:
+            new_floor = float(base_balance) * 0.85
+        return (round(new_peak, 2), round(new_floor, 2))
+
+    def evaluate_breakeven_step(
+        self,
+        symbol: str,
+        max_roi: float,
+        current_stop_roi: float,
+    ) -> tuple:
+        """[V231-DUAL-BREAKEVEN-45-75]:
+        - Degrau 2 Global (+75.0% ROI -> trava +35.0% ROI): BREAKEVEN_LUCRO_75
+        - Degrau 1 Global (+45.0% ROI -> trava +18.0% ROI): BREAKEVEN_PROTETIVO_TAXAS"""
+        if max_roi >= 75.0 and current_stop_roi < 35.0:
+            return (35.0, "BREAKEVEN_LUCRO_75")
+        if max_roi >= 45.0 and current_stop_roi < 18.0:
+            return (18.0, "BREAKEVEN_PROTETIVO_TAXAS")
+        return (current_stop_roi, None)
 
     async def _process_trade_tick(self, trade):
         """Processa um tick de UM trade — paridade com FlashAgent._process_slot."""
@@ -1842,19 +1877,21 @@ class SandboxService:
         #    garantindo que mesmo se o trade for estopado no Breakeven, saia no ZERO A ZERO REAL POSITIVO (+3.0% ROI líquido / +$300 fixos no cofre).
         #    Além disso, a folga de 0.36% de preço impede que o trade seja sufocado precocemente por micro-ruído de velas de 30M,
         #    permitindo à estrutura macro de 2H respirar rumo aos +300% de ROI.
-        # 2. Breakeven Soberano Consolidado:
-        #    Acionado a +60.0% de ROI (+1.20% de preço a favor).
-        #    Trava +30.0% de ROI líquido (+0.60% de preço a favor, +$3.000 fixos garantidos no cofre) e libera novos slots na frota.
-        if max_roi >= 60.0 and current_stop_roi < 30.0:
-            updated_stop_roi = 30.0
-            updated_level_name = "BREAKEVEN_LUCRO_60"
+        # 2. Breakeven Soberano Consolidado [V231]:
+        #    Acionado a +75.0% de ROI (+1.50% de preço a favor).
+        #    Trava +35.0% de ROI bruto (+0.70% de preço a favor, +$2.000+ líquidos mesmo com $1.500 de fricção em altcoins)
+        #    e garante 0.80% de respiro contra recuos laterais antes de acionar o trailing.
+        step_stop_roi, step_level_name = self.evaluate_breakeven_step(symbol, max_roi, current_stop_roi)
+        if step_level_name == "BREAKEVEN_LUCRO_75":
+            updated_stop_roi = step_stop_roi
+            updated_level_name = step_level_name
             updated_phase = "ESCADINHA"
-            if not any("BREAKEVEN_LUCRO_60" in str(h) for h in history[-2:]):
-                history.append(f"Breakeven Soberano (+60% ROI) ativado: max_roi={max_roi:.1f}% -> stop subiu para +30.0% ROI (Lucro Garantido +$3,000)")
-                logger.info(f"🧪 [SANDBOX-FLASH] {symbol} Breakeven +60%: stop movido para +30.0% ROI")
-        elif max_roi >= 45.0 and current_stop_roi < 18.0:
-            updated_stop_roi = 18.0
-            updated_level_name = "BREAKEVEN_PROTETIVO_TAXAS"
+            if not any("BREAKEVEN_LUCRO_" in str(h) for h in history[-2:]):
+                history.append(f"Breakeven Soberano (+75% ROI) ativado: max_roi={max_roi:.1f}% -> stop subiu para +35.0% ROI (Lucro Liquido Garantido >= +$2,000)")
+                logger.info(f"🧪 [SANDBOX-FLASH] {symbol} Breakeven +75%: stop movido para +35.0% ROI")
+        elif step_level_name == "BREAKEVEN_PROTETIVO_TAXAS":
+            updated_stop_roi = step_stop_roi
+            updated_level_name = step_level_name
             updated_phase = "ESCADINHA"
             if not any("BREAKEVEN_PROTETIVO" in str(h) for h in history[-2:]):
                 history.append(f"Breakeven Protetivo (+45% ROI) ativado: max_roi={max_roi:.1f}% -> stop subiu para +18.0% ROI (Friccao OKX $500k Coberta / Risco Zero Real +$300)")
@@ -2012,6 +2049,27 @@ class SandboxService:
                 should_run_blocklist = True
                 closed_at = time.time()
                 status = "CLOSED_STOP"
+
+        # [V221/V234-BILATERAL-MACRO-REVERSAL-FLUSH]:
+        # Se o Bitcoin inverter comprovadamente 2H + 4H contra a direção da posição aberta,
+        # encerra preventivamente a mercado antes de virar stop cheio (Kill Switch de Órfãs / Virada Macro).
+        if not is_closed and current_price > 0:
+            try:
+                from app.services.laya_router_service import laya_router_service
+                if getattr(laya_router_service, "last_scan_time", 0.0) > 0:
+                    b2 = getattr(laya_router_service, "_btc_2h_dir", "")
+                    b4 = getattr(laya_router_service, "_btc_4h_dir", "")
+                    is_short_pos = str(side).lower() in ("sell", "short", "s")
+                    macro_flipped = (is_short_pos and b2 == "BULL" and b4 == "BULL") or ((not is_short_pos) and b2 == "BEAR" and b4 == "BEAR")
+                    if macro_flipped:
+                        exit_price = current_price
+                        is_closed = True
+                        closed_at = time.time()
+                        status = "CLOSED_TRAILING" if current_roi >= 0 else "CLOSED_STOP"
+                        history.append(f"[FLUSH_INVERSAO_MACRO] BTC virou 2H+4H ({b2}/{b4}) contra a posição — saída preventiva em {current_price:.4f} ({current_roi:+.1f}% ROI)")
+                        logger.info(f"🛡️ [SANDBOX-MACRO-FLUSH] {symbol} encerrado preventivamente por virada macro BTC 2H+4H ({b2}/{b4}) em {current_roi:+.1f}% ROI")
+            except Exception:
+                pass
 
         # [V195-LAYA-SOVEREIGN-TIME-SPACE]: Time Stop de 10min e Hard Cap arbitrario de -20% desativados.
         # Operacoes de 30M/2H agora possuem tempo e espaco tecnico completos para respirar e desenvolver o movimento

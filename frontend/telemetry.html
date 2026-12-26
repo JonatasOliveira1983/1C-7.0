@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1Crypten 7.9.5 — Telemetria Operacional & Radar Quantitativo</title>
+  <title>1Crypten 7.9.5 : Telemetria Operacional & Radar Quantitativo</title>
   
   <!-- Fontes Oficiais Binance / Lamborghini -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -197,7 +197,7 @@
     .slot-sym {
       font-size: 10.5px;
       font-weight: 800;
-      color: #fff;
+      color: var(--text-bright);
     }
 
     .slot-pnl {
@@ -413,7 +413,7 @@
       flex-direction: column;
       gap: 2px;
       font-family: var(--font-mono);
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
       box-sizing: border-box;
       min-height: 52px;
     }
@@ -513,7 +513,7 @@
       gap: 3px;
       font-family: var(--font-mono);
       font-size: 10.5px;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
       cursor: pointer;
     }
 
@@ -689,6 +689,8 @@
   }
 
   </style>
+  <link rel="stylesheet" href="/static/css/design_tokens.css">
+  <link rel="stylesheet" href="/static/css/wise_theme.css">
 </head>
 <body>
 
@@ -763,39 +765,62 @@
       <!-- Card B: Parâmetros Táticos de Risco & Base Quantitativa -->
       <div class="panel-card" style="flex: 0 0 auto;">
         <div class="panel-card-header">
-          <span>ESCUDO TÁTICO & TITAN ENGINE</span>
-          <span class="pill-badge pill-gold">50X CRUZADA</span>
+          <span>ESCUDO TÁTICO & TITAN ENGINE (M1)</span>
+          <span class="pill-badge pill-gold">M1 • 50X CRUZADA</span>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:6px; font-family:var(--font-mono); font-size:10.5px;">
-          <div style="display:flex; justify-content:space-between; border-bottom:1px solid #141A22; padding-bottom:3px;">
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-subtle); padding-bottom:3px;">
             <span style="color:var(--text-muted);">MARGEM:</span>
-            <span style="color:var(--accent-gold); font-weight:800;">50.0X CRUZADA SOBERANA ($1k/LOTE)</span>
+            <span style="color:var(--accent-gold); font-weight:800;">50.0X CRUZADA SOBERANA ($10k/LOTE)</span>
           </div>
-          <div style="display:flex; justify-content:space-between; border-bottom:1px solid #141A22; padding-bottom:3px;">
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-subtle); padding-bottom:3px;">
             <span style="color:var(--text-muted);">ESTRATÉGIA CANÔNICA:</span>
             <span style="color:#0ECB81; font-weight:700;">LAYA_PULLBACK_HUNTER_2H_30M</span>
           </div>
-          <div style="display:flex; justify-content:space-between; border-bottom:1px solid #141A22; padding-bottom:3px;">
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-subtle); padding-bottom:3px;">
             <span style="color:var(--text-muted);">FAROL MACRO:</span>
-            <span style="color:#29ABE2; font-weight:700;">BITCOIN 2H (SMA 8 X SMA 21)</span>
+            <span style="color:#29ABE2; font-weight:700;">BITCOIN 2H/4H/1D (SMA 8 X SMA 21)</span>
           </div>
-          <div style="display:flex; justify-content:space-between; border-bottom:1px solid #141A22; padding-bottom:3px;">
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-subtle); padding-bottom:3px;">
             <span style="color:var(--text-muted);">DUAL BREAKEVEN:</span>
-            <span style="color:var(--accent-cyan); font-weight:700;">+35% (ZERO TAXAS) • +60% (+$300)</span>
+            <span style="color:var(--accent-cyan); font-weight:700;">+45% (+18%) • +75% (+35%)</span>
           </div>
-          <div style="display:flex; justify-content:space-between; border-bottom:1px solid #141A22; padding-bottom:3px;">
-            <span style="color:var(--text-muted);">TRAILING GAP ELÁSTICO:</span>
-            <span style="color:var(--accent-green); font-weight:700;">GAP 50% ROI • ALVO +300%</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; border-bottom:1px solid #141A22; padding-bottom:3px;">
+          <div style="display:flex; justify-content:space-between;">
             <span style="color:var(--text-muted);">EXPANSÃO DA FROTA:</span>
             <span style="color:var(--accent-gold); font-weight:700;">REGRA 2+2+2+2 (MÁX 2 RISCO)</span>
           </div>
-          <div style="display:flex; justify-content:space-between;">
-            <span style="color:var(--text-muted);">ANTI-HEDGE SOBERANO:</span>
-            <span style="color:var(--accent-cyan); font-weight:700;">PROIBIDO OPOSIÇÃO</span>
+        </div>
+      </div>
+
+      <!-- Card C: Motor #2 — Rayner 4H Snowball (ELITE 11 Live Radar) -->
+      <div class="panel-card" id="card-motor2-rayner" style="flex: 0 0 auto;">
+        <div class="panel-card-header" style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <span style="color:var(--blue, #5ea3ff); font-weight:800;">MOTOR #2 • RAYNER 4H (ELITE 11)</span>
+          <span id="m2-lev-pill" style="font-family:var(--font-mono); font-size:10px; font-weight:800; padding:2px 9px; border-radius:9999px; background:var(--blue-soft, rgba(94,163,255,0.16)); color:var(--blue, #5ea3ff); border:1px solid var(--blue-border, rgba(94,163,255,0.36));">20X BASE</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; font-family:var(--font-mono); font-size:10px; margin-bottom:8px;">
+          <div style="background:var(--bg-card-subtle, #1c1f1a); border:1px solid var(--border-subtle); border-radius:10px; padding:5px 8px;">
+            <div style="color:var(--text-dim); font-size:8.5px;">SALDO MOTOR #2</div>
+            <div id="m2-balance-val" style="color:var(--text-bright); font-weight:800; font-size:12px;">$100,000.00</div>
           </div>
+          <div style="background:var(--bg-card-subtle, #1c1f1a); border:1px solid var(--border-subtle); border-radius:10px; padding:5px 8px;">
+            <div style="color:var(--text-dim); font-size:8.5px;">ESCADA 10x / 20x / 50x</div>
+            <div id="m2-cushion-val" style="color:var(--blue, #5ea3ff); font-weight:800; font-size:11px;">COLCHÃO +15% ($115k)</div>
+          </div>
+          <div style="background:var(--bg-card-subtle, #1c1f1a); border:1px solid var(--border-subtle); border-radius:10px; padding:5px 8px;">
+            <div style="color:var(--text-dim); font-size:8.5px;">SLOTS BOLA DE NEVE</div>
+            <div id="m2-slots-val" style="color:var(--text-bright); font-weight:800; font-size:11px;">0 ATIVAS • 0 RISCO ZERO</div>
+          </div>
+          <div style="background:var(--bg-card-subtle, #1c1f1a); border:1px solid var(--border-subtle); border-radius:10px; padding:5px 8px;">
+            <div style="color:var(--text-dim); font-size:8.5px;">GATILHO 4H (EMA200)</div>
+            <div style="color:var(--green, #9fe870); font-weight:800; font-size:10.5px;">RSI10 &lt;=30 / &gt;=70</div>
+          </div>
+        </div>
+
+        <div id="m2-elite11-grid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; font-family:var(--font-mono); font-size:9.5px;">
+          <div style="grid-column:span 3; text-align:center; color:var(--text-dim); padding:8px 0;">SINCRONIZANDO RADAR ELITE 11 (4H)...</div>
         </div>
       </div>
 
@@ -882,7 +907,7 @@
       <div class="pipeline-flow-box">
         <!-- Nó 1: OKX WebSocket -->
         <div class="flow-node active-glow">
-          <canvas class="thinking-orb-canvas" data-state="solving" data-size="14" data-color="#0ECB81" width="14" height="14" style="width:14px;height:14px;flex-shrink:0;"></canvas>
+          <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="solving" data-size="14" data-color="#0ECB81" width="14" height="14" style="width:14px;height:14px;flex-shrink:0;"></canvas>
           <div style="display:flex; align-items:center; gap:5px; font-family:var(--font-mono); font-size:8px;">
             <span style="color:#848E9C;">1. WEBSOCKET:</span>
             <span style="font-weight:800; color:#0ECB81;" id="pipe-ping-val">11ms • SLIPPAGE 0</span>
@@ -893,7 +918,7 @@
 
         <!-- Nó 2: Base Quantitativa Stanford & Funding -->
         <div class="flow-node">
-          <canvas class="thinking-orb-canvas" data-state="listening" data-size="14" data-color="#FCD535" width="14" height="14" style="width:14px;height:14px;flex-shrink:0;"></canvas>
+          <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="listening" data-size="14" data-color="#FCD535" width="14" height="14" style="width:14px;height:14px;flex-shrink:0;"></canvas>
           <div style="display:flex; align-items:center; gap:5px; font-family:var(--font-mono); font-size:8px;">
             <span style="color:#848E9C;">2. BASE QUANT:</span>
             <span style="font-weight:800; color:#FCD535;" id="pipe-btc-val">Z-SCORE • FR ARB</span>
@@ -904,7 +929,7 @@
 
         <!-- Nó 3: Três Barreiras de López de Prado -->
         <div class="flow-node active-glow">
-          <canvas class="thinking-orb-canvas" data-state="solving" data-size="14" data-color="#29ABE2" width="14" height="14" style="width:14px;height:14px;flex-shrink:0;"></canvas>
+          <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="solving" data-size="14" data-color="#29ABE2" width="14" height="14" style="width:14px;height:14px;flex-shrink:0;"></canvas>
           <div style="display:flex; align-items:center; gap:5px; font-family:var(--font-mono); font-size:8px;">
             <span style="color:#848E9C;">3. BARREIRAS:</span>
             <span style="font-weight:800; color:#29ABE2;" id="pipe-laya-val">50X • ESCADINHA</span>
@@ -915,7 +940,7 @@
 
         <!-- Nó 4: Defesas & Never Give Back -->
         <div class="flow-node">
-          <canvas class="thinking-orb-canvas" data-state="listening" data-size="14" data-color="#B388FF" width="14" height="14" style="width:14px;height:14px;flex-shrink:0;"></canvas>
+          <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="listening" data-size="14" data-color="#B388FF" width="14" height="14" style="width:14px;height:14px;flex-shrink:0;"></canvas>
           <div style="display:flex; align-items:center; gap:5px; font-family:var(--font-mono); font-size:8px;">
             <span style="color:#848E9C;">4. NGB:</span>
             <span style="font-weight:800; color:#B388FF;" id="pipe-guard-val">5 ESC. • PISO $85k</span>
@@ -1617,12 +1642,17 @@
         const pnlPct = Number(s.pnl_percent || 0);
         const pnlSign = pnlPct >= 0 ? '+' : '';
         const isWin = pnlPct >= 0;
+        const isM2 = String(s.engine_id || '').toUpperCase() === 'MOTOR_2_RAYNER_4H' || String(s.strategy || '').toUpperCase().includes('RAYNER_4H');
+        const enginePill = isM2
+          ? `<span style="font-family:var(--font-mono); font-size:9px; font-weight:800; padding:1px 7px; border-radius:9999px; background:var(--blue-soft, rgba(94,163,255,0.16)); color:var(--blue, #5ea3ff); border:1px solid var(--blue-border, rgba(94,163,255,0.36));">M2 • RAYNER 4H</span>`
+          : `<span style="font-family:var(--font-mono); font-size:9px; font-weight:800; padding:1px 7px; border-radius:9999px; background:var(--gold-soft, rgba(159,232,112,0.14)); color:var(--gold, #9fe870); border:1px solid var(--gold-border, rgba(159,232,112,0.36));">M1 • TITAN 2H</span>`;
 
         return `
           <div class="slot-mini-card" style="border-left-color: ${isLong ? 'var(--accent-green)' : 'var(--accent-red)'}">
             <div class="slot-mini-header">
-              <div style="display:flex; align-items:center; gap:6px;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <span class="slot-sym">${sym}</span>
+                ${enginePill}
                 <span class="pill-badge ${isLong ? 'pill-green' : 'pill-red'}">${isLong ? 'LONG' : 'SHORT'} ${lev}X</span>
               </div>
               <div class="slot-pnl ${isWin ? 'positive' : 'negative'}">
@@ -1807,6 +1837,74 @@
 
 
 
+    async function fetchRayner4HTelemetry() {
+      try {
+        const res = await fetch('/api/v1/rayner-4h/status');
+        if (!res.ok) return;
+        const d = await res.json();
+        if (!d || d.status !== 'running') return;
+
+        const lev = Number(d.current_dynamic_leverage || 20);
+        const bal = Number(d.balance || 100000);
+        const baseBal = Number(d.initial_balance || 100000);
+        const levPill = document.getElementById('m2-lev-pill');
+        if (levPill) {
+          const tierTxt = lev >= 50 ? '50X COLCHÃO' : (lev <= 10 ? '10X DEFESA' : '20X BASE');
+          levPill.textContent = tierTxt;
+        }
+        const balEl = document.getElementById('m2-balance-val');
+        if (balEl) {
+          const roi = Number(d.roi_pct || 0);
+          const sign = roi >= 0 ? '+' : '';
+          balEl.textContent = `$${bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${sign}${roi.toFixed(1)}%)`;
+        }
+        const cushEl = document.getElementById('m2-cushion-val');
+        if (cushEl) {
+          const target50 = baseBal * 1.15;
+          if (bal >= target50) {
+            cushEl.textContent = '50X LIBERADO';
+            cushEl.style.color = 'var(--green, #9fe870)';
+          } else {
+            const rem = target50 - bal;
+            cushEl.textContent = `FALTA $${rem.toLocaleString('en-US', { maximumFractionDigits: 0 })} P/ 50X`;
+          }
+        }
+        const slotsEl = document.getElementById('m2-slots-val');
+        if (slotsEl) {
+          slotsEl.textContent = `${d.open_slots || 0} ATIVAS • ${d.zero_risk_slots || 0} RISCO ZERO`;
+        }
+
+        const gridEl = document.getElementById('m2-elite11-grid');
+        const radar = (d.last_scan && Array.isArray(d.last_scan.radar)) ? d.last_scan.radar : [];
+        if (gridEl && radar.length > 0) {
+          gridEl.innerHTML = radar.map(item => {
+            const sym = String(item.symbol || '').replace('-USDT-SWAP', '');
+            const rsi = Number(item.rsi10 || 50);
+            const trend = String(item.trend || 'BEAR').toUpperCase();
+            const nearLong = trend === 'BULL' && rsi <= 36;
+            const nearShort = trend === 'BEAR' && rsi >= 64;
+            const borderCol = nearLong ? 'var(--green-border)' : (nearShort ? 'var(--red-border)' : 'var(--border-subtle)');
+            const rsiCol = nearLong ? 'var(--green)' : (nearShort ? 'var(--red)' : 'var(--text-bright)');
+            const trendCol = trend === 'BULL' ? 'var(--green)' : 'var(--red)';
+            return `
+              <div style="background:var(--bg-card-subtle, #1c1f1a); border:1px solid ${borderCol}; border-radius:10px; padding:4px 6px; display:flex; flex-direction:column; gap:2px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <b style="color:var(--text-bright); font-size:10px;">${sym}</b>
+                  <span style="color:${trendCol}; font-size:8px; font-weight:800;">${trend}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="color:var(--text-dim); font-size:8px;">RSI10</span>
+                  <b style="color:${rsiCol}; font-size:10.5px;">${rsi.toFixed(1)}</b>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (e) {
+        console.warn('[RAYNER-4H TELEMETRY] Erro:', e);
+      }
+    }
+
     // Início imediato
     window.addEventListener('DOMContentLoaded', () => {
       // Registra página ativa no shell
@@ -1822,7 +1920,9 @@
         console.warn("[ORBS] Warning on autoInit:", eOrb);
       }
       fetchTelemetryData();
+      fetchRayner4HTelemetry();
       setInterval(fetchTelemetryData, 1000); // 1.000 ms contínuo
+      setInterval(fetchRayner4HTelemetry, 5000); // 5.000 ms Motor #2
     });
   </script>
 </body>

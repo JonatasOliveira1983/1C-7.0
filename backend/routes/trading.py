@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
-from typing import Optional, List
+from typing import Any, Dict, List, Optional
 from services.auth_service import User, get_current_user
 import logging
 import asyncio
@@ -160,6 +160,61 @@ def invalidate_slots_cache():
     _last_slots_cache = None
     _last_slots_ts = 0.0
 
+def _load_aux_engine_slots(base_dir: Optional[str] = None) -> List[Dict[str, Any]]:
+    """
+    Carrega ordens ativas do Motor #2 (Rayner4HSnowballEngine — banca $100k, ELITE 11).
+    Retorna slots no mesmo schema consumido pelo Cockpit (/api/slots).
+    """
+    import json as _json
+    import os as _os
+
+    root = base_dir or _os.path.abspath(_os.path.join(_os.path.dirname(__file__), "..", ".."))
+    aux_slots: List[Dict[str, Any]] = []
+
+    # --- MOTOR #2: RAYNER 4H SNOWBALL ---
+    m2_path = _os.path.join(root, "scratch", "rayner_4h_snowball_state.json")
+    if _os.path.exists(m2_path):
+        try:
+            with open(m2_path, "r", encoding="utf-8") as f:
+                m2_data = _json.load(f)
+            active_m2 = m2_data.get("active_positions") or {}
+            for sym, pos in active_m2.items():
+                entry = float(pos.get("entry_price") or 0.0)
+                cur = float(pos.get("current_price") or entry)
+                margin = max(float(pos.get("margin") or 10_000.0), 1.0)
+                unreal = float(pos.get("unrealized_pnl_usd") or 0.0)
+                pnl_pct = round((unreal / margin) * 100.0, 2)
+                is_zero = bool(pos.get("is_zero_risk", False))
+                aux_slots.append({
+                    "id": f"M2_{sym}",
+                    "symbol": sym,
+                    "side": str(pos.get("side") or "LONG").upper(),
+                    "qty": float(pos.get("notional") or 0.0) / max(entry, 1e-9),
+                    "entry_price": entry,
+                    "current_price": cur,
+                    "entry_margin": margin,
+                    "current_stop": float(pos.get("stop_loss") or 0.0),
+                    "initial_stop": float(pos.get("stop_loss") or 0.0),
+                    "be_trigger_price": float(pos.get("be_trigger_price") or 0.0),
+                    "leverage": float(pos.get("leverage") or 20.0),
+                    "slot_type": "RAYNER 4H",
+                    "engine_id": "MOTOR_2_RAYNER_4H",
+                    "engine_badge": "M2 • RAYNER 4H",
+                    "strategy": "RAYNER_4H_RSI_SNOWBALL_V1",
+                    "strategy_label": "M2 • RAYNER 4H",
+                    "status_risco": "BREAKEVEN ATIVO" if is_zero else "RISCO ATIVO (M2)",
+                    "is_protected": is_zero,
+                    "protection_status": "BREAKEVEN" if is_zero else "INITIAL",
+                    "pnl_percent": pnl_pct,
+                    "opened_at": pos.get("opened_at") or pos.get("ts") or 0,
+                    "pensamento": f"Motor #2 Rayner 4H (ELITE 11) | RSI10={pos.get('current_rsi10', '--')} | BE em 1.2 ATR | SL 3.0 ATR",
+                })
+        except Exception as _e_m2:
+            logger.warning(f"[AUX-SLOTS] Falha ao ler estado do Motor #2: {_e_m2}")
+
+    return aux_slots
+
+
 @router.get("/slots")
 async def get_slots():
     """[V110.999] Rota pública — lê slots globais do Postgres. Auth removida para evitar 401 com Fortress Auth."""
@@ -238,6 +293,21 @@ async def get_slots():
                 slots = sandbox_slots + slots
             except Exception as e:
                 logger.error(f"[PAPER] Erro ao mesclar ordens do Sandbox nos slots: {e}")
+
+            # Tag explícita do Motor #1 (Titan) em todas as ordens legadas/principais
+            for s in slots:
+                if not s.get("engine_id"):
+                    s["engine_id"] = "MOTOR_1_TITAN"
+                if not s.get("engine_badge"):
+                    s["engine_badge"] = "M1 • TITAN 2H"
+
+            # Mescla ordens ativas do Motor #2 (Rayner 4H) e Motor #3 (Lateral 1H)
+            try:
+                aux_slots = _load_aux_engine_slots()
+                if aux_slots:
+                    slots = slots + aux_slots
+            except Exception as e_aux:
+                logger.warning(f"[PAPER] Erro ao mesclar ordens dos motores auxiliares: {e_aux}")
 
         # [V157] Trava de Deduplicação Rígida para Slots do Cockpit
         deduped_slots = []

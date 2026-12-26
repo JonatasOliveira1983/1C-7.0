@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>1Crypten 7.0 — Hermes</title>
+  <title>1Crypten 7.0 : Hermes</title>
   <link rel="stylesheet" href="/static/css/lamborghini.css">
   <link rel="stylesheet" href="/static/css/hallmark_console.css">
   <script src="/static/js/thinking_orbs.js"></script>
@@ -77,7 +77,7 @@
       padding: 30px 10px;
       text-align: center;
       user-select: none;
-      transition: all 0.25s ease-out;
+      transition: background-color 0.25s ease-out, border-color 0.25s ease-out, opacity 0.25s ease-out, transform 0.25s ease-out;
     }
 
     .hermes-hero-title {
@@ -231,6 +231,8 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="/static/css/design_tokens.css">
+  <link rel="stylesheet" href="/static/css/wise_theme.css">
 </head>
 <body>
 
@@ -240,7 +242,7 @@
       <!-- Área de Mensagens com o Hero Centralizado no Início -->
       <div id="chat-messages" class="chat-messages">
         <div id="hermes-hero" class="hermes-hero">
-          <canvas id="hermes-main-orb" class="thinking-orb" data-state="solving" data-size="76" data-color="#FCD535" width="76" height="76" style="width:76px;height:76px;"></canvas>
+          <canvas aria-hidden="true" id="hermes-main-orb" class="thinking-orb" data-state="solving" data-size="76" data-color="#FCD535" width="76" height="76" style="width:76px;height:76px;"></canvas>
           <div class="hermes-hero-title">HERMES</div>
         </div>
       </div>

@@ -1,0 +1,598 @@
+/* hallmark: v2.0.0 | theme: wise (by request) | scope: app | cockpit_unslop */
+/* critique: Full Wise Design System override (Light + Dark mode, #9fe870 / #163300, 16px cards, 9999px pills, zero Lamborghini gold). */
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   1. WISE THEME SURFACES & TYPOGRAPHY (DARK + LIGHT)
+   ========================================================================== */
+html,
+body {
+  background-color: var(--bg-base) !important;
+  color: var(--text-normal) !important;
+  font-family: var(--font-sans) !important;
+  font-feature-settings: "tnum" 1, "cv02" 1, "cv03" 1;
+}
+
+.cockpit-panoramic-main {
+  background-color: var(--bg-base) !important;
+}
+
+.cockpit-banner-row {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-left: 1px solid var(--border-subtle) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  padding: 6px 14px !important;
+  gap: 10px !important;
+}
+
+/* Wise Soft Rounded Cards (16px) */
+.card-lamborghini,
+.chart-card-wrapper,
+#card-laya-sovereign {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-left: 1px solid var(--border-subtle) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+
+/* Light-mode safe overrides for legacy inline hexes inside cockpit.html */
+[data-theme="light"] .card-lamborghini [style*="color: #fff"],
+[data-theme="light"] .card-lamborghini [style*="color: #FFF"],
+[data-theme="light"] .card-lamborghini [style*="color: #FFFFFF"],
+[data-theme="light"] .card-lamborghini [style*="color: #EAECEF"],
+[data-theme="light"] .cockpit-banner-row [style*="color: #fff"],
+[data-theme="light"] .cockpit-banner-row [style*="color: #EAECEF"] {
+  color: var(--text-bright) !important;
+}
+
+[data-theme="light"] .card-lamborghini [style*="color: #FCD535"],
+[data-theme="light"] .card-lamborghini [style*="color: #FFC000"],
+[data-theme="light"] .card-lamborghini [style*="color: var(--accent-gold)"] {
+  color: var(--wise-forest) !important;
+}
+
+[data-theme="light"] .card-lamborghini [style*="background: #181A20"],
+[data-theme="light"] .card-lamborghini [style*="background: #0B0E11"],
+[data-theme="light"] .card-lamborghini [style*="background: #12151C"] {
+  background: var(--bg-card-subtle) !important;
+}
+
+/* Compact internal chart headers */
+.chart-card-wrapper > div:first-child {
+  padding: 4px 8px !important;
+  gap: 6px !important;
+}
+
+.input-lamborghini {
+  background: var(--bg-input) !important;
+  color: var(--text-bright) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 9999px !important;
+  padding: 2px 8px !important;
+}
+
+/* /distill: Flatten nested sub-cards inside Left Column */
+.cockpit-col-middle .card-lamborghini > div[style*="border"],
+.cockpit-col-middle .card-lamborghini > div[style*="background"] {
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid var(--border-subtle) !important;
+  border-radius: 0 !important;
+  padding: 8px 0 4px 0 !important;
+  margin-top: 6px !important;
+  box-shadow: none !important;
+}
+
+.cockpit-col-middle .card-lamborghini [style*="grid-template-columns"] > div[style*="border"],
+.cockpit-col-middle .card-lamborghini [style*="grid-template-columns"] > div[style*="background"] {
+  background: var(--bg-card-subtle) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 10px !important;
+  padding: 6px 8px !important;
+}
+
+/* Remove Thinking Orbs & decorative glowing dots */
+.thinking-orb-canvas,
+.cockpit-col-middle span[style*="border-radius: 50%"][style*="box-shadow"],
+.cockpit-col-tables span[style*="border-radius: 50%"][style*="box-shadow"] {
+  display: none !important;
+}
+
+/* Wise Pill Buttons (9999px) */
+.btn-ghost,
+.btn-gold,
+.btn-tf,
+#btn-chart-solo,
+#btn-chart-dual,
+#btn-chart-quad,
+.mobile-app-shortcut {
+  border-radius: 9999px !important;
+  font-weight: 600 !important;
+  transition: background-color 0.15s ease, transform 0.12s ease !important;
+}
+
+.btn-gold {
+  background: var(--wise-green) !important;
+  color: var(--wise-forest) !important;
+  border: 1px solid var(--wise-green) !important;
+  font-weight: 700 !important;
+}
+
+.btn-gold:hover {
+  background: var(--wise-green-hover) !important;
+}
+
+.btn-ghost {
+  background: var(--bg-card-subtle) !important;
+  color: var(--text-normal) !important;
+  border: 1px solid var(--border-subtle) !important;
+}
+
+.btn-ghost:hover {
+  background: var(--bg-elevated) !important;
+  color: var(--text-bright) !important;
+}
+
+.mobile-app-shortcut {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  background: var(--wise-green);
+  color: var(--wise-forest);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Tame Ranking 1-30 bars */
+#laya-whale-radar-container [style*="height: 16px"],
+#laya-whale-radar-container [style*="height: 14px"],
+#laya-whale-radar-container [style*="height: 12px"] {
+  height: 6px !important;
+  opacity: 0.85 !important;
+  border-radius: 9999px !important;
+}
+
+/* Tame status-chip soup */
+.cockpit-banner-row .badge-ghost,
+.cockpit-col-middle .badge-ghost,
+.cockpit-col-tables .badge-ghost,
+.cockpit-col-middle .badge-green,
+.cockpit-col-middle .badge-gold,
+.cockpit-col-middle .badge-cyan,
+.badge-gold,
+.badge-cyan {
+  background: var(--bg-card-subtle) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--text-normal) !important;
+  font-weight: 600 !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+
+.badge-up,
+.side-buy {
+  background: var(--green-soft) !important;
+  color: var(--green) !important;
+  border: 1px solid var(--green-border) !important;
+  border-radius: 9999px !important;
+}
+
+.badge-down,
+.side-sell {
+  background: var(--red-soft) !important;
+  color: var(--red) !important;
+  border: 1px solid var(--red-border) !important;
+  border-radius: 9999px !important;
+}
+
+/* Master Metric Hierarchy (#banca-saldo-total) */
+#banca-saldo-total {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums !important;
+  font-size: 30px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--text-bright) !important;
+  text-shadow: none !important;
+  line-height: 1.15 !important;
+}
+
+.card-title {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  color: var(--text-bright) !important;
+}
+
+.table-lamborghini th {
+  color: var(--text-dim) !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+}
+
+.table-lamborghini td {
+  color: var(--text-normal) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.clickable-row:hover {
+  background: var(--ghost-hover) !important;
+}
+
+/* ==========================================================================
+   2. CLEAN MINIMALIST MODE
+   ========================================================================== */
+.clean-details {
+  margin-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 6px;
+}
+
+.clean-details-summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+  padding: 4px 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+
+.clean-details-summary:hover {
+  color: var(--text-bright);
+}
+
+.clean-details-summary::after {
+  content: "▾";
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.clean-details[open] .clean-details-summary::after {
+  content: "▴";
+}
+
+.clean-hide-item,
+.cockpit-banner-row span[style*="color: #333"],
+[id^="chart-kronos-badge-"],
+[id^="chart-flow-badge-"],
+.app-header a[href="/docs"] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   3. TRUE MOBILE & TABLET RESPONSIVENESS (<= 900px)
+   ========================================================================== */
+@media (max-width: 900px) {
+  html,
+  body {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-x: clip !important;
+    overflow-y: auto !important;
+  }
+
+  .mobile-app-shortcut {
+    display: inline-flex !important;
+  }
+
+  .cockpit-banner-row,
+  #btn-chart-solo,
+  #btn-chart-dual,
+  #btn-chart-quad,
+  #charts-mode-badge {
+    display: none !important;
+  }
+
+  .cockpit-panoramic-main {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 8px !important;
+    box-sizing: border-box !important;
+    overflow-x: clip !important;
+    gap: 10px !important;
+  }
+
+  .cockpit-panoramic-grid,
+  .cockpit-col-middle,
+  .cockpit-col-charts,
+  .cockpit-col-tables,
+  .card-lamborghini {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .cockpit-panoramic-grid,
+  .cockpit-col-middle,
+  .cockpit-col-charts,
+  .cockpit-col-tables {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .cockpit-col-middle { order: 1 !important; }
+  .cockpit-col-tables { order: 2 !important; }
+  .cockpit-col-charts { order: 3 !important; min-height: 320px !important; }
+
+  .charts-grid-quad #chart-card-1,
+  .charts-grid-quad #chart-card-2,
+  .charts-grid-quad #chart-card-3 {
+    display: none !important;
+  }
+
+  .card-lamborghini > div,
+  .panel-header-vip,
+  .chart-header {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+  }
+
+  #custody-laya-intention-txt {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    word-break: break-word !important;
+    line-height: 1.35 !important;
+  }
+
+  #audit-trades-container .clickable-row,
+  #recent-trades-list .clickable-row,
+  #audit-trades-container > div {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+    padding: 8px 6px !important;
+  }
+
+  .cockpit-col-middle .card-lamborghini {
+    padding: 12px 14px !important;
+  }
+
+  #card-laya-sovereign {
+    flex: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  #card-laya-sovereign .laya-tab-pane {
+    flex: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  #laya-ranked-list,
+  #laya-thought-stream,
+  #laya-whale-radar-container,
+  #laya-candidates-container {
+    flex: none !important;
+    height: auto !important;
+    min-height: 180px !important;
+    max-height: 320px !important;
+    overflow-y: auto !important;
+  }
+
+  .cockpit-col-middle [style*="grid-template-columns"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+
+  .chart-card-wrapper {
+    height: 300px !important;
+    min-height: 300px !important;
+  }
+
+  .chart-card-wrapper > div:last-child,
+  .lw-frame-wrap {
+    height: 245px !important;
+    min-height: 245px !important;
+  }
+
+  #slots-table-container,
+  #audit-trades-container,
+  .table-responsive,
+  .cockpit-col-tables .card-lamborghini {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .btn-ghost,
+  .btn-gold,
+  .btn-tf {
+    min-height: 32px !important;
+    padding: 4px 12px !important;
+  }
+
+  .card-title {
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+}
+
+/* ==========================================================================
+   4. SEAMLESS DARK & LIGHT MODE FIXES (HEADERS, TABLES, RANKING, AUDIT)
+   ========================================================================== */
+.card-lamborghini-header,
+.panel-header-vip,
+.chart-header {
+  background: transparent !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  color: var(--text-bright) !important;
+}
+
+#laya-whale-radar-container,
+#custody-laya-intention-strip,
+#laya-thought-stream,
+#laya-candidates-container,
+.lw-frame-wrap {
+  background: var(--bg-card-subtle) !important;
+  border-color: var(--border-subtle) !important;
+  border-radius: 12px !important;
+}
+
+.table-lamborghini,
+.table-lamborghini thead,
+.table-lamborghini tbody,
+.table-lamborghini tr,
+.table-lamborghini th,
+.table-lamborghini td {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.table-lamborghini th {
+  color: var(--text-dim) !important;
+}
+
+.table-lamborghini td {
+  color: var(--text-normal) !important;
+}
+
+/* Light Mode: override any remaining inline dark backgrounds & bright lime/cyan text */
+[data-theme="light"] .card-lamborghini [style*="background: #0"],
+[data-theme="light"] .card-lamborghini [style*="background:#0"],
+[data-theme="light"] .card-lamborghini [style*="background: #1"],
+[data-theme="light"] .card-lamborghini [style*="background:#1"],
+[data-theme="light"] .card-lamborghini [style*="background: rgba(11"],
+[data-theme="light"] .card-lamborghini [style*="background: rgba(13"],
+[data-theme="light"] .card-lamborghini [style*="background: rgba(15"],
+[data-theme="light"] .card-lamborghini [style*="background: rgba(27"],
+[data-theme="light"] #laya-whale-radar-container > div,
+[data-theme="light"] #recent-trades-list > div,
+[data-theme="light"] #audit-trades-container > div {
+  background: var(--bg-card-subtle) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-bright) !important;
+}
+
+[data-theme="light"] .card-lamborghini [style*="color: #0ECB81"],
+[data-theme="light"] .card-lamborghini [style*="color:#0ECB81"],
+[data-theme="light"] .card-lamborghini [style*="color: #00E676"],
+[data-theme="light"] .card-lamborghini [style*="color: #9fe870"],
+[data-theme="light"] .card-lamborghini [style*="color: #00F0FF"] {
+  color: var(--green) !important;
+}
+
+[data-theme="light"] .card-lamborghini [style*="color: #848E9C"],
+[data-theme="light"] .card-lamborghini [style*="color: #aaa"],
+[data-theme="light"] .card-lamborghini [style*="color: #888"] {
+  color: var(--text-dim) !important;
+}
+
+[data-theme="light"] #banca-saldo-total,
+[data-theme="dark"] #banca-saldo-total {
+  color: var(--text-bright) !important;
+}
+
+/* ==========================================================================
+   5. LIGHT MODE CONTRAST SWEEP (RANKING, CHART HUD, LABELS)
+   ========================================================================== */
+[data-theme="light"] [style*="color: #fff"],
+[data-theme="light"] [style*="color:#fff"],
+[data-theme="light"] [style*="color: #FFF"],
+[data-theme="light"] [style*="color:#FFF"],
+[data-theme="light"] [style*="color: #FFFFFF"],
+[data-theme="light"] [style*="color:#FFFFFF"],
+[data-theme="light"] [style*="color: #EAECEF"],
+[data-theme="light"] [style*="color:#EAECEF"],
+[data-theme="light"] [style*="color: #F1F5F9"],
+[data-theme="light"] [style*="color: #F8FAFC"],
+[data-theme="light"] [style*="color: #E2E8F0"],
+[data-theme="light"] [style*="color: white"],
+[data-theme="light"] .text-white {
+  color: var(--text-bright) !important;
+}
+
+[data-theme="light"] #laya-whale-radar-container,
+[data-theme="light"] #laya-whale-radar-container b,
+[data-theme="light"] #laya-whale-radar-container strong {
+  color: var(--text-bright) !important;
+}
+
+[data-theme="light"] [style*="color: #848E9C"],
+[data-theme="light"] [style*="color: #94A3B8"],
+[data-theme="light"] [style*="color: #64748B"],
+[data-theme="light"] [style*="color: #707A8A"],
+[data-theme="light"] [style*="color: #aaa"],
+[data-theme="light"] [style*="color: #888"],
+[data-theme="light"] [style*="color: var(--text-muted)"] {
+  color: #555852 !important;
+}
+
+/* Light Mode: Chart floating HUD overlay (was dark translucent box over white chart) */
+[data-theme="light"] .chart-card-wrapper [style*="rgba(5, 7, 10"],
+[data-theme="light"] .chart-card-wrapper [style*="rgba(11, 14, 17"],
+[data-theme="light"] .chart-card-wrapper [style*="rgba(0, 0, 0"],
+[data-theme="light"] .chart-card-wrapper [style*="rgba(10, 14, 20"] {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--text-bright) !important;
+}
+
+
+/* ==========================================================================
+   MULTI-ENGINE BADGES (MOTOR #1 TITAN / MOTOR #2 RAYNER 4H / MOTOR #3 LATERAL)
+   Wise Design System — 9999px Pills, High Contrast Dark + Light
+   ========================================================================== */
+.engine-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  padding: 3px 9px;
+  border-radius: 9999px !important;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.engine-pill-m1 {
+  background: var(--xai-orange-soft, rgba(255, 122, 23, 0.14));
+  color: var(--xai-orange, #ff7a17);
+  border: 1px solid var(--xai-orange-border, rgba(255, 122, 23, 0.36));
+}
+
+.engine-pill-m2 {
+  background: var(--blue-soft);
+  color: var(--blue);
+  border: 1px solid var(--blue-border);
+}
+
+.engine-pill-m3 {
+  background: rgba(168, 85, 247, 0.14);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.36);
+}
+
+[data-theme="light"] .engine-pill-m3 {
+  background: rgba(107, 33, 168, 0.10);
+  color: #6b21a8;
+  border: 1px solid rgba(107, 33, 168, 0.28);
+}

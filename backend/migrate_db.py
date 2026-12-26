@@ -81,13 +81,28 @@ async def migrate():
     ]
 
 
+    is_sqlite = "sqlite" in str(db.engine.url).lower()
+    sqlite_cols_cache = {}
+
     async with db.engine.begin() as conn:
         for table, col, col_type in migrations:
             try:
-                logger.info(f"Adding column {col} to table {table}...")
-                # PostgreSQL syntax for ADD COLUMN IF NOT EXISTS
-                await conn.execute(text(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {col} {col_type};"))
-                logger.info(f"✅ Column {col} added or already exists in {table}.")
+                if is_sqlite:
+                    if table not in sqlite_cols_cache:
+                        pragma_res = await conn.execute(text(f"PRAGMA table_info({table})"))
+                        sqlite_cols_cache[table] = {row[1] for row in pragma_res.fetchall()}
+                    if not sqlite_cols_cache[table]:
+                        continue
+                    if col in sqlite_cols_cache[table]:
+                        continue
+                    sqlite_type = "TEXT" if col_type.upper() == "JSONB" else col_type
+                    await conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {col} {sqlite_type};"))
+                    sqlite_cols_cache[table].add(col)
+                    logger.info(f"✅ [SQLite] Column {col} added to {table}.")
+                else:
+                    logger.info(f"Adding column {col} to table {table}...")
+                    await conn.execute(text(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {col} {col_type};"))
+                    logger.info(f"✅ Column {col} added or already exists in {table}.")
             except Exception as e:
                 logger.error(f"❌ Error adding {col} to {table}: {e}")
 

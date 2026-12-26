@@ -1,0 +1,156 @@
+/* hallmark: v3.0.0 | theme: grok-xai (by request) | scope: app | 1Crypten V235 */
+/* critique: Grok / xAI Engineered Minimalist Design System (#0a0a0a absolute black, #141414 graphite cards, #ffffff monochrome CTAs, #ff7a17 sunset accent, semantic trading colors). */
+
+:root,
+[data-theme="dark"] {
+  /* Grok / xAI Core Accents (kept legacy --wise-* aliases mapped to monochrome white/black for zero-breakage compatibility) */
+  --xai-white: #ffffff;
+  --xai-black: #0a0a0a;
+  --xai-orange: #ff7a17;
+  --xai-orange-soft: rgba(255, 122, 23, 0.14);
+  --xai-orange-border: rgba(255, 122, 23, 0.36);
+
+  --wise-green: #ffffff;
+  --wise-green-hover: #e5e7eb;
+  --wise-forest: #0a0a0a;
+
+  /* Dark Canvas & Surfaces (xAI Absolute Black & Graphite) */
+  --bg-base: #0a0a0a;
+  --bg-surface: #111111;
+  --bg-card: #141414;
+  --bg-card-subtle: #191919;
+  --bg-elevated: #222222;
+  --bg-hover: #262626;
+  --bg-header: #0d0d0d;
+  --bg-bottombar: #0d0d0d;
+  --bg-input: #171717;
+  --bg-drawer: #0d0d0d;
+  --bg-backdrop: rgba(0, 0, 0, 0.85);
+
+  /* Hairlines & Borders */
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --border-card: rgba(255, 255, 255, 0.13);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --border-focus: #ffffff;
+
+  /* Semantic Accents (Monochrome UI + Pure Trading Signals) */
+  --gold: #ffffff;
+  --gold-active: #e5e7eb;
+  --gold-soft: rgba(255, 255, 255, 0.10);
+  --gold-border: rgba(255, 255, 255, 0.24);
+  --gold-glow: rgba(255, 255, 255, 0.16);
+  --accent-gold: #ffffff;
+
+  --green: #10b981;
+  --green-soft: rgba(16, 185, 129, 0.14);
+  --green-border: rgba(16, 185, 129, 0.34);
+
+  --red: #ef4444;
+  --red-soft: rgba(239, 68, 68, 0.14);
+  --red-border: rgba(239, 68, 68, 0.34);
+
+  --cyan: #e5e7eb;
+  --cyan-soft: rgba(255, 255, 255, 0.08);
+
+  --blue: #60a5fa;
+  --blue-soft: rgba(96, 165, 250, 0.15);
+  --blue-border: rgba(96, 165, 250, 0.36);
+
+  /* Text Hierarchy */
+  --text-bright: #ffffff;
+  --text-normal: #dadbdf;
+  --text-dim: #7d8187;
+  --text-muted: #52555a;
+  --text-on-gold: #0a0a0a;
+
+  --ghost-subtle: rgba(255, 255, 255, 0.04);
+  --ghost-hover: rgba(255, 255, 255, 0.08);
+  --ghost-active: rgba(255, 255, 255, 0.14);
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.55);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+[data-theme="light"] {
+  --xai-white: #0a0a0a;
+  --xai-black: #ffffff;
+  --xai-orange: #ea580c;
+  --xai-orange-soft: rgba(234, 88, 12, 0.10);
+  --xai-orange-border: rgba(234, 88, 12, 0.28);
+
+  --wise-green: #0a0a0a;
+  --wise-green-hover: #27272a;
+  --wise-forest: #ffffff;
+
+  /* Light Canvas & Surfaces (Minimalist Off-White) */
+  --bg-base: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-subtle: #f3f4f6;
+  --bg-elevated: #e5e7eb;
+  --bg-hover: #e5e7eb;
+  --bg-header: #ffffff;
+  --bg-bottombar: #ffffff;
+  --bg-input: #f3f4f6;
+  --bg-drawer: #ffffff;
+  --bg-backdrop: rgba(10, 10, 10, 0.45);
+
+  /* Hairlines & Borders */
+  --border-subtle: rgba(10, 10, 10, 0.10);
+  --border-card: rgba(10, 10, 10, 0.12);
+  --border-strong: rgba(10, 10, 10, 0.24);
+  --border-focus: #0a0a0a;
+
+  /* Semantic Accents (High Contrast Monochrome Light) */
+  --gold: #0a0a0a;
+  --gold-active: #27272a;
+  --gold-soft: rgba(10, 10, 10, 0.06);
+  --gold-border: rgba(10, 10, 10, 0.20);
+  --gold-glow: rgba(10, 10, 10, 0.12);
+  --accent-gold: #0a0a0a;
+
+  --green: #059669;
+  --green-soft: rgba(5, 150, 105, 0.10);
+  --green-border: rgba(5, 150, 105, 0.28);
+
+  --red: #dc2626;
+  --red-soft: rgba(220, 38, 38, 0.10);
+  --red-border: rgba(220, 38, 38, 0.28);
+
+  --cyan: #0a0a0a;
+  --cyan-soft: rgba(10, 10, 10, 0.06);
+
+  --blue: #2563eb;
+  --blue-soft: rgba(37, 99, 235, 0.10);
+  --blue-border: rgba(37, 99, 235, 0.28);
+
+  /* Text Hierarchy */
+  --text-bright: #0a0a0a;
+  --text-normal: #27272a;
+  --text-dim: #71717a;
+  --text-muted: #a1a1aa;
+  --text-on-gold: #ffffff;
+
+  --ghost-subtle: rgba(10, 10, 10, 0.03);
+  --ghost-hover: rgba(10, 10, 10, 0.06);
+  --ghost-active: rgba(10, 10, 10, 0.10);
+  --shadow-elevated: 0 8px 24px rgba(10, 10, 10, 0.08);
+}
+
+/* Global Theme Transition & Scrollbar Polish */
+html, body {
+  background-color: var(--bg-base);
+  color: var(--text-normal);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }

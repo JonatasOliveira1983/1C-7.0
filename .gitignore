@@ -27,6 +27,7 @@ scratch/logs/
 scratch/*.py
 scratch/*.txt
 scratch/*.db
+scratch/*.json
 
 # Frontend
 frontend/node_modules/

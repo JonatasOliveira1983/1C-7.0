@@ -1,18 +1,68 @@
 {
   "version": "1Crypten-Laya-Calibrated-V1.0",
-  "trained_at": 1794706039.8896992,
-  "total_samples": 24,
+  "trained_at": 1798301944.6405354,
+  "total_samples": 50,
   "priors": {
-    "BUY": 0.4583,
-    "SELL": 0.5417,
-    "HOLD": 0.0
+    "BUY": 0.46,
+    "SELL": 0.42,
+    "HOLD": 0.12
   },
   "temperature": 0.85,
   "regime_multipliers": {
-    "NEUTRAL": {
-      "sample_count": 24,
-      "avg_pnl_pct": -13.81,
-      "confidence_multiplier": 0.8
+    "INSTITUTIONAL_IGNITION": {
+      "sample_count": 3,
+      "avg_pnl_pct": 9.62,
+      "confidence_multiplier": 1.35
+    },
+    "MEAN_REVERSION_RANGE": {
+      "sample_count": 9,
+      "avg_pnl_pct": 2.97,
+      "confidence_multiplier": 1.148
+    },
+    "BTC_MACRO_DUMP": {
+      "sample_count": 4,
+      "avg_pnl_pct": 0.0,
+      "confidence_multiplier": 1.0
+    },
+    "V220_CONSOLIDATION_CEILING_SNIPER": {
+      "sample_count": 4,
+      "avg_pnl_pct": 9.45,
+      "confidence_multiplier": 1.35
+    },
+    "INSTITUTIONAL_ACCUMULATION": {
+      "sample_count": 1,
+      "avg_pnl_pct": 8.07,
+      "confidence_multiplier": 1.35
+    },
+    "LONG_LIQUIDATION_BOTTOM": {
+      "sample_count": 10,
+      "avg_pnl_pct": 5.03,
+      "confidence_multiplier": 1.252
+    },
+    "RETAIL_TRAP_LONG": {
+      "sample_count": 5,
+      "avg_pnl_pct": 4.46,
+      "confidence_multiplier": 1.223
+    },
+    "NORMAL": {
+      "sample_count": 2,
+      "avg_pnl_pct": 0.0,
+      "confidence_multiplier": 1.0
+    },
+    "VOLATILITY_EXPANSION_BREAKOUT": {
+      "sample_count": 5,
+      "avg_pnl_pct": 6.14,
+      "confidence_multiplier": 1.307
+    },
+    "BEAR_TREND_ALIGNMENT": {
+      "sample_count": 4,
+      "avg_pnl_pct": 6.35,
+      "confidence_multiplier": 1.318
+    },
+    "V210_SWING_2H_PULLBACK": {
+      "sample_count": 3,
+      "avg_pnl_pct": 13.19,
+      "confidence_multiplier": 1.35
     }
   },
   "min_score_threshold_buy": 82.0,

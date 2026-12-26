@@ -95,7 +95,7 @@ def test_no_veto_varredura_sma21_on_valid_touch():
 
 
 def test_empty_fleet_allows_alt_short_when_btc_bear():
-    """Garante que com a frota vazia e BTC BEAR, altcoin qualificada em SHORT e autorizada."""
+    """Garante que na V228 a regra Soberana BTC First prevalece: com a frota vazia, altcoin pioneira e vetada."""
     cand = {
         "symbol": "CRV-USDT-SWAP",
         "clean_sym": "CRVUSDT",
@@ -110,16 +110,12 @@ def test_empty_fleet_allows_alt_short_when_btc_bear():
     btc_macro_dir = "BEAR"
     btc_trend_bias = -0.6
     
-    # Simula a condicao implementada no scan_and_execute_autonomous
-    btc_bear_confirmed = (btc_macro_dir == "BEAR" or btc_trend_bias <= -0.2)
-    alt_short_qualified = (cand["direction"] == "SHORT" and cand["strategy"] == "LAYA_PULLBACK_HUNTER_2H_30M" and cand["score"] >= 85)
-    
+    # Regra Canônica V228: Mesa vazia exige estritamente BTC First
     should_skip = False
     if is_empty_fleet and not is_btc_cand:
-        if not (btc_bear_confirmed and alt_short_qualified):
-            should_skip = True
+        should_skip = True
 
-    assert should_skip is False, "Altcoin qualificada em SHORT deve ser aceita no Slot 1 quando BTC for BEAR"
+    assert should_skip is True, "Com frota vazia, altcoins devem ser bloqueadas no Slot 1 (BTC First Soberano)"
 
 
 def test_empty_fleet_blocks_alt_long_when_btc_bear():

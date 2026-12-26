@@ -330,7 +330,7 @@ class DatabaseService:
         # [V128-EQUITY-DEFENSE] Defesa progressiva de patrimônio
         self.equity_peak = _base_init
         self.equity_defense_level = 0  # 0=OFF, 1=LEVE, 2=MODERADO, 3=FORTE, 4=CRITICO
-        self.equity_floor = _base_init
+        self.equity_floor = round(_base_init * 0.85, 2)
         self.equity_defense_stop_pct = 5.0
 
     async def initialize(self):
@@ -448,6 +448,22 @@ class DatabaseService:
             
             self.is_active = True
             logger.info("✅ Database Service initialized successfully (Postgres/Railway).")
+
+            # [V231-HIGH-WATERMARK-CUSHION] Carrega pico histórico real e arma Piso Soberano de lucro apenas após +10% de colchão ($110k)
+            try:
+                from config import settings
+                _base = float(getattr(settings, 'OKX_SIMULATED_BALANCE', 100000.0))
+                hist_peak = await self.get_historical_equity_peak()
+                self.equity_peak = max(self.equity_peak, hist_peak)
+                peak_profit = max(0.0, self.equity_peak - _base)
+                min_cushion = _base * 0.10
+                if peak_profit >= min_cushion:
+                    self.equity_floor = _base + (peak_profit * 0.80)
+                else:
+                    self.equity_floor = _base * 0.85
+                logger.info(f"🛡️ [V231-HIGH-WATERMARK] Pico Histórico recuperado: ${self.equity_peak:,.2f} | Piso Soberano: ${self.equity_floor:,.2f}")
+            except Exception as _e_peak:
+                logger.warning(f"Erro ao recuperar pico histórico em initialize(): {_e_peak}")
         except Exception as e:
             logger.error(f"❌ Failed to initialize Database: {e}")
 
@@ -953,7 +969,7 @@ class DatabaseService:
 
             # 7. Resetar métricas in-memory de Equity Defense e consolidado
             self.equity_peak = target_balance
-            self.equity_floor = target_balance
+            self.equity_floor = round(target_balance * 0.85, 2)
             self.equity_defense_level = 0
             self.equity_defense_stop_pct = 0.0
             self.current_consolidated_balance = target_balance
@@ -986,6 +1002,14 @@ class DatabaseService:
             try:
                 from app.services.laya_router_service import laya_router_service
                 laya_router_service._symbol_cooldowns.clear()
+                if hasattr(laya_router_service, "_last_traded_pair_ts"):
+                    laya_router_service._last_traded_pair_ts.clear()
+                if hasattr(laya_router_service, "_symbol_last_profit"):
+                    laya_router_service._symbol_last_profit.clear()
+                if hasattr(laya_router_service, "_directional_penalties"):
+                    laya_router_service._directional_penalties.clear()
+                laya_router_service._last_global_trade_open_ts = 0.0
+                laya_router_service._global_circuit_breaker_until = 0.0
                 laya_router_service.candidate_setups.clear()
                 laya_router_service._last_traded_pair = None
                 laya_router_service.thought_stream.clear()
@@ -1282,17 +1306,23 @@ class DatabaseService:
     async def clear_sandbox_trades(self):
         async with self.AsyncSessionLocal() as session:
             try:
+                from config import settings
+                _b_clr = float(getattr(settings, 'OKX_SIMULATED_BALANCE', 100000.0))
                 q = delete(SandboxTrade)
                 await session.execute(q)
+                b_obj = await session.get(BancaStatus, 1)
+                if b_obj:
+                    b_obj.configured_balance = _b_clr
+                    b_obj.saldo_total = _b_clr
                 await session.commit()
                 self._active_trades_cache = None
                 self._trigger_telemetry_invalidation()
                 logger.info("🧪 Sandbox trades database table cleared.")
-                # [V129] Reset in-memory equity defense metrics to avoid false CRITICAL alert
-                from config import settings
-                _b_clr = float(getattr(settings, 'OKX_SIMULATED_BALANCE', 100000.0))
+                # [V233] Reset in-memory equity defense metrics cleanly to emergency floor (85%)
                 self.equity_peak = _b_clr
-                self.equity_floor = _b_clr
+                self.equity_floor = round(_b_clr * 0.85, 2)
+                self.current_consolidated_balance = _b_clr
+                self.lock_in_active = False
                 self.equity_defense_level = 0
                 return True
             except Exception as e:
@@ -1373,7 +1403,7 @@ class DatabaseService:
                 from config import settings
                 _b_clr = float(getattr(settings, 'OKX_SIMULATED_BALANCE', 100000.0))
                 self.equity_peak = _b_clr
-                self.equity_floor = _b_clr
+                self.equity_floor = round(_b_clr * 0.85, 2)
                 self.equity_defense_level = 0
                 return True
             except Exception as e:
@@ -1438,6 +1468,57 @@ class DatabaseService:
             logger.exception(f"[V127.1] Erro ao calcular saldo realizado do Sandbox: {e}")
             from config import settings
             return float(getattr(settings, 'OKX_SIMULATED_BALANCE', 100000.0))
+
+    async def get_historical_equity_peak(self) -> float:
+        """
+        [V229-HIGH-WATERMARK-PERSISTENCE]
+        Recupera o pico patrimonial máximo histórico atingido pela banca (High Watermark).
+        Calcula a curva cumulativa de todos os trades realizados no Sandbox.
+        Garante que equity_peak seja estritamente monotônico e não-decrescente.
+        """
+        from config import settings
+        from sqlalchemy import select
+        import json
+
+        base = float(getattr(settings, "OKX_SIMULATED_BALANCE", 100000.0))
+        peak = base
+
+        try:
+            if self.AsyncSessionLocal is None:
+                return round(peak, 2)
+            async with self.AsyncSessionLocal() as session:
+                banca = await session.get(BancaStatus, 1)
+                if banca:
+                    if banca.configured_balance:
+                        peak = max(peak, float(banca.configured_balance))
+                    if banca.saldo_total:
+                        peak = max(peak, float(banca.saldo_total))
+
+                res = await session.execute(
+                    select(SandboxTrade.pnl_pct, SandboxTrade.contract_meta)
+                    .where(SandboxTrade.status != "ACTIVE")
+                    .order_by(SandboxTrade.opened_at.asc())
+                )
+                closed_rows = res.all()
+
+                running_bal = base
+                for row in closed_rows:
+                    pnl_pct = float(row[0] or 0.0)
+                    meta = row[1] or {}
+                    if isinstance(meta, str):
+                        try:
+                            meta = json.loads(meta)
+                        except Exception:
+                            meta = {}
+                    margin = float(meta.get("margin", 10000.0) if isinstance(meta, dict) else 10000.0)
+                    pnl_usd = (pnl_pct / 100.0) * margin
+                    running_bal += pnl_usd
+                    if running_bal > peak:
+                        peak = running_bal
+        except Exception as e:
+            logger.warning(f"[EQUITY-PEAK] Erro ao recuperar pico histórico: {e}")
+
+        return round(peak, 2)
 
     # ==================== PHASE DETECTOR HISTORY (V120) ====================
 

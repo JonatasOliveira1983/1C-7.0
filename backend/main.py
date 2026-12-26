@@ -86,9 +86,12 @@ except RuntimeError:
 # V220: TITAN CONSOLIDATION CEILING SNIPER & PRESERVED 2H STRUCTURAL SL BREATH
 # V221: TITAN BTC FIRST NAVIO ALMIRANTE & SIMBIOSE DIRECIONAL 100% DA FROTA
 # V226: 50X SNIPER RISK CAP & PURGA DO HIGH_2H_WINDOW
-# V227: HARD KILL SWITCH DO PISO SOBERANO, PURGA DE BREAKDOWN A SECO & CIRCUIT BREAKER ANTI-REPIQUE
-VERSION = "V227-HARD-KILL-SWITCH-PISO-SOVEREIGN"
-DEPLOYMENT_ID = "V227_TITAN_SOVEREIGN_SYSTEM"
+# V228: RESTAURAÇÃO SOBERANA DO BTC FIRST, VETO DE REPIQUE ATIVO DO BTC & VALIDAÇÃO ESTRUTURAL DA SMA 21 NO GRAU 2
+# V229: MULTI-TIMEFRAME (1D + 4H + 2H) MACRO TREND LOCK & PERSISTÊNCIA MONOTÔNICA DO HIGH WATERMARK
+# V230: UNSLOP MOBILE & DESIGN SYSTEM CANÔNICO (DESIGN.md, design_tokens.css, mobile_app.html 50X Cross)
+# V235: MOTOR #2 RAYNER 4H SNOWBALL (ELITE 11, 10x->20x->50x, SLOTS RISCO ZERO) & GROK / xAI DESIGN SYSTEM
+VERSION = "V235-RAYNER-4H-ELITE11-GROK-XAI-DESIGN"
+DEPLOYMENT_ID = "V235_DUAL_ENGINE_GROK_XAI_SYSTEM"
 
 # Global Directory Configurations - Hardened for Docker/Cloud Run
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -826,9 +829,26 @@ try:
 except Exception as _e_plutus:
     logger.error(f"Erro ao registrar rotas do Plutus: {_e_plutus}")
 
+# [SIDEWAYS-NEUTRAL] Rotas Read-Only do Motor Lateral Isolado (Shadow/Paper)
+try:
+    from routes.sideways_neutral_routes import router as sideways_neutral_router
+    app.include_router(sideways_neutral_router)
+    logger.info("[SIDEWAYS-NEUTRAL] Rota /api/v1/sideways-neutral/status registrada com sucesso.")
+except Exception as _e_sn:
+    logger.error(f"Erro ao registrar rotas do SidewaysNeutralEngine: {_e_sn}")
+
+# [RAYNER-4H] Rotas Read-Only do Motor #2 (ELITE 11, 4H EMA200 + RSI10, Bola de Neve)
+try:
+    from routes.rayner_4h_routes import router as rayner_4h_router
+    app.include_router(rayner_4h_router)
+    logger.info("[RAYNER-4H] Rota /api/v1/rayner-4h/status registrada com sucesso.")
+except Exception as _e_r4h:
+    logger.error(f"Erro ao registrar rotas do Rayner4HSnowballEngine: {_e_r4h}")
+
 
 # [V148-V172] High-Performance Universal Candles Proxy (Persistent Pool + Binance Fallback)
 _candles_cache = {}
+_candles_inflight = {}
 _candles_http_client = None
 
 def _get_candles_client():
@@ -836,7 +856,7 @@ def _get_candles_client():
     import httpx
     if _candles_http_client is None or _candles_http_client.is_closed:
         _candles_http_client = httpx.AsyncClient(
-            timeout=2.5,
+            timeout=3.5,
             limits=httpx.Limits(max_keepalive_connections=50, max_connections=100),
             headers={
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
@@ -847,13 +867,20 @@ def _get_candles_client():
 
 @app.get("/api/candles")
 async def get_candles_proxy(symbol: str = "BTCUSDT", bar: str = "1m", limit: int = 250):
-    import httpx
     cache_key = f"{symbol}_{bar}_{limit}"
     now = time.time()
+    ttl = 3.0 if bar in ("1m", "1", "5m", "5") else 15.0
     if cache_key in _candles_cache:
         cached_time, cached_data = _candles_cache[cache_key]
-        if now - cached_time < 3.0:
+        if now - cached_time < ttl:
             return cached_data
+
+    # Deduplica chamadas simultâneas para o mesmo par/timeframe
+    if cache_key in _candles_inflight:
+        try:
+            return await _candles_inflight[cache_key]
+        except Exception:
+            pass
 
     clean = symbol.replace("-SWAP", "").replace("-", "").replace(".P", "").upper()
     inst_id = f"{clean.replace('USDT', '')}-USDT-SWAP"
@@ -861,18 +888,20 @@ async def get_candles_proxy(symbol: str = "BTCUSDT", bar: str = "1m", limit: int
     okx_bar = "2H" if bar in ("2H", "120", "2h") else ("1H" if bar in ("1H", "60", "1h") else ("30m" if bar in ("30m", "30", "30M") else ("15m" if bar in ("15m", "15") else ("5m" if bar in ("5m", "5") else "1m"))))
     bin_bar = "2h" if bar in ("2H", "120", "2h") else ("1h" if bar in ("1H", "60", "1h") else ("30m" if bar in ("30m", "30", "30M") else ("15m" if bar in ("15m", "15") else ("5m" if bar in ("5m", "5") else "1m"))))
 
-    async def _fetch_okx(client):
+    client = _get_candles_client()
+
+    async def _fetch_okx():
         url = f"https://www.okx.com/api/v5/market/candles?instId={inst_id}&bar={okx_bar}&limit={limit}"
-        r = await client.get(url, timeout=2.5)
+        r = await client.get(url, timeout=3.5)
         if r.status_code == 200:
             d = r.json()
             if d.get("code") == "0" and d.get("data") and len(d["data"]) > 0:
                 return d
         raise ValueError("OKX empty")
 
-    async def _fetch_binance(client):
+    async def _fetch_binance():
         url = f"https://fapi.binance.com/fapi/v1/klines?symbol={clean}&interval={bin_bar}&limit={limit}"
-        r = await client.get(url, timeout=2.5)
+        r = await client.get(url, timeout=3.5)
         if r.status_code == 200:
             b_data = r.json()
             if isinstance(b_data, list) and len(b_data) > 0:
@@ -880,32 +909,36 @@ async def get_candles_proxy(symbol: str = "BTCUSDT", bar: str = "1m", limit: int
                 return {"code": "0", "data": mapped}
         raise ValueError("Binance empty")
 
-    async with httpx.AsyncClient(limits=httpx.Limits(max_keepalive_connections=50, max_connections=100)) as client:
-        # Corrida de alta frequencia: quem responder primeiro alimenta o grafico
-        tasks = [asyncio.create_task(_fetch_binance(client)), asyncio.create_task(_fetch_okx(client))]
+    async def _race():
+        tasks = [asyncio.create_task(_fetch_okx()), asyncio.create_task(_fetch_binance())]
         done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
-        
         for t in done:
             try:
                 res = t.result()
                 for p in pending:
                     p.cancel()
-                _candles_cache[cache_key] = (now, res)
+                _candles_cache[cache_key] = (time.time(), res)
                 return res
             except Exception:
                 pass
-
         for t in pending:
             try:
                 res = await t
-                _candles_cache[cache_key] = (now, res)
+                _candles_cache[cache_key] = (time.time(), res)
                 return res
             except Exception:
                 pass
+        if cache_key in _candles_cache:
+            return _candles_cache[cache_key][1]
+        return {"code": "1", "data": []}
 
-    if cache_key in _candles_cache:
-        return _candles_cache[cache_key][1]
-    return {"code": "1", "data": []}
+    inflight_task = asyncio.create_task(_race())
+    _candles_inflight[cache_key] = inflight_task
+    try:
+        return await inflight_task
+    finally:
+        if _candles_inflight.get(cache_key) is inflight_task:
+            _candles_inflight.pop(cache_key, None)
 
 # =================================================================
 # WEBSOCKET ENDPOINT (V110.175)

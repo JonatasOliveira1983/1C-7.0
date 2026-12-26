@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1CRYPTEN • PLUTUS — Viver de Renda & Método ARCA</title>
+  <title>1CRYPTEN • PLUTUS : Viver de Renda & Método ARCA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -76,7 +76,7 @@
       font-weight: 700;
       font-size: 16px;
       letter-spacing: 0.5px;
-      color: #ffffff;
+      color: var(--text-bright);
       text-decoration: none;
     }
 
@@ -111,7 +111,7 @@
       padding: 6px 14px;
       border-radius: 4px;
       text-decoration: none;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
     }
 
     .btn-cockpit-return:hover {
@@ -157,7 +157,7 @@
     .sim-title h1 {
       font-size: 24px;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--text-bright);
       margin-bottom: 4px;
       display: flex;
       align-items: center;
@@ -215,7 +215,7 @@
       width: 100%;
       background: #14171d;
       border: 1px solid var(--color-hairline);
-      color: #ffffff;
+      color: var(--text-bright);
       font-family: var(--font-mono);
       font-size: 18px;
       font-weight: 700;
@@ -248,7 +248,7 @@
       padding: 9px 12px;
       border-radius: 4px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
       white-space: nowrap;
     }
 
@@ -322,7 +322,7 @@
       font-size: 26px;
       font-weight: 700;
       font-family: var(--font-mono);
-      color: #ffffff;
+      color: var(--text-bright);
       line-height: 1.1;
     }
 
@@ -378,7 +378,7 @@
     .pillar-title {
       font-size: 13px;
       font-weight: 600;
-      color: #ffffff;
+      color: var(--text-bright);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -391,14 +391,14 @@
       padding: 2px 6px;
       border-radius: 3px;
       background: rgba(255, 255, 255, 0.08);
-      color: #ffffff;
+      color: var(--text-bright);
     }
 
     .pillar-amount {
       font-size: 20px;
       font-family: var(--font-mono);
       font-weight: 700;
-      color: #ffffff;
+      color: var(--text-bright);
     }
 
     .pillar-income-box {
@@ -445,7 +445,7 @@
     .table-title {
       font-size: 16px;
       font-weight: 600;
-      color: #ffffff;
+      color: var(--text-bright);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -466,7 +466,7 @@
       padding: 4px 10px;
       border-radius: 4px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
     }
 
     .btn-filter-pill.active {
@@ -511,7 +511,7 @@
     .ticker-symbol {
       font-family: var(--font-mono);
       font-weight: 700;
-      color: #ffffff;
+      color: var(--text-bright);
       font-size: 13.5px;
     }
 
@@ -686,6 +686,8 @@
   }
 
   </style>
+  <link rel="stylesheet" href="/static/css/design_tokens.css">
+  <link rel="stylesheet" href="/static/css/wise_theme.css">
 </head>
 <body>
 
@@ -700,7 +702,7 @@
       <div class="sim-header">
         <div class="sim-title">
           <h1>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FCD535" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M17 10H9.5a2.5 2.5 0 0 0 0 5H14"/></svg>
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FCD535" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M17 10H9.5a2.5 2.5 0 0 0 0 5H14"/></svg>
             Plutus: Simulador de Renda Passiva
           </h1>
           <p>Defina o valor mensal desejado. O Plutus calcula a matemática reversa para viver de renda com o Método ARCA.</p>
@@ -738,7 +740,7 @@
 
         <div>
           <button class="btn-calculate" onclick="runSimulation()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
             <span>CALCULAR CARTEIRA</span>
           </button>
         </div>
@@ -750,7 +752,7 @@
       <div class="stat-card">
         <div class="stat-label">
           <span>Patrimônio Necessário</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
         </div>
         <div id="stat-patrimony" class="stat-value">R$ 6.521.739</div>
         <div id="stat-gap" class="stat-sub">Faltam R$ 6.521.739 para a meta</div>
@@ -759,7 +761,7 @@
       <div class="stat-card">
         <div class="stat-label">
           <span>Dividend Yield Médio</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-trading-up)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-trading-up)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
         </div>
         <div id="stat-dy" class="stat-value" style="color: var(--color-trading-up);">9.20% a.a.</div>
         <div id="stat-dy-monthly" class="stat-sub up">~0.74% ao mês líquido</div>
@@ -768,7 +770,7 @@
       <div class="stat-card">
         <div class="stat-label">
           <span>Renda Passiva Mensal</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
         </div>
         <div id="stat-monthly" class="stat-value" style="color: var(--color-primary);">R$ 50.000,00</div>
         <div class="stat-sub">Fluxo de caixa previsível</div>
@@ -777,7 +779,7 @@
       <div class="stat-card">
         <div class="stat-label">
           <span>Renda Anual Projetada</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-body)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-body)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         </div>
         <div id="stat-annual" class="stat-value">R$ 600.000,00</div>
         <div class="stat-sub">12 meses de proventos</div>
@@ -789,7 +791,7 @@
       <div class="pillar-card" data-pillar="REAL_ESTATE">
         <div class="pillar-header">
           <span class="pillar-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2dbdb6" stroke-width="2"><path d="M3 21h18M3 7v14M21 7v14M6 11h4M6 15h4M14 11h4M14 15h4M12 3l9 4M12 3L3 7"/></svg>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2dbdb6" stroke-width="2"><path d="M3 21h18M3 7v14M21 7v14M6 11h4M6 15h4M14 11h4M14 15h4M12 3l9 4M12 3L3 7"/></svg>
             Real Estate (FIIs)
           </span>
           <span id="pill-weight-re" class="pillar-share">35.0%</span>
@@ -805,7 +807,7 @@
       <div class="pillar-card" data-pillar="EQUITIES_BR">
         <div class="pillar-header">
           <span class="pillar-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fcd535" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fcd535" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
             Ações de Dividendos
           </span>
           <span id="pill-weight-eq" class="pillar-share">25.0%</span>
@@ -821,7 +823,7 @@
       <div class="pillar-card" data-pillar="FIXED_INCOME">
         <div class="pillar-header">
           <span class="pillar-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0ecb81" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0ecb81" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
             Caixa & Renda Fixa
           </span>
           <span id="pill-weight-fi" class="pillar-share">20.0%</span>
@@ -837,7 +839,7 @@
       <div class="pillar-card" data-pillar="INTERNATIONAL">
         <div class="pillar-header">
           <span class="pillar-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
             Ativos Globais (Dólar)
           </span>
           <span id="pill-weight-int" class="pillar-share">20.0%</span>
@@ -855,7 +857,7 @@
     <section class="table-section">
       <div class="table-header-bar">
         <div class="table-title">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
           <span>Portfólio Recomendado pelo Plutus (Cota por Cota)</span>
         </div>
         <div class="filter-pills">
@@ -894,7 +896,7 @@
     <section class="hermes-panel">
       <div class="hermes-header">
         <div class="hermes-title">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="12 8 8 12 12 16 16 12 12 8"/></svg>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="12 8 8 12 12 16 16 12 12 8"/></svg>
           <span>PARECER EXECUTIVO — HERMES INTELLIGENCE</span>
         </div>
         <span class="badge-gold">DOUTRINA: PERPETUAL CASH FLOW</span>

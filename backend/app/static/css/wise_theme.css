@@ -1,0 +1,341 @@
+/* hallmark: v2.0.0 | theme: wise (by request) | scope: app | wise_theme */
+/* critique: Unified Wise Light & Dark theme overrides for Telemetry, Plutus, and Hermes pages. */
+
+html,
+body {
+  background-color: var(--bg-base) !important;
+  color: var(--text-normal) !important;
+  font-family: var(--font-sans) !important;
+}
+
+/* ==========================================================================
+   HERMES (/hermes)
+   ========================================================================== */
+.hermes-container {
+  background: transparent !important;
+}
+
+.chat-card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+
+.hermes-hero-title {
+  color: var(--text-bright) !important;
+  text-shadow: none !important;
+}
+
+.chat-bubble-user {
+  background: var(--wise-green) !important;
+  color: var(--wise-forest) !important;
+  border: 1px solid var(--wise-green) !important;
+  border-radius: 16px 16px 4px 16px !important;
+}
+
+.chat-bubble-hermes {
+  background: var(--bg-card-subtle) !important;
+  color: var(--text-bright) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 16px 16px 16px 4px !important;
+}
+
+.chat-input-field {
+  background: var(--bg-input) !important;
+  color: var(--text-bright) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 9999px !important;
+}
+
+.chat-send-btn {
+  background: var(--wise-green) !important;
+  color: var(--wise-forest) !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+}
+
+.chat-send-btn:hover {
+  background: var(--wise-green-hover) !important;
+}
+
+/* ==========================================================================
+   PLUTUS (/plutus)
+   ========================================================================== */
+.card-simulator,
+.stat-card,
+.pillar-card,
+.table-card,
+.plutus-card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  color: var(--text-normal) !important;
+}
+
+.sim-title h1,
+.stat-value,
+.pillar-title,
+.pillar-share,
+.pillar-amount,
+.table-title,
+.ticker-symbol {
+  color: var(--text-bright) !important;
+}
+
+.input-binance,
+.profile-tabs {
+  background: var(--bg-input) !important;
+  color: var(--text-bright) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 9999px !important;
+}
+
+.btn-profile-tab,
+.btn-filter-pill {
+  color: var(--text-dim) !important;
+  border-radius: 9999px !important;
+}
+
+.btn-profile-tab.active,
+.btn-filter-pill.active,
+.btn-calculate,
+button[onclick*="calculate"],
+.btn-gold {
+  background: var(--wise-green) !important;
+  color: var(--wise-forest) !important;
+  border-color: var(--wise-green) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+
+.badge-gold {
+  background: var(--gold-soft) !important;
+  color: var(--gold) !important;
+  border: 1px solid var(--gold-border) !important;
+  border-radius: 9999px !important;
+}
+
+/* ==========================================================================
+   TELEMETRY (/telemetry) & SHARED LIGHT MODE SWEEP
+   ========================================================================== */
+.panoramic-subhud,
+.tel-card,
+.titan-card,
+.slot-card,
+.telemetry-card,
+.log-console {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 14px !important;
+  color: var(--text-normal) !important;
+}
+
+.pill-gold {
+  background: var(--gold-soft) !important;
+  color: var(--gold) !important;
+  border: 1px solid var(--gold-border) !important;
+  border-radius: 9999px !important;
+}
+
+.pill-green {
+  background: var(--green-soft) !important;
+  color: var(--green) !important;
+  border: 1px solid var(--green-border) !important;
+  border-radius: 9999px !important;
+}
+
+[data-theme="light"] [style*="background: #0"],
+[data-theme="light"] [style*="background:#0"],
+[data-theme="light"] [style*="background: #1"],
+[data-theme="light"] [style*="background:#1"],
+[data-theme="light"] [style*="background-color: #0"],
+[data-theme="light"] [style*="background-color: #1"],
+[data-theme="light"] [style*="rgba(5, 7, 10"],
+[data-theme="light"] [style*="rgba(8, 11, 16"],
+[data-theme="light"] [style*="rgba(11, 14, 17"],
+[data-theme="light"] [style*="rgba(18, 22, 30"] {
+  background: var(--bg-card-subtle) !important;
+  background-color: var(--bg-card-subtle) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+[data-theme="light"] [style*="color: #fff"],
+[data-theme="light"] [style*="color:#fff"],
+[data-theme="light"] [style*="color: #FFF"],
+[data-theme="light"] [style*="color:#FFF"],
+[data-theme="light"] [style*="color: #FFFFFF"],
+[data-theme="light"] [style*="color: #EAECEF"],
+[data-theme="light"] [style*="color: #F1F5F9"],
+[data-theme="light"] [style*="color: #F8FAFC"],
+[data-theme="light"] [style*="color: #E2E8F0"],
+[data-theme="light"] [style*="color: #CBD5E1"] {
+  color: var(--text-bright) !important;
+}
+
+[data-theme="light"] [style*="color: #0ECB81"],
+[data-theme="light"] [style*="color: #00E676"],
+[data-theme="light"] [style*="color: #9fe870"],
+[data-theme="light"] [style*="color: #00F0FF"] {
+  color: var(--green) !important;
+}
+
+[data-theme="light"] [style*="color: #FCD535"],
+[data-theme="light"] [style*="color: #FFC000"] {
+  color: var(--wise-forest) !important;
+}
+
+[data-theme="light"] [style*="color: #848E9C"],
+[data-theme="light"] [style*="color: #94A3B8"],
+[data-theme="light"] [style*="color: #64748B"],
+[data-theme="light"] [style*="color: #707A8A"] {
+  color: var(--text-dim) !important;
+}
+
+[data-theme="light"] table,
+[data-theme="light"] thead,
+[data-theme="light"] tbody,
+[data-theme="light"] tr,
+[data-theme="light"] th,
+[data-theme="light"] td {
+  background: transparent !important;
+  color: var(--text-normal) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+.thinking-orb-canvas {
+  display: none !important;
+}
+
+/* ==========================================================================
+   PLUTUS & TELEMETRY EXACT CLASS OVERRIDES (LIGHT + DARK)
+   ========================================================================== */
+.pillar-income-box,
+.hermes-panel,
+.hermes-body,
+.table-section,
+.portfolio-card,
+.assets-card,
+.slot-mini-card,
+.single-chart-box,
+.pipeline-flow-box,
+.flow-node,
+.titans-matrix-box,
+.titan-chip,
+.laya-terminal-box,
+.liq-pool-card,
+.micro-detail-box {
+  background: var(--bg-card) !important;
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-normal) !important;
+}
+
+.pillar-income-box,
+.flow-node,
+.titan-chip,
+.liq-pool-card,
+.slot-mini-card,
+.micro-detail-box {
+  background: var(--bg-card-subtle) !important;
+  background-color: var(--bg-card-subtle) !important;
+  border-radius: 12px !important;
+}
+
+.liq-dist-bar {
+  background: var(--bg-elevated) !important;
+}
+
+.btn-filter-pill {
+  background: var(--bg-card-subtle) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-normal) !important;
+}
+
+.badge-exempt {
+  background: var(--green-soft) !important;
+  color: var(--green) !important;
+  border-color: var(--green-border) !important;
+}
+
+[data-theme="light"] .titan-chip *,
+[data-theme="light"] .liq-pool-card *,
+[data-theme="light"] .slot-mini-card *,
+[data-theme="light"] .flow-node *,
+[data-theme="light"] .laya-terminal-box,
+[data-theme="light"] .laya-terminal-box * {
+  border-color: var(--border-subtle) !important;
+}
+
+[data-theme="light"] .titan-chip b,
+[data-theme="light"] .liq-pool-card b,
+[data-theme="light"] .slot-mini-card b {
+  color: var(--text-bright) !important;
+}
+
+/* ==========================================================================
+   TELEMETRY .panel-card & NO-SPACE COLOR OVERRIDES
+   ========================================================================== */
+.panel-card,
+.telemetry-grid,
+.telemetry-main {
+  background: var(--bg-card) !important;
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-subtle) !important;
+  border-radius: 14px !important;
+  color: var(--text-normal) !important;
+}
+
+.telemetry-grid,
+.telemetry-main {
+  background: transparent !important;
+}
+
+.panel-card-header,
+.titans-matrix-header,
+.laya-terminal-header {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  color: var(--text-bright) !important;
+}
+
+.pill-cyan {
+  background: var(--gold-soft) !important;
+  color: var(--gold) !important;
+  border: 1px solid var(--gold-border) !important;
+  border-radius: 9999px !important;
+}
+
+[data-theme="light"] [style*="color:#EAECEF"],
+[data-theme="light"] [style*="color:#F1F5F9"],
+[data-theme="light"] [style*="color:#F8FAFC"],
+[data-theme="light"] [style*="color:#E2E8F0"],
+[data-theme="light"] [style*="color:#CBD5E1"],
+[data-theme="light"] [style*="color:#FFFFFF"],
+[data-theme="light"] [style*="color:white"] {
+  color: var(--text-bright) !important;
+}
+
+[data-theme="light"] [style*="color:#848E9C"],
+[data-theme="light"] [style*="color:#94A3B8"],
+[data-theme="light"] [style*="color:#64748B"],
+[data-theme="light"] [style*="color:#707A8A"],
+[data-theme="light"] [style*="color:#aaa"],
+[data-theme="light"] [style*="color:#888"],
+[data-theme="light"] [style*="color:#666"],
+[data-theme="light"] [style*="color:#999"] {
+  color: var(--text-dim) !important;
+}
+
+[data-theme="light"] [style*="color:#0ECB81"],
+[data-theme="light"] [style*="color:#00E676"],
+[data-theme="light"] [style*="color:#00F0FF"] {
+  color: var(--green) !important;
+}
+
+[data-theme="light"] [style*="color:#FCD535"],
+[data-theme="light"] [style*="color:#FFC000"] {
+  color: var(--wise-forest) !important;
+}

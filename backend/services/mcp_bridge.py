@@ -19,8 +19,8 @@ try:
         from mcp.server.mcpserver import MCPServer
         mcp = MCPServer(
             name="1Crypten-OKX",
-            version="7.0.0",
-            description="1Crypten Autonomous Trading & Intelligence System for OKX SWAP"
+            version="230.0.0",
+            description="1Crypten V230 Autonomous Trading & Intelligence System for OKX SWAP"
         )
         logger.info("[MCP] Initialized MCPServer (SDK 2.x)")
     except ImportError:
@@ -417,7 +417,19 @@ if mcp is not None:
             """Retorna o mapa de calor de liquidação 2D e classificação das 3 zonas Encryptos (Hunt >= 1.5%, Dead Zone 0.3%-1.5%, Exhaustion < 0.3%)."""
             return await _tool_get_liquidity_zones_heatmap(symbol)
 
-        logger.info("[MCP] 16 ferramentas oficiais do 1Crypten registradas no MCP Server (incluindo Laya Sovereign Intelligence, OpenViking & Liquidity Zones Encryptos).")
+        @mcp.tool()
+        async def get_motor2_rayner4h_status() -> Dict[str, Any]:
+            """Retorna o estado ao vivo do Motor #2 (Rayner4HSnowballEngine — ELITE 11, 4H EMA200 + RSI10, escada dinâmica 10x/20x/50x e radar RSI)."""
+            import json as _json
+            import os as _os
+            root = _os.path.abspath(_os.path.join(_os.path.dirname(__file__), "..", ".."))
+            path = _os.path.join(root, "scratch", "rayner_4h_snowball_state.json")
+            if not _os.path.exists(path):
+                return {"status": "not_started", "strategy": "RAYNER_4H_RSI_SNOWBALL_V1"}
+            with open(path, "r", encoding="utf-8") as f:
+                return {"status": "running", **_json.load(f)}
+
+        logger.info("[MCP] 17 ferramentas oficiais do 1Crypten registradas no MCP Server (incluindo Motor #2 Rayner 4H ELITE 11, Laya Sovereign Intelligence, OpenViking & Liquidity Zones).")
     except Exception as _e_reg:
         logger.warning(f"[MCP-WARN] Failed to register tools on MCP Server: {_e_reg}")
 
@@ -450,7 +462,8 @@ def get_asgi_app():
                             {"name": "viking_read", "description": "Reads OpenViking node with progressive disclosure (L0 abstract, L1 overview, L2 detail)."},
                             {"name": "viking_search", "description": "Searches rules, cases and patterns in OpenViking context database."},
                             {"name": "viking_commit_lesson", "description": "Persists an episodic memory lesson to OpenViking and Obsidian Vault."},
-                            {"name": "get_liquidity_zones_heatmap", "description": "Returns 2D liquidation heatmap, whale magnets and 3-zone Encryptos classification (Hunt, Dead Zone, Exhaustion)."}
+                            {"name": "get_liquidity_zones_heatmap", "description": "Returns 2D liquidation heatmap, whale magnets and 3-zone Encryptos classification (Hunt, Dead Zone, Exhaustion)."},
+                            {"name": "get_motor2_rayner4h_status", "description": "Returns live state of Motor #2 (Rayner 4H Snowball ELITE 11, 10x/20x/50x dynamic leverage, open positions and 4H RSI10 radar)."}
                         ]
                     })
                 _mcp_asgi_app.routes.append(Route("/tools", _list_tools_endpoint, methods=["GET"]))

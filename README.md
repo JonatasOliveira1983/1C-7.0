@@ -1,8 +1,8 @@
-# 1Crypten 7.0 — Elite Trading System
+# 1Crypten V235 — Dual-Engine Sovereign Trading System (Titan + Rayner 4H ELITE 11)
 
-Sistema de trading automatizado para cripto na OKX. App FastAPI unico que roda o motor real + dois laboratorios de forward-testing (Scalping Lab e Swing Lab), com gestao de risco por IA e stops progressivos (escadinha).
+Sistema de trading quantitativo automatizado para contratos perpétuos (`SWAP`) na **OKX** com arquitetura **Dual-Engine**: **Motor #1 Titan Engine** (`LAYA_PULLBACK_HUNTER_2H_30M`, 50X Cross Margin, Macro Trend Lock Bilateral V234) + **Motor #2 Rayner 4H Snowball** (`ELITE 11`, `EMA 200 + RSI 10`, Escada Dinâmica `10x -> 20x -> 50x` por colchão `+15%` e expansão ilimitada no Risco Zero), com Laya Neural System 1, KronosScorer, Hermes Orchestrator, OpenViking, RAG e MCP 2.x (17 ferramentas). App FastAPI único (`backend.main:app`) com **Grok / xAI Engineered Minimalist Design System** (Modo Escuro & Claro em **[DESIGN.md](./DESIGN.md)**) e **App Mobile nativo** (`/mobile`).
 
-> Arquitetura completa e a fonte de verdade tecnica: **[MASTER_ARCHITECTURE.md](./MASTER_ARCHITECTURE.md)**.
+> Arquitetura completa e fonte única de verdade técnica: **[MASTER_ARCHITECTURE.md](./MASTER_ARCHITECTURE.md)**.
 
 ---
 
