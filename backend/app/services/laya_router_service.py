@@ -5018,11 +5018,25 @@ class LayaRouterService:
                 coin_max_lev = okx_universe_service.get_max_leverage(sym)
                 leverage = min(50.0, max(5.0, coin_max_lev))
 
-                # [V217-CROSS-MARGIN-SWING-50X-100K]: Margem fixa de $10.000,00 por ordem (Banca $100k)
-                # 2 slots iniciais em risco = $20.000 (20% da banca), preservando $80.000 (80%) como colateral garantidor livre em 50X Cruzada.
+                # [V237-LAYA-NEWS-GUARDRAIL] Pausa preventiva de novas entradas durante choque extremo (Cisne Negro)
+                try:
+                    from services.laya_news_sentinel import laya_news_sentinel
+                    if laya_news_sentinel.should_pause_new_entries():
+                        self.log_thought(
+                            clean_sym,
+                            f"[VETO_LAYA_NEWS_SENTINEL]: Pausa anti-cisne negro ativa ({laya_news_sentinel.pause_reason}). Novas entradas bloqueadas.",
+                            action="VETO_LAYA_NEWS",
+                            confidence=95
+                        )
+                        return best_setup
+                except Exception:
+                    pass
+
+                # [V237-COMPOUNDING-10K-DUAL-ENGINE]: Margem dinâmica composta de 5% do saldo atual para M1 (ex: $500 em banca $10k)
                 from config import settings
-                base_bank_ref = float(getattr(settings, "OKX_SIMULATED_BALANCE", 100000.0))
-                margin_planned = 10000.0  # Margem fixa de $10.000,00 por ordem (Exposição nocional de $500.000,00 em 50X)
+                base_bank_ref = float(getattr(settings, "OKX_SIMULATED_BALANCE", 10000.0))
+                cur_eq_ref = float(getattr(database_service, "current_consolidated_balance", base_bank_ref) or base_bank_ref)
+                margin_planned = round(max(100.0, cur_eq_ref * 0.05), 2)
 
                 quant_res = okx_universe_service.quantize_order_contracts(
                     symbol=sym,

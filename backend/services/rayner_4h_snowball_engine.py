@@ -53,16 +53,17 @@ TIER2_SYMBOLS = {"BNB-USDT-SWAP", "DOGE-USDT-SWAP", "AVAX-USDT-SWAP", "LINK-USDT
 
 @dataclass
 class Rayner4HSnowballConfig:
-    # Capital & Margem Cruzada
-    initial_balance: float = 100_000.0
-    margin_per_trade: float = 10_000.0
+    # Capital & Margem Cruzada (V237: Banca $10k com Reinvestimento Composto 10% sem teto)
+    initial_balance: float = 10_000.0
+    margin_per_trade: float = 1_000.0
+    margin_pct: float = 0.10                  # 10% do saldo atual por ordem (compounding real)
     max_margin_utilization_pct: float = 0.80  # mantém >= 20% colateral livre na OKX
     max_unprotected: int = 1                  # máx. 1 ordem em risco vivo por vez
     execution_mode: str = "MAKER"             # "MAKER" ou "TAKER"
 
-    # Alavancagem Dinâmica Blindada (Perfil A+)
-    defensive_threshold_pct: float = 0.95     # abaixo de $95k -> 10x
-    cushion_threshold_pct: float = 1.15       # acima de $115k (+15%) -> 50x
+    # Alavancagem Dinâmica Blindada (Perfil A+ na escala $10k)
+    defensive_threshold_pct: float = 0.95     # abaixo de $9.5k -> 10x
+    cushion_threshold_pct: float = 1.15       # acima de $11.5k (+15%) -> 50x
     leverage_defensive: float = 10.0
     leverage_base: float = 20.0
     leverage_boost: float = 50.0
@@ -309,6 +310,7 @@ class Rayner4HPaperRunner:
         live_prices: Optional[Dict[str, float]] = None,
         blocked_symbols: Optional[Set[str]] = None,
         now_iso: str = "",
+        pause_new_entries: bool = False,
     ) -> Dict[str, Any]:
         cfg = self.config
         blocked = blocked_symbols or set()
@@ -428,20 +430,26 @@ class Rayner4HPaperRunner:
                     "ema200": round(info["ema200"], 4),
                 })
 
-            if sym in self.active_positions or sym in blocked:
+            if sym in self.active_positions or sym in blocked or pause_new_entries:
                 continue
 
             unprot = sum(1 for p in self.active_positions.values() if not p["is_zero_risk"])
             if unprot >= cfg.max_unprotected:
                 continue
-            if (len(self.active_positions) + 1) * cfg.margin_per_trade > self.balance * cfg.max_margin_utilization_pct:
+            trade_margin = (
+                max(100.0, round(self.balance * cfg.margin_pct, 2))
+                if getattr(cfg, "margin_pct", 0.0) > 0
+                else cfg.margin_per_trade
+            )
+            used_margin = sum(float(p.get("margin", 0.0)) for p in self.active_positions.values())
+            if used_margin + trade_margin > self.balance * cfg.max_margin_utilization_pct:
                 continue
 
             sig = self.engine.detect_signal(sym, bars)
             if sig is None:
                 continue
 
-            notional = cfg.margin_per_trade * lev
+            notional = trade_margin * lev
             slip = 0.0 if is_maker else _get_slippage(sym, notional)
             raw_px = live_prices[sym] if (live_prices and sym in live_prices and live_prices[sym] > 0) else sig["close"]
             entry_px = raw_px * (1.0 + slip) if sig["side"] == "LONG" else raw_px * (1.0 - slip)
@@ -460,7 +468,7 @@ class Rayner4HPaperRunner:
                 "stop_loss": sl_px,
                 "be_trigger_price": be_px,
                 "leverage": lev,
-                "margin": cfg.margin_per_trade,
+                "margin": trade_margin,
                 "notional": notional,
                 "entry_fee": round(notional * fee_rate, 2),
                 "is_zero_risk": False,

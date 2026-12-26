@@ -114,6 +114,17 @@ def fetch_okx_4h_240_and_tickers(
     return candles_map, live_prices
 
 
+def _check_laya_news_pause() -> Tuple[bool, str]:
+    """Consulta o Laya News Sentinel local para pausar novas entradas durante Cisne Negro."""
+    try:
+        data = _http_get_json("http://localhost:8085/api/v1/laya/news-sentinel", timeout=3)
+        if data.get("should_pause_new_entries"):
+            return True, str(data.get("pause_reason") or "BLACK_SWAN_PAUSE")
+    except Exception:
+        pass
+    return False, ""
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Motor #2 Rayner4HSnowball Live OKX Shadow Daemon")
     parser.add_argument("--once", action="store_true", help="Executa 1 ciclo ao vivo e encerra")
@@ -136,7 +147,15 @@ def main() -> None:
             if len(candles_map) < 8:
                 _log(f"[WARN] Apenas {len(candles_map)}/11 pares 4H coletados. Aguardando próximo ciclo.")
             else:
-                res = runner.step_live(candles_map, live_prices=live_prices, now_iso=now_iso)
+                news_paused, news_reason = _check_laya_news_pause()
+                if news_paused:
+                    _log(f"[LAYA-NEWS-GUARD] Pausa anti-cisne negro ativa: {news_reason}")
+                res = runner.step_live(
+                    candles_map,
+                    live_prices=live_prices,
+                    now_iso=now_iso,
+                    pause_new_entries=news_paused,
+                )
                 for ev in res.get("events", []):
                     et = ev.get("event")
                     if et == "OPENED":

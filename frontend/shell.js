@@ -81,7 +81,7 @@
         <div style="display: flex; align-items: center; gap: 10px;">
           <div class="wise-brand-mark"></div>
           <div>
-            <div class="sh-brand-name">1CRYPTEN <span class="sh-version-pill">V235</span></div>
+            <div class="sh-brand-name">1CRYPTEN <span class="sh-version-pill">V237</span></div>
             <div class="sh-brand-sub">Dual-Engine Sovereign OS</div>
           </div>
         </div>
@@ -157,7 +157,7 @@
           <span style="color: var(--green); font-weight: 700;">GROK / XAI</span>
         </div>
         <div style="font-family: var(--font-mono); font-size: 9px; color: var(--text-dim);">
-          1Crypten V235 • Dual-Engine M1+M2
+          1Crypten V237 • $10K Compounding M1+M2
         </div>
       </div>
     `;
@@ -176,7 +176,7 @@
           <a href="/" style="display: flex; align-items: center; gap: 8px; text-decoration: none;">
             <div class="wise-brand-mark"></div>
             <span class="wise-brand-title">1CRYPTEN</span>
-            <span class="sh-version-pill">V235</span>
+            <span class="sh-version-pill">V237</span>
           </a>
         </div>
 
@@ -200,7 +200,7 @@
           <button id="shell-theme-toggle" onclick="window.toggle1CTheme()" class="shell-theme-btn" title="Alternar Claro/Escuro"></button>
           <div style="display: flex; align-items: center; gap: 6px; padding-left: 4px;">
             <span class="desktop-only" style="font-size: 11px; color: var(--text-dim); font-weight: 600;">Equity</span>
-            <span id="shell-networth" class="shell-networth-val">$100,000.00</span>
+            <span id="shell-networth" class="shell-networth-val">$10,000.00</span>
           </div>
           <span id="shell-mode" class="shell-mode-pill">PAPER</span>
         </div>

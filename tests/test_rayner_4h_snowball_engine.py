@@ -100,6 +100,28 @@ class TestConfigAndDynamicLeverage:
         assert resolve_dynamic_leverage(115_000.0, cfg) == 50.0
         assert resolve_dynamic_leverage(250_000.0, cfg) == 50.0
 
+    def test_v237_default_10k_compounding_and_news_pause(self, tmp_path):
+        cfg = Rayner4HSnowballConfig()
+        assert cfg.initial_balance == 10_000.0
+        assert cfg.margin_pct == 0.10
+        assert resolve_dynamic_leverage(9_499.0, cfg) == 10.0
+        assert resolve_dynamic_leverage(10_000.0, cfg) == 20.0
+        assert resolve_dynamic_leverage(11_500.0, cfg) == 50.0
+
+        runner = Rayner4HPaperRunner(config=cfg, state_path=str(tmp_path / "r10k.json"))
+        bars_sol = _make_uptrend_with_pullback()
+        # Pausa Laya News deve bloquear abertura
+        runner.step_live({"SOL-USDT-SWAP": bars_sol}, now_iso="2026-12-26T12:00:00Z", pause_new_entries=True)
+        assert len(runner.active_positions) == 0
+
+        # Sem pausa e com saldo de $25k, entrada composta de 10% = $2.500 em 50x
+        runner.balance = 25_000.0
+        runner.step_live({"SOL-USDT-SWAP": bars_sol}, now_iso="2026-12-26T12:01:00Z", pause_new_entries=False)
+        assert len(runner.active_positions) == 1
+        pos = runner.active_positions["SOL-USDT-SWAP"]
+        assert pos["margin"] == 2_500.0
+        assert pos["leverage"] == 50.0
+
 
 class TestSignalDetection:
     def test_detects_long_signal_above_ema200_with_rsi_oversold(self):
