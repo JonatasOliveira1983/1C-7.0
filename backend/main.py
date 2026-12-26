@@ -867,6 +867,14 @@ try:
 except Exception as _e_lnr:
     logger.error(f"Erro ao registrar rotas do LayaNewsSentinel: {_e_lnr}")
 
+# [V237-WEALTH] Rotas da Home / Cofre Cartao OKX (Politica Equilibrada)
+try:
+    from routes.wealth_routes import router as wealth_router
+    app.include_router(wealth_router)
+    logger.info("[WEALTH] Rotas /api/v1/wealth/summary e /withdraw registradas com sucesso.")
+except Exception as _e_wr:
+    logger.error(f"Erro ao registrar rotas Wealth: {_e_wr}")
+
 
 # [V148-V172] High-Performance Universal Candles Proxy (Persistent Pool + Binance Fallback)
 _candles_cache = {}
@@ -1119,10 +1127,6 @@ if settings.SERVE_STATIC_FRONTEND:
                 }
             )
 
-    @app.get("/")
-    async def serve_index():
-        return RedirectResponse(url="/cockpit", status_code=302)
-
     @app.get("/login")
     async def serve_login_page():
         path = os.path.join(FRONTEND_DIR, "login.html")
@@ -1156,6 +1160,23 @@ if settings.SERVE_STATIC_FRONTEND:
     @app.get("/laya.html")
     async def redirect_laya_to_telemetry():
         return RedirectResponse(url="/telemetry", status_code=301)
+
+    @app.get("/")
+    @app.get("/home")
+    @app.get("/home.html")
+    async def serve_home_page():
+        path = os.path.join(FRONTEND_DIR, "home.html")
+        if not os.path.exists(path):
+            path = os.path.join(APP_STATIC_DIR, "home.html")
+        with open(path, "r", encoding="utf-8") as f:
+            html_content = f.read()
+            return HTMLResponse(
+                content=html_content,
+                headers={
+                    "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0, proxy-revalidate",
+                    "ETag": f"1c-home-{time.time()}"
+                }
+            )
 
     @app.get("/cockpit")
     @app.get("/cockpit.html")

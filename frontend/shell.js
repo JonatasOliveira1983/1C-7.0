@@ -13,6 +13,7 @@
     menu: `<svg aria-hidden="true" class="sh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
     close: `<svg aria-hidden="true" class="sh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
     cockpit: `<svg aria-hidden="true" class="sh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`,
+    home: `<svg aria-hidden="true" class="sh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>`,
     hermes: `<svg aria-hidden="true" class="sh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
     docs: `<svg aria-hidden="true" class="sh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
     chat: `<svg aria-hidden="true" class="sh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
@@ -101,6 +102,9 @@
       <div class="sh-scroll">
         <div class="sh-sec-title">Navegação</div>
         <div style="display: flex; flex-direction: column; gap: 4px; padding: 0 10px;">
+          <a href="/" class="sh-link ${activePage === 'home' ? 'active' : ''}">
+            ${ICONS.home}<span>Home</span>
+          </a>
           <a href="/cockpit" class="sh-link ${activePage === 'cockpit' ? 'active' : ''}">
             ${ICONS.cockpit}<span>Cockpit</span>
           </a>
@@ -181,6 +185,9 @@
         </div>
 
         <nav class="desktop-nav" aria-label="Navegação Principal">
+          <a href="/" class="nav-item ${activePage === 'home' ? 'active' : ''}">
+            ${ICONS.home}<span>Home</span>
+          </a>
           <a href="/cockpit" class="nav-item ${activePage === 'cockpit' ? 'active' : ''}">
             ${ICONS.cockpit}<span>Cockpit</span>
           </a>
@@ -546,7 +553,7 @@
 
     window.addEventListener("unified-state-updated", function (e) {
       if (e && e.detail) {
-        const bal = e.detail.virtual_balance !== undefined ? e.detail.virtual_balance : (e.detail.consolidated_balance || 100000);
+        const bal = e.detail.virtual_balance !== undefined ? e.detail.virtual_balance : (e.detail.consolidated_balance || 10000);
         window.updateShellNetWorth(bal);
       }
     });
@@ -556,7 +563,7 @@
         const res = await fetch("/api/sandbox/unified-state");
         if (res.ok) {
           const data = await res.json();
-          const bal = data.virtual_balance !== undefined ? data.virtual_balance : (data.consolidated_balance || data.unified_balance || 100000);
+          const bal = data.virtual_balance !== undefined ? data.virtual_balance : (data.consolidated_balance || data.unified_balance || 10000);
           window.updateShellNetWorth(bal);
           setVitalDot("hermes", "ok");
           setVitalDot("okx", "ok");
@@ -572,4 +579,5 @@
 
   window.mountLamborghiniShell = mountHeader;
   window.mountWiseShell = mountHeader;
+  window.mount1CryptenShell = mountHeader;
 })();

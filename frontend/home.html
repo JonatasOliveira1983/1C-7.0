@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>1Crypten V237 — Home • Patrimônio, Metas &amp; Cartão OKX</title>
+  <link rel="stylesheet" href="/static/css/design_tokens.css">
+  <style>
+    :root {
+      --home-bg: #0a0a0a;
+      --home-card: #141414;
+      --home-card-sub: #101012;
+      --home-border: #262626;
+      --home-text: #ffffff;
+      --home-muted: #a1a1aa;
+      --home-dim: #71717a;
+      --home-m1: #ff7a17;
+      --home-m2: #60a5fa;
+      --home-green: #0ecb81;
+      --home-gold: #facc15;
+      --home-red: #f6465d;
+    }
+
+    html[data-theme="light"] {
+      --home-bg: #f6f6f7;
+      --home-card: #ffffff;
+      --home-card-sub: #f4f4f5;
+      --home-border: #e4e4e7;
+      --home-text: #09090b;
+      --home-muted: #52525b;
+      --home-dim: #71717a;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--home-bg);
+      color: var(--home-text);
+      font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+      min-height: 100vh;
+    }
+
+    .home-wrap {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 20px 22px 28px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Faixa 1: Hero 2 Cards (50/50) */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 16px;
+    }
+
+    .h-card {
+      background: var(--home-card);
+      border: 1px solid var(--home-border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .h-eyebrow {
+      font-family: var(--font-mono, 'JetBrains Mono', monospace);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--home-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hero-num-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-num {
+      font-family: var(--font-mono, monospace);
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--home-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-num.green { color: var(--home-green); }
+
+    .h-pill {
+      font-family: var(--font-mono, monospace);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .h-pill.green {
+      background: rgba(14, 203, 129, 0.14);
+      color: var(--home-green);
+      border: 1px solid rgba(14, 203, 129, 0.32);
+    }
+
+    .h-pill.red {
+      background: rgba(246, 70, 93, 0.14);
+      color: var(--home-red);
+      border: 1px solid rgba(246, 70, 93, 0.32);
+    }
+
+    /* Sparkline SVG */
+    .spark-wrap {
+      width: 100%;
+      height: 118px;
+      position: relative;
+      margin: 2px 0;
+    }
+
+    .spark-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    /* 4 Sub-KPIs do Patrimonio */
+    .sub-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      border-top: 1px solid var(--home-border);
+      padding-top: 14px;
+    }
+
+    .sub-kpi-item {
+      border-right: 1px solid var(--home-border);
+      padding-right: 10px;
+    }
+    .sub-kpi-item:last-child { border-right: none; padding-right: 0; }
+    .sub-kpi-lbl {
+      font-family: var(--font-mono, monospace);
+      font-size: 10px;
+      color: var(--home-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .sub-kpi-val {
+      font-family: var(--font-mono, monospace);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--home-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Cofre Cartao OKX */
+    .vault-sub {
+      font-family: var(--font-mono, monospace);
+      font-size: 11px;
+      color: var(--home-muted);
+      letter-spacing: 0.04em;
+      margin-top: -6px;
+    }
+
+    .progress-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 6px 0;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono, monospace);
+      font-size: 11px;
+      color: var(--home-muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    html[data-theme="light"] .progress-track { background: #e4e4e7; }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0ecb81 0%, #34d399 100%);
+      transition: width 0.5s ease;
+    }
+
+    .vault-cta {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid var(--home-border);
+      color: var(--home-text);
+      font-family: var(--font-mono, monospace);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .vault-cta:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--home-green);
+      color: var(--home-green);
+    }
+
+    .vault-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--home-dim);
+    }
+
+    /* Faixa 2: Stepper Horizontal de Metas */
+    .stepper-wrap {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      position: relative;
+      padding-top: 8px;
+    }
+
+    .stepper-line {
+      position: absolute;
+      top: 23px;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: var(--home-border);
+      z-index: 0;
+    }
+
+    .step-node {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--home-card);
+      border: 2px solid var(--home-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+
+    .step-dot-inner {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: transparent;
+    }
+
+    .step-node.active .step-dot {
+      border-color: var(--home-text);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.10);
+    }
+    .step-node.active .step-dot-inner { background: var(--home-text); }
+
+    .step-node.gold .step-dot {
+      border-color: var(--home-gold);
+    }
+    .step-node.gold.reached .step-dot-inner { background: var(--home-gold); }
+
+    .step-node.reached .step-dot {
+      border-color: var(--home-green);
+    }
+    .step-node.reached .step-dot-inner { background: var(--home-green); }
+
+    .step-title {
+      font-family: var(--font-mono, monospace);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--home-text);
+      margin-top: 4px;
+    }
+    .step-node:not(.active):not(.reached):not(.gold) .step-title { color: var(--home-muted); }
+
+    .step-sub {
+      font-size: 11px;
+      color: var(--home-dim);
+      line-height: 1.35;
+    }
+
+    /* Faixa 3: 3 Cards Executivos (M1, M2, Laya News) */
+    .engines-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .eng-card {
+      background: var(--home-card);
+      border: 1px solid var(--home-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .eng-card:hover {
+      border-color: #52525b;
+      transform: translateY(-1px);
+    }
+
+    .eng-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .eng-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono, monospace);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    .eng-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .eng-headline {
+      font-family: var(--font-mono, monospace);
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--home-text);
+      letter-spacing: -0.01em;
+    }
+
+    .eng-detail {
+      font-size: 12px;
+      color: var(--home-muted);
+      line-height: 1.4;
+    }
+
+    /* Modal Simulador / Registro Cartao OKX */
+    .okx-modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.80);
+      backdrop-filter: blur(6px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .okx-modal-bg.open { display: flex; }
+    .okx-modal {
+      width: 540px;
+      max-width: 96vw;
+      background: var(--home-card);
+      border: 1px solid var(--home-border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .okx-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--home-border);
+      background: var(--home-card-sub);
+      color: var(--home-text);
+      font-family: var(--font-mono, monospace);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .okx-btn-primary {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      background: #ffffff;
+      color: #0a0a0a;
+      font-family: var(--font-mono, monospace);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    html[data-theme="light"] .okx-btn-primary {
+      background: #0a0a0a;
+      color: #ffffff;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .engines-grid { grid-template-columns: 1fr; }
+      .stepper-wrap { grid-template-columns: 1fr; gap: 14px; }
+      .stepper-line { display: none; }
+      .sub-kpis { grid-template-columns: repeat(2, 1fr); }
+      .sub-kpi-item { border-right: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="home-wrap">
+    <!-- FAIXA 1: PATRIMÔNIO SOBERANO + COFRE CARTÃO OKX -->
+    <section class="hero-grid">
+      <!-- Card Esquerdo: Patrimônio Soberano -->
+      <div class="h-card">
+        <div class="h-eyebrow">
+          <span>PATRIMÔNIO SOBERANO</span>
+          <span id="home-cycle-tag" style="color: var(--home-dim);">V237 • MODO COMPOUND</span>
+        </div>
+
+        <div class="hero-num-row">
+          <div id="home-equity" class="hero-num">$10,000.00</div>
+          <span id="home-roi-pill" class="h-pill green">+0.00% • INÍCIO DE CICLO</span>
+        </div>
+
+        <!-- Curva Projetada 12 Meses (Política Equilibrada: $10k -> $135.998 + $31.433 sacados) -->
+        <div class="spark-wrap">
+          <svg viewBox="0 0 600 115" preserveAspectRatio="none" aria-label="Curva de crescimento projetada 12 meses">
+            <defs>
+              <linearGradient id="homeAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.00" />
+              </linearGradient>
+            </defs>
+            <path d="M 4 102 C 110 100, 210 92, 310 78 C 415 62, 505 38, 592 16 L 592 112 L 4 112 Z" fill="url(#homeAreaGrad)" />
+            <path d="M 4 102 C 110 100, 210 92, 310 78 C 415 62, 505 38, 592 16" fill="none" stroke="#d4d4d8" stroke-width="2" stroke-linecap="round" />
+            <circle cx="592" cy="16" r="4" fill="#ffffff" />
+            <text x="588" y="10" text-anchor="end" fill="#a1a1aa" font-family="monospace" font-size="11" font-weight="700">$135,998 (12M)</text>
+          </svg>
+        </div>
+
+        <div class="sub-kpis">
+          <div class="sub-kpi-item">
+            <div class="sub-kpi-lbl">SALDO BASE</div>
+            <div id="home-base" class="sub-kpi-val">$10,000</div>
+          </div>
+          <div class="sub-kpi-item">
+            <div class="sub-kpi-lbl">LUCRO REALIZADO</div>
+            <div id="home-realized" class="sub-kpi-val" style="color: var(--home-green);">+$0.00</div>
+          </div>
+          <div class="sub-kpi-item">
+            <div class="sub-kpi-lbl">PISO PROTEGIDO</div>
+            <div id="home-floor" class="sub-kpi-val">$8,500</div>
+          </div>
+          <div class="sub-kpi-item">
+            <div class="sub-kpi-lbl">ESCADA M2</div>
+            <div id="home-m2-lev" class="sub-kpi-val" style="color: var(--home-m2);">20X</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Direito: Cofre Cartão OKX • Política Equilibrada -->
+      <div class="h-card">
+        <div class="h-eyebrow">
+          <span>COFRE CARTÃO OKX • POLÍTICA EQUILIBRADA</span>
+          <span id="home-withdrawn-total" style="color: var(--home-green);">RETIRADO ANO: $0.00</span>
+        </div>
+
+        <div>
+          <div id="home-vault-avail" class="hero-num green">$0.00</div>
+          <div class="vault-sub" style="margin-top: 6px;">DISPONÍVEL PARA RETIRADA ESTE MÊS (TETO 30% DO LUCRO)</div>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-head">
+            <span id="home-next-milestone-lbl">PRÓXIMO MARCO: $20.000 (LIBERA $1.000/MÊS)</span>
+            <b id="home-progress-txt" style="color: var(--home-text);">$10,000 / $20,000 (50%)</b>
+          </div>
+          <div class="progress-track">
+            <div id="home-progress-bar" class="progress-fill" style="width: 50%;"></div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button onclick="openOkxVaultModal()" class="vault-cta">SIMULAR / REGISTRAR TRANSFERÊNCIA OKX</button>
+          <div class="vault-note">Retire se quiser — saldo não sacado acelera os juros compostos</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAIXA 2: ESCADA DE METAS & RETIRADA MENSAL -->
+    <section class="h-card" style="padding: 20px 24px;">
+      <div class="h-eyebrow">
+        <span>ESCADA DE METAS &amp; RETIRADA MENSAL (POLÍTICA EQUILIBRADA)</span>
+        <span id="home-phase-pill" style="color: var(--home-text);">FASE ATUAL: BASE • $10K</span>
+      </div>
+
+      <div class="stepper-wrap">
+        <div class="stepper-line"></div>
+
+        <div id="step-0" class="step-node active">
+          <div class="step-dot"><div class="step-dot-inner"></div></div>
+          <div class="step-title">BASE $10K</div>
+          <div class="step-sub">Atual • 20x<br>Reinvestimento 10%</div>
+        </div>
+
+        <div id="step-1" class="step-node gold">
+          <div class="step-dot"><div class="step-dot-inner"></div></div>
+          <div class="step-title">COLCHÃO $11.5K</div>
+          <div class="step-sub">Destrava 50x M2<br>Meta ~Dia 26</div>
+        </div>
+
+        <div id="step-2" class="step-node">
+          <div class="step-dot"><div class="step-dot-inner"></div></div>
+          <div class="step-title">FASE 1 • $20K</div>
+          <div class="step-sub">Libera $1.000/mês<br>Est. Mês 4</div>
+        </div>
+
+        <div id="step-3" class="step-node">
+          <div class="step-dot"><div class="step-dot-inner"></div></div>
+          <div class="step-title">FASE 2 • $35K–$65K</div>
+          <div class="step-sub">Libera $3.000 → $5.000/mês<br>Est. Mês 8–9</div>
+        </div>
+
+        <div id="step-4" class="step-node">
+          <div class="step-dot"><div class="step-dot-inner"></div></div>
+          <div class="step-title">ALVO • $100K+</div>
+          <div class="step-sub">Libera $10.000/mês<br>Est. Mês 10</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAIXA 3: 3 CARDS EXECUTIVOS (M1 TITAN, M2 RAYNER, LAYA NEWS) -->
+    <section class="engines-grid">
+      <a href="/cockpit" class="eng-card">
+        <div class="eng-top">
+          <div class="eng-name" style="color: var(--home-m1);">
+            <span class="eng-dot" style="background: var(--home-m1);"></span>
+            M1 • TITAN 2H
+          </div>
+          <span style="font-size: 11px; color: var(--home-dim);">COCKPIT →</span>
+        </div>
+        <div id="home-m1-headline" class="eng-headline">ONLINE • 50X • 5% SALDO ($500)</div>
+        <div id="home-m1-detail" class="eng-detail">0/1 em risco • Farol BTC: Sincronizando...</div>
+      </a>
+
+      <a href="/cockpit" class="eng-card">
+        <div class="eng-top">
+          <div class="eng-name" style="color: var(--home-m2);">
+            <span class="eng-dot" style="background: var(--home-m2);"></span>
+            M2 • RAYNER 4H (ELITE 11)
+          </div>
+          <span style="font-size: 11px; color: var(--home-dim);">RADAR 4H →</span>
+        </div>
+        <div id="home-m2-headline" class="eng-headline">ONLINE • 20X • 10% SALDO ($1.000)</div>
+        <div id="home-m2-detail" class="eng-detail">0/1 em risco • Sincronizando ELITE 11...</div>
+      </a>
+
+      <a href="/cockpit" class="eng-card">
+        <div class="eng-top">
+          <div class="eng-name" style="color: var(--home-green);">
+            <span class="eng-dot" style="background: var(--home-green);"></span>
+            LAYA NEWS SENTINEL
+          </div>
+          <span style="font-size: 11px; color: var(--home-dim);">NOTÍCIAS →</span>
+        </div>
+        <div id="home-news-headline" class="eng-headline">RISCO: NORMAL • 0 MANCHETES ATIVAS</div>
+        <div id="home-news-detail" class="eng-detail">Escudo Anti-Cisne Negro armado (RSS 5min)</div>
+      </a>
+    </section>
+  </main>
+
+  <!-- MODAL COFRE CARTÃO OKX (SIMULAR & REGISTRAR RETIRADA) -->
+  <div id="okx-vault-modal" class="okx-modal-bg" onclick="if(event.target===this) closeOkxVaultModal()">
+    <div class="okx-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <b style="font-family:var(--font-mono); font-size:13px; letter-spacing:0.05em;">COFRE CARTÃO OKX • POLÍTICA EQUILIBRADA</b>
+        <button onclick="closeOkxVaultModal()" style="background:none; border:1px solid var(--home-border); color:var(--home-muted); border-radius:6px; padding:3px 9px; cursor:pointer;">✕</button>
+      </div>
+
+      <div style="background: var(--home-card-sub); border: 1px solid var(--home-border); border-radius: 10px; padding: 12px 14px; font-family: var(--font-mono); font-size: 11.5px; display:flex; flex-direction:column; gap:6px;">
+        <div style="display:flex; justify-content:space-between;">
+          <span style="color:var(--home-muted);">DISPONÍVEL ESTE MÊS:</span>
+          <b id="modal-avail-usd" style="color:var(--home-green);">$0.00</b>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span style="color:var(--home-muted);">TOTAL RETIRADO NO ANO:</span>
+          <b id="modal-total-withdrawn">$0.00</b>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span style="color:var(--home-muted);">REGRA ATIVA:</span>
+          <b style="color:var(--home-text);">A partir de $20k • Teto 30% lucro/mês</b>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <label style="font-family:var(--font-mono); font-size:10.5px; color:var(--home-muted);">VALOR PARA REGISTRAR TRANSFERÊNCIA (USD):</label>
+        <input id="modal-withdraw-amount" type="number" step="50" min="1" class="okx-input" placeholder="Ex: 1000.00">
+        <div id="modal-withdraw-msg" style="font-size:11px; color:var(--home-muted);"></div>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button onclick="closeOkxVaultModal()" style="padding:10px 14px; border-radius:8px; background:none; border:1px solid var(--home-border); color:var(--home-muted); cursor:pointer; font-family:var(--font-mono); font-size:11.5px;">FECHAR</button>
+        <button onclick="submitOkxWithdrawal()" class="okx-btn-primary">REGISTRAR RETIRADA</button>
+      </div>
+
+      <div style="border-top: 1px solid var(--home-border); padding-top: 10px;">
+        <div style="font-family:var(--font-mono); font-size:10px; color:var(--home-dim); margin-bottom:6px;">HISTÓRICO DE TRANSFERÊNCIAS PARA O CARTÃO OKX</div>
+        <div id="modal-withdraw-history" style="max-height:140px; overflow-y:auto; font-family:var(--font-mono); font-size:11px; color:var(--home-muted);">
+          Nenhuma transferência registrada ainda.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/shell.js?v=237"></script>
+  <script>
+    if (window.mountWiseShell) {
+      window.mountWiseShell("home");
+    }
+
+    function fmtUsd(val, decimals = 2) {
+      return "$" + Number(val || 0).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
+
+    function openOkxVaultModal() {
+      const m = document.getElementById("okx-vault-modal");
+      if (m) m.classList.add("open");
+      const msg = document.getElementById("modal-withdraw-msg");
+      if (msg) msg.textContent = "";
+    }
+
+    function closeOkxVaultModal() {
+      const m = document.getElementById("okx-vault-modal");
+      if (m) m.classList.remove("open");
+    }
+
+    async function submitOkxWithdrawal() {
+      const inp = document.getElementById("modal-withdraw-amount");
+      const msg = document.getElementById("modal-withdraw-msg");
+      const val = Number(inp ? inp.value : 0);
+      if (!val || val <= 0) {
+        if (msg) { msg.style.color = "#f6465d"; msg.textContent = "Informe um valor válido maior que zero."; }
+        return;
+      }
+      try {
+        const res = await fetch("/api/v1/wealth/withdraw", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amount_usd: val })
+        });
+        const d = await res.json();
+        if (!res.ok) {
+          if (msg) { msg.style.color = "#f6465d"; msg.textContent = d.detail || "Valor indisponível pela Política Equilibrada."; }
+          return;
+        }
+        if (msg) { msg.style.color = "#0ecb81"; msg.textContent = `Transferência de ${fmtUsd(val)} registrada no cofre!`; }
+        if (inp) inp.value = "";
+        refreshHomeDashboard();
+      } catch (e) {
+        if (msg) { msg.style.color = "#f6465d"; msg.textContent = "Erro ao conectar com o servidor."; }
+      }
+    }
+
+    function updateStepper(phaseIndex) {
+      for (let i = 0; i < 5; i++) {
+        const el = document.getElementById(`step-${i}`);
+        if (!el) continue;
+        el.classList.remove("active", "reached");
+        if (i < phaseIndex) el.classList.add("reached");
+        else if (i === phaseIndex) el.classList.add("active");
+      }
+    }
+
+    async function refreshHomeDashboard() {
+      try {
+        const [wRes, m2Res, newsRes, pulseRes] = await Promise.allSettled([
+          fetch("/api/v1/wealth/summary", { cache: "no-store" }).then(r => r.json()),
+          fetch("/api/v1/rayner-4h/status", { cache: "no-store" }).then(r => r.json()),
+          fetch("/api/v1/laya/news-sentinel", { cache: "no-store" }).then(r => r.json()),
+          fetch("/api/v1/hermes/laya/pulse", { cache: "no-store" }).then(r => r.json()),
+        ]);
+
+        // 1. Wealth Summary & Cofre Cartao OKX
+        if (wRes.status === "fulfilled" && wRes.value) {
+          const w = wRes.value;
+          const eq = Number(w.equity || 10000);
+          const base = Number(w.base_balance || 10000);
+          const realized = Number(w.realized_pnl_usd || 0);
+          const roi = Number(w.roi_pct || 0);
+          const avail = Number(w.available_withdrawal_usd || 0);
+          const totalW = Number(w.total_withdrawn_usd || 0);
+
+          document.getElementById("home-equity").textContent = fmtUsd(eq, 2);
+          document.getElementById("home-base").textContent = fmtUsd(base, 0);
+          document.getElementById("home-floor").textContent = fmtUsd(w.equity_floor || 8500, 0);
+
+          const rEl = document.getElementById("home-realized");
+          rEl.textContent = (realized >= 0 ? "+" : "-") + fmtUsd(Math.abs(realized), 2);
+          rEl.style.color = realized >= 0 ? "var(--home-green)" : "var(--home-red)";
+
+          const pill = document.getElementById("home-roi-pill");
+          pill.textContent = `${roi >= 0 ? "+" : ""}${roi.toFixed(2)}% • ${roi === 0 ? "INÍCIO DE CICLO" : w.phase_label}`;
+          pill.className = `h-pill ${roi >= 0 ? "green" : "red"}`;
+
+          document.getElementById("home-vault-avail").textContent = fmtUsd(avail, 2);
+          document.getElementById("home-withdrawn-total").textContent = `RETIRADO ANO: ${fmtUsd(totalW, 2)}`;
+          document.getElementById("home-next-milestone-lbl").textContent = `PRÓXIMO MARCO: ${w.next_milestone_label}`;
+          document.getElementById("home-progress-txt").textContent = `${fmtUsd(eq, 0)} / ${fmtUsd(w.next_milestone_usd, 0)} (${Number(w.progress_pct || 0).toFixed(0)}%)`;
+          document.getElementById("home-progress-bar").style.width = `${Math.max(4, Math.min(100, Number(w.progress_pct || 0)))}%`;
+          document.getElementById("home-phase-pill").textContent = `FASE ATUAL: ${w.phase_label}`;
+
+          document.getElementById("modal-avail-usd").textContent = fmtUsd(avail, 2);
+          document.getElementById("modal-total-withdrawn").textContent = fmtUsd(totalW, 2);
+
+          const histEl = document.getElementById("modal-withdraw-history");
+          const list = Array.isArray(w.withdrawals) ? w.withdrawals : [];
+          if (list.length > 0) {
+            histEl.innerHTML = list.map(x => `<div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--home-border);"><span>${x.ym} • ${x.note}</span><b style="color:var(--home-green);">${fmtUsd(x.amount_usd, 2)}</b></div>`).join("");
+          }
+
+          updateStepper(Number(w.phase_index || 0));
+
+          // Atualiza M1 sizing dinamico (5% saldo)
+          const m1Lot = Math.max(100, Math.round(eq * 0.05));
+          document.getElementById("home-m1-headline").textContent = `ONLINE • 50X • 5% SALDO (${fmtUsd(m1Lot, 0)})`;
+        }
+
+        // 2. Motor #2 Rayner 4H (ELITE 11)
+        if (m2Res.status === "fulfilled" && m2Res.value) {
+          const m2 = m2Res.value;
+          const ls = m2.last_scan || {};
+          const lev = Number(m2.leverage || ls.leverage || 20);
+          const eqM2 = Number(m2.balance || m2.equity || 10000);
+          const m2Lot = Math.max(100, Math.round(eqM2 * 0.10));
+          const riskUsed = Number(m2.unprotected_risk_slots || ls.unprotected_risk_slots || 0);
+          const radar = Array.isArray(m2.radar) ? m2.radar : (Array.isArray(ls.radar) ? ls.radar : []);
+
+          document.getElementById("home-m2-lev").textContent = `${lev}X`;
+          document.getElementById("home-m2-headline").textContent = `ONLINE • ${lev}X • 10% SALDO (${fmtUsd(m2Lot, 0)})`;
+
+          let closestTxt = "Vigiando 11 pares ELITE 11 (4H)";
+          if (radar.length > 0) {
+            let best = radar[0];
+            let bestDist = 999;
+            radar.forEach(it => {
+              const r = Number(it.rsi10 || 50);
+              const t = String(it.trend || "").toUpperCase();
+              const dist = t === "BULL" ? Math.max(0, r - 30) : Math.max(0, 70 - r);
+              if (dist < bestDist) { bestDist = dist; best = it; }
+            });
+            const sym = String(best.symbol || "BTC").replace("-USDT-SWAP", "");
+            closestTxt = `Próximo: ${sym} RSI ${Number(best.rsi10).toFixed(1)}`;
+          }
+          document.getElementById("home-m2-detail").textContent = `${riskUsed}/1 em risco • ${closestTxt}`;
+        }
+
+        // 3. Laya News Sentinel
+        if (newsRes.status === "fulfilled" && newsRes.value) {
+          const n = newsRes.value;
+          const risk = String(n.risk_level || "NORMAL").toUpperCase();
+          const count = Array.isArray(n.headlines) ? n.headlines.length : 0;
+          const hEl = document.getElementById("home-news-headline");
+          hEl.textContent = `RISCO: ${risk === "BLACK_SWAN_PAUSE" ? "CHOQUE (PAUSA 30M)" : risk} • ${count} MANCHETES ATIVAS`;
+          hEl.style.color = risk === "BLACK_SWAN_PAUSE" ? "var(--home-red)" : (risk === "ALERTA" ? "var(--home-gold)" : "var(--home-text)");
+          document.getElementById("home-news-detail").textContent = n.pause_reason || "Escudo Anti-Cisne Negro armado (CoinDesk, Cointelegraph & Decrypt)";
+        }
+
+        // 4. M1 Pulse (Farol BTC)
+        if (pulseRes.status === "fulfilled" && pulseRes.value) {
+          const p = pulseRes.value;
+          const mode = p.regime_mode || "TREND_SNIPER";
+          const bias = p.btc_macro_bias || "NEUTRO";
+          document.getElementById("home-m1-detail").textContent = `0/1 em risco • Regime: ${mode} • Farol BTC: ${bias}`;
+        }
+      } catch (e) {}
+    }
+
+    refreshHomeDashboard();
+    setInterval(refreshHomeDashboard, 10000);
+  </script>
+</body>
+</html>
