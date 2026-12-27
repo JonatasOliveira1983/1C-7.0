@@ -82,8 +82,8 @@
         <div style="display: flex; align-items: center; gap: 10px;">
           <div class="wise-brand-mark"></div>
           <div>
-            <div class="sh-brand-name">1CRYPTEN <span class="sh-version-pill">V237</span></div>
-            <div class="sh-brand-sub">Dual-Engine Sovereign OS</div>
+            <div class="sh-brand-name">1CRYPTEN <span class="sh-version-pill">V238</span></div>
+            <div class="sh-brand-sub">Rayner 4H Sovereign OS</div>
           </div>
         </div>
         <button onclick="window.toggleSidebar()" class="sh-close-btn" title="Fechar Menu">
@@ -128,13 +128,13 @@
         <div class="sh-sec-title" style="margin-top: 16px;">Motores Conectados</div>
         <div id="vitals-strip" style="padding: 6px 14px; display: flex; flex-direction: column; gap: 6px;">
           <div class="sh-vital-item">
-            <span class="sh-vital-dot" data-vital="laya"></span>
-            <span class="sh-vital-label">M1 • Titan 2H &amp; Radar</span>
+            <span class="sh-vital-dot" data-vital="rayner" style="background:#60a5fa;"></span>
+            <span class="sh-vital-label">Rayner 4H (ELITE 11)</span>
             <span class="sh-vital-state">ATIVO</span>
           </div>
           <div class="sh-vital-item">
-            <span class="sh-vital-dot" data-vital="rayner" style="background:#60a5fa;"></span>
-            <span class="sh-vital-label">M2 • Rayner 4H (ELITE 11)</span>
+            <span class="sh-vital-dot" data-vital="laya" style="background:#0ecb81;"></span>
+            <span class="sh-vital-label">Laya News Sentinel</span>
             <span class="sh-vital-state">ATIVO</span>
           </div>
           <div class="sh-vital-item">
@@ -161,7 +161,7 @@
           <span style="color: var(--green); font-weight: 700;">GROK / XAI</span>
         </div>
         <div style="font-family: var(--font-mono); font-size: 9px; color: var(--text-dim);">
-          1Crypten V237 • $10K Compounding M1+M2
+          1Crypten V238 • $20K Pure M2 (ELITE 11)
         </div>
       </div>
     `;
@@ -180,7 +180,7 @@
           <a href="/" style="display: flex; align-items: center; gap: 8px; text-decoration: none;">
             <div class="wise-brand-mark"></div>
             <span class="wise-brand-title">1CRYPTEN</span>
-            <span class="sh-version-pill">V237</span>
+            <span class="sh-version-pill">V238</span>
           </a>
         </div>
 
@@ -207,7 +207,7 @@
           <button id="shell-theme-toggle" onclick="window.toggle1CTheme()" class="shell-theme-btn" title="Alternar Claro/Escuro"></button>
           <div style="display: flex; align-items: center; gap: 6px; padding-left: 4px;">
             <span class="desktop-only" style="font-size: 11px; color: var(--text-dim); font-weight: 600;">Equity</span>
-            <span id="shell-networth" class="shell-networth-val">$10,000.00</span>
+            <span id="shell-networth" class="shell-networth-val">$20,000.00</span>
           </div>
           <span id="shell-mode" class="shell-mode-pill">PAPER</span>
         </div>
@@ -553,7 +553,7 @@
 
     window.addEventListener("unified-state-updated", function (e) {
       if (e && e.detail) {
-        const bal = e.detail.virtual_balance !== undefined ? e.detail.virtual_balance : (e.detail.consolidated_balance || 10000);
+        const bal = e.detail.virtual_balance !== undefined ? e.detail.virtual_balance : (e.detail.consolidated_balance || 20000);
         window.updateShellNetWorth(bal);
       }
     });
@@ -563,7 +563,7 @@
         const res = await fetch("/api/sandbox/unified-state");
         if (res.ok) {
           const data = await res.json();
-          const bal = data.virtual_balance !== undefined ? data.virtual_balance : (data.consolidated_balance || data.unified_balance || 10000);
+          const bal = data.virtual_balance !== undefined ? data.virtual_balance : (data.consolidated_balance || data.unified_balance || 20000);
           window.updateShellNetWorth(bal);
           setVitalDot("hermes", "ok");
           setVitalDot("okx", "ok");

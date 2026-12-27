@@ -53,17 +53,17 @@ TIER2_SYMBOLS = {"BNB-USDT-SWAP", "DOGE-USDT-SWAP", "AVAX-USDT-SWAP", "LINK-USDT
 
 @dataclass
 class Rayner4HSnowballConfig:
-    # Capital & Margem Cruzada (V237: Banca $10k com Reinvestimento Composto 10% sem teto)
-    initial_balance: float = 10_000.0
-    margin_per_trade: float = 1_000.0
+    # Capital & Margem Cruzada (V238: Banca $20k 100% M2 ELITE 11 com Reinvestimento 10% sem teto)
+    initial_balance: float = 20_000.0
+    margin_per_trade: float = 2_000.0
     margin_pct: float = 0.10                  # 10% do saldo atual por ordem (compounding real)
     max_margin_utilization_pct: float = 0.80  # mantém >= 20% colateral livre na OKX
     max_unprotected: int = 1                  # máx. 1 ordem em risco vivo por vez
     execution_mode: str = "MAKER"             # "MAKER" ou "TAKER"
 
-    # Alavancagem Dinâmica Blindada (Perfil A+ na escala $10k)
-    defensive_threshold_pct: float = 0.95     # abaixo de $9.5k -> 10x
-    cushion_threshold_pct: float = 1.15       # acima de $11.5k (+15%) -> 50x
+    # Alavancagem Dinâmica Blindada (Perfil A+ na escala $20k)
+    defensive_threshold_pct: float = 0.95     # abaixo de $19k -> 10x
+    cushion_threshold_pct: float = 1.15       # acima de $23k (+15%) -> 50x
     leverage_defensive: float = 10.0
     leverage_base: float = 20.0
     leverage_boost: float = 50.0

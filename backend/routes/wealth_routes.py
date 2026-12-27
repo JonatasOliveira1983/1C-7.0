@@ -42,49 +42,48 @@ def compute_balanced_policy(
     m_prof = float(monthly_profit)
     withdrawn_m = max(0.0, float(already_withdrawn_month))
 
-    # Determina degrau alvo e proximo marco
-    if eq >= 100_000.0:
+    # Politica Equilibrada V238 (Banca Base $20k -> Alvo $10k/mes):
+    # - < $23k   : BASE $20K (20x) -> 0 saque (construindo colchao 50x)
+    # - >= $23k  : COLCHAO 50X -> libera ate $2,000/mes (teto 30% lucro)
+    # - >= $45k  : FASE 2 $45K+ -> libera ate $5,000/mes (teto 30% lucro)
+    # - >= $75k  : ALVO $75K+ -> libera ate $10,000/mes (teto 30% lucro)
+    cushion_50x = base * 1.15
+    if eq >= 75_000.0:
         phase_idx = 4
-        phase_label = "ALVO • $100K+"
+        phase_label = "ALVO • $75K+ ($10K/MÊS)"
         tier_cap = 10_000.0
-        next_milestone = 200_000.0
-        next_label = "$200.000 (ESCALA INSTITUCIONAL)"
-    elif eq >= 65_000.0:
+        next_milestone = 220_000.0
+        next_label = "$220.000 (META 12 MESES)"
+    elif eq >= 45_000.0:
         phase_idx = 3
-        phase_label = "FASE 2B • $65K+"
+        phase_label = "FASE 2 • $45K+ ($5K/MÊS)"
         tier_cap = 5_000.0
-        next_milestone = 100_000.0
-        next_label = "$100.000 (LIBERA $10.000/MÊS)"
-    elif eq >= 35_000.0:
-        phase_idx = 3
-        phase_label = "FASE 2A • $35K+"
-        tier_cap = 3_000.0
-        next_milestone = 65_000.0
-        next_label = "$65.000 (LIBERA $5.000/MÊS)"
-    elif eq >= 20_000.0:
+        next_milestone = 75_000.0
+        next_label = "$75.000 (LIBERA $10.000/MÊS)"
+    elif eq >= 30_000.0:
         phase_idx = 2
-        phase_label = "FASE 1 • $20K+"
-        tier_cap = 1_000.0
-        next_milestone = 35_000.0
-        next_label = "$35.000 (LIBERA $3.000/MÊS)"
-    elif eq >= 11_500.0:
+        phase_label = "FASE 1 • $30K+ ($2K/MÊS)"
+        tier_cap = 2_000.0
+        next_milestone = 45_000.0
+        next_label = "$45.000 (LIBERA $5.000/MÊS)"
+    elif eq >= cushion_50x:
         phase_idx = 1
-        phase_label = "COLCHÃO • $11.5K (50X)"
-        tier_cap = 0.0
-        next_milestone = 20_000.0
-        next_label = "$20.000 (LIBERA $1.000/MÊS)"
+        phase_label = "COLCHÃO • $23K (50X)"
+        tier_cap = 2_000.0
+        next_milestone = 45_000.0
+        next_label = "$45.000 (LIBERA $5.000/MÊS)"
     else:
         phase_idx = 0
-        phase_label = "BASE • $10K (20X)"
+        phase_label = "BASE • $20K (20X)"
         tier_cap = 0.0
-        next_milestone = 20_000.0
-        next_label = "$20.000 (LIBERA $1.000/MÊS)"
+        next_milestone = cushion_50x
+        next_label = "$23.000 (DESTRAVA 50X + $2K/MÊS)"
 
     if tier_cap <= 0.0 or m_prof <= 0.0:
         gross_allowed = 0.0
     else:
-        # Teto 30% do lucro do mes e nunca reduz a banca abaixo de $15.000
-        gross_allowed = min(tier_cap, m_prof * 0.30, max(0.0, eq - 15_000.0))
+        # Teto 30% do lucro do mes e nunca reduz a banca abaixo do colchao 50x ($23.000)
+        gross_allowed = min(tier_cap, m_prof * 0.30, max(0.0, eq - cushion_50x))
 
     available = round(max(0.0, gross_allowed - withdrawn_m), 2)
     progress_pct = round(min(100.0, max(0.0, (eq / next_milestone) * 100.0)), 1)
@@ -124,7 +123,7 @@ def _get_live_bankroll_snapshot() -> Dict[str, Any]:
     from config import settings
     from services.database_service import database_service
 
-    base = float(getattr(settings, "OKX_SIMULATED_BALANCE", 10000.0))
+    base = float(getattr(settings, "OKX_SIMULATED_BALANCE", 20000.0))
     equity = float(getattr(database_service, "current_consolidated_balance", base) or base)
     peak = float(getattr(database_service, "equity_peak", max(base, equity)) or max(base, equity))
     floor = float(getattr(database_service, "equity_floor", round(base * 0.85, 2)) or round(base * 0.85, 2))

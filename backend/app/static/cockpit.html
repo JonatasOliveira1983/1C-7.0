@@ -926,20 +926,17 @@
   <!-- Main Container -->
   <main id="cockpit-main" class="cockpit-panoramic-main">
 
-    <!-- DUAL-ENGINE SOVEREIGN SYSTEM BANNER -->
-    <div class="cockpit-banner-row" style="display: flex; align-items: center; justify-content: space-between; background: #181A20; border: 1px solid #2B3139; border-left: 3px solid var(--accent-gold); padding: 7px 14px; margin-bottom: 8px; border-radius: 4px; flex-wrap: wrap; gap: 8px;">
+    <!-- V238 PURE M2 SYSTEM BANNER -->
+    <div class="cockpit-banner-row" style="display: flex; align-items: center; justify-content: space-between; background: #181A20; border: 1px solid #2B3139; border-left: 3px solid #60a5fa; padding: 7px 14px; margin-bottom: 8px; border-radius: 4px; flex-wrap: wrap; gap: 8px;">
       <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="solving" data-size="20" data-color="#FCD535" width="20" height="20" style="width:20px;height:20px;"></canvas>
+        <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="solving" data-size="20" data-color="#60a5fa" width="20" height="20" style="width:20px;height:20px;"></canvas>
         <span style="font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.5px; color: #fff;">1CRYPTEN COCKPIT</span>
-        <span id="laya-header-badge" class="engine-pill engine-pill-m1" style="font-size: 10.5px; font-weight: 700; padding: 2px 8px;">M1 • TITAN 2H: ONLINE (50X)</span>
-        <span id="m2-header-badge" class="engine-pill engine-pill-m2" style="font-size: 10.5px; font-weight: 700; padding: 2px 8px;">M2 • RAYNER 4H: ONLINE (20X)</span>
-        <span id="kpi-regime-badge" class="badge-gold" style="font-size: 10.5px; padding: 2px 6px;">LATERAL</span>
-        <span id="kpi-btc-bias" class="badge-gold" style="font-size: 10.5px; padding: 2px 6px;">FAROL BTC: SYNC</span>
+        <span id="m2-header-badge" class="engine-pill engine-pill-m2" style="font-size: 10.5px; font-weight: 700; padding: 2px 8px;">RAYNER 4H • ELITE 11: ONLINE (20X)</span>
+        <span id="cockpit-4h-countdown" class="badge-gold" style="font-size: 10.5px; padding: 2px 7px;">VELA 4H: --:--:--</span>
         <span id="kpi-laya-news-badge" onclick="openLayaThoughtModal()" class="badge-up" style="font-size: 10px; padding: 2px 7px; cursor: pointer;" title="Abrir Central Laya System 1 & Escudo de Notícias Cripto/Macro">LAYA NEWS: NORMAL</span>
       </div>
       <div style="display: flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); flex-wrap: wrap;">
-        <span class="clean-hide-item">ADX: <b id="kpi-adx" style="color: #fff;">--</b></span>
-        <span>BTC 2H: <b id="kpi-btc-var" style="color: #fff;">+0.00%</b></span>
+        <span>OKX 4H: <b id="kpi-btc-var" style="color: #fff;">ELITE 11</b></span>
         <span style="color: #333;">|</span>
         <span id="cockpit-clock" style="color: #aaa;">--:--:--</span>
       </div>
@@ -972,7 +969,7 @@
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-shrink: 0; min-height: 26px; gap: 4px; overflow-x: auto; white-space: nowrap;">
                 <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
                   <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="weaving" data-size="16" data-color="#FCD535" width="16" height="16" style="width:16px;height:16px;"></canvas>
-                  <span id="chart-header-badge-0" class="badge-gold" style="font-size: 9px; padding: 2px 5px;">G1 • BTC (2H)</span>
+                  <span id="chart-header-badge-0" class="badge-gold" style="font-size: 9px; padding: 2px 5px;">G1 • BTC (4H)</span>
                   <input id="chart-sym-0" class="input-lamborghini font-mono" style="padding: 1px 4px; font-size: 10px; width: 62px; text-transform: uppercase;" value="BTCUSDT" onchange="updateChart(0)">
                   <span id="chart-laya-badge-0" class="badge-cyan" style="font-size: 8px; padding: 2px 4px; font-weight: 700;">LAYA: SCAN</span>
                   <span id="chart-flow-badge-0" style="font-size: 8px; font-family: var(--font-mono); color: #8899aa; padding: 1px 4px; background: #070a0e; border: 1px solid #141c26; border-radius: 2px;" title="Fluxo Institucional OKX Rubik">LSR: --</span>
@@ -1017,7 +1014,7 @@
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-shrink: 0; min-height: 26px; gap: 4px; overflow-x: auto; white-space: nowrap;">
                 <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
                   <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="weaving" data-size="16" data-color="#FCD535" width="16" height="16" style="width:16px;height:16px;"></canvas>
-                  <span id="chart-header-badge-1" class="badge-gold" style="font-size: 9px; padding: 2px 5px;">G2 • ETH (2H)</span>
+                  <span id="chart-header-badge-1" class="badge-gold" style="font-size: 9px; padding: 2px 5px;">G2 • ETH (4H)</span>
                   <input id="chart-sym-1" class="input-lamborghini font-mono" style="padding: 1px 4px; font-size: 10px; width: 62px; text-transform: uppercase;" value="ETHUSDT" onchange="updateChart(1)">
                   <span id="chart-laya-badge-1" class="badge-cyan" style="font-size: 8px; padding: 2px 4px; font-weight: 700;">LAYA: SCAN</span>
                   <span id="chart-flow-badge-1" style="font-size: 8px; font-family: var(--font-mono); color: #8899aa; padding: 1px 4px; background: #070a0e; border: 1px solid #141c26; border-radius: 2px;" title="Fluxo Institucional OKX Rubik">LSR: --</span>
@@ -1062,7 +1059,7 @@
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-shrink: 0; min-height: 26px; gap: 4px; overflow-x: auto; white-space: nowrap;">
                 <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
                   <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="weaving" data-size="16" data-color="#FCD535" width="16" height="16" style="width:16px;height:16px;"></canvas>
-                  <span id="chart-header-badge-2" class="badge-gold" style="font-size: 9px; padding: 2px 5px;">G3 • SOL (2H)</span>
+                  <span id="chart-header-badge-2" class="badge-gold" style="font-size: 9px; padding: 2px 5px;">G3 • SOL (4H)</span>
                   <input id="chart-sym-2" class="input-lamborghini font-mono" style="padding: 1px 4px; font-size: 10px; width: 62px; text-transform: uppercase;" value="SOLUSDT" onchange="updateChart(2)">
                   <span id="chart-laya-badge-2" class="badge-cyan" style="font-size: 8px; padding: 2px 4px; font-weight: 700;">LAYA: SCAN</span>
                   <span id="chart-flow-badge-2" style="font-size: 8px; font-family: var(--font-mono); color: #8899aa; padding: 1px 4px; background: #070a0e; border: 1px solid #141c26; border-radius: 2px;" title="Fluxo Institucional OKX Rubik">LSR: --</span>
@@ -1107,7 +1104,7 @@
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-shrink: 0; min-height: 26px; gap: 4px; overflow-x: auto; white-space: nowrap;">
                 <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
                   <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="weaving" data-size="16" data-color="#FCD535" width="16" height="16" style="width:16px;height:16px;"></canvas>
-                  <span id="chart-header-badge-3" class="badge-gold" style="font-size: 9px; padding: 2px 5px;">G4 • ARB (2H)</span>
+                  <span id="chart-header-badge-3" class="badge-gold" style="font-size: 9px; padding: 2px 5px;">G4 • ARB (4H)</span>
                   <input id="chart-sym-3" class="input-lamborghini font-mono" style="padding: 1px 4px; font-size: 10px; width: 62px; text-transform: uppercase;" value="ARBUSDT" onchange="updateChart(3)">
                   <span id="chart-laya-badge-3" class="badge-cyan" style="font-size: 8px; padding: 2px 4px; font-weight: 700;">LAYA: SCAN</span>
                   <span id="chart-flow-badge-3" style="font-size: 8px; font-family: var(--font-mono); color: #8899aa; padding: 1px 4px; background: #070a0e; border: 1px solid #141c26; border-radius: 2px;" title="Fluxo Institucional OKX Rubik">LSR: --</span>
@@ -1173,7 +1170,7 @@
                 <span style="font-size: 10px; color: #848E9C; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700;">EQUITY TOTAL EM TEMPO REAL</span>
                 <span style="font-size: 9px; color: #0ECB81; background: rgba(14, 203, 129, 0.12); border: 1px solid rgba(14, 203, 129, 0.3); border-radius: 2px; padding: 1px 5px; font-weight: 700; font-family: var(--font-mono);">100% LÍQUIDO</span>
               </div>
-              <span id="side-balance" class="metric-value font-mono" style="font-size: 28px; font-weight: 900; color: #FCD535; line-height: 1.0; letter-spacing: -0.02em; text-shadow: 0 0 12px rgba(252, 213, 53, 0.25);">$10,000.00</span>
+              <span id="side-balance" class="metric-value font-mono" style="font-size: 28px; font-weight: 900; color: #FCD535; line-height: 1.0; letter-spacing: -0.02em; text-shadow: 0 0 12px rgba(252, 213, 53, 0.25);">$20,000.00</span>
             </div>
             <div style="text-align: right;">
               <span style="display: block; font-size: 9.5px; color: #848E9C; text-transform: uppercase; font-weight: 700; margin-bottom: 1px;">PERFORMANCE</span>
@@ -1185,7 +1182,7 @@
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: #0B0E11; padding: 4px 8px; border: 1px solid #2B3139; border-radius: 3px; font-family: var(--font-mono);">
             <div style="border-bottom: 1px solid #1c2128; padding: 2px 0;">
               <span style="color: #848E9C; display: block; font-size: 9.5px; font-weight: 600; text-transform: uppercase;">SALDO BASE</span>
-              <b id="side-base-balance" style="color: #EAECEF; font-size: 13.5px;">$10,000.00</b>
+              <b id="side-base-balance" style="color: #EAECEF; font-size: 13.5px;">$20,000.00</b>
             </div>
             <div style="border-bottom: 1px solid #1c2128; padding: 2px 0;">
               <span style="color: #848E9C; display: flex; align-items: center; gap: 3px; font-size: 9.5px; font-weight: 600; text-transform: uppercase;">LUCRO REALIZADO <span style="font-size: 8.5px; color: #0ECB81; font-weight: 700;">(PÓS-TAXAS)</span></span>
@@ -1193,11 +1190,11 @@
             </div>
             <div style="border-bottom: 1px solid #1c2128; padding: 2px 0;">
               <span style="color: #848E9C; display: block; font-size: 9.5px; font-weight: 600; text-transform: uppercase;">PICO MÁXIMO</span>
-              <b id="kpi-peak" style="color: #FFF; font-size: 13.5px;">$10,000.00</b>
+              <b id="kpi-peak" style="color: #FFF; font-size: 13.5px;">$20,000.00</b>
             </div>
             <div style="border-bottom: 1px solid #1c2128; padding: 2px 0;">
               <span style="color: #848E9C; display: block; font-size: 9.5px; font-weight: 600; text-transform: uppercase;">PISO PROTEGIDO</span>
-              <b id="kpi-floor" style="color: #FCD535; font-size: 13.5px;">$8,500.00</b>
+              <b id="kpi-floor" style="color: #FCD535; font-size: 13.5px;">$17,000.00</b>
             </div>
             <div style="border-bottom: 1px solid #1c2128; padding: 2px 0;">
               <span style="color: #848E9C; display: block; font-size: 9.5px; font-weight: 600; text-transform: uppercase;">PNL FLUTUANTE</span>
@@ -1208,19 +1205,17 @@
               <b id="side-margin-allocated" style="color: #29ABE2; font-size: 13.5px;">$0.00 (0%)</b>
             </div>
             <div style="padding: 2px 0;">
-              <span style="color: #848E9C; display: block; font-size: 9px; font-weight: 600; text-transform: uppercase;">M1 • TITAN 2H (50X • 5% SALDO)</span>
+              <span style="color: #848E9C; display: block; font-size: 9px; font-weight: 600; text-transform: uppercase;">RAYNER 4H • ELITE 11 (10% SALDO)</span>
               <div style="display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap;">
-                <b id="kpi-slots" style="color: #FFF; font-size: 12.5px;">
-                  <span id="kpi-unprotected-slots" style="color:#ff7a17; font-weight: 900;">0</span>/1 RISCO • <span id="kpi-scalp-slots" style="color:#0ECB81; font-weight: 900;">0</span>/8 SLOTS
-                </b>
-                <span id="kpi-slots-sub" style="font-size: 8.5px; color: #848E9C; font-family: var(--font-mono);">5% COMPOUND ($500) • ALVO +300%</span>
+                <b id="kpi-m2-slots" style="color: #60a5fa; font-size: 12.5px;">0/1 RISCO • 20X</b>
+                <span id="kpi-m2-ladder-sub" style="font-size: 8.5px; color: #848E9C; font-family: var(--font-mono);">+$3.0K P/ 50X • 10% ($2.0K)</span>
               </div>
             </div>
             <div style="padding: 2px 0;">
-              <span style="color: #848E9C; display: block; font-size: 9px; font-weight: 600; text-transform: uppercase;">M2 • RAYNER 4H (10% SALDO)</span>
+              <span style="color: #848E9C; display: block; font-size: 9px; font-weight: 600; text-transform: uppercase;">EXPANSÃO BOLA DE NEVE</span>
               <div style="display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap;">
-                <b id="kpi-m2-slots" style="color: #60a5fa; font-size: 12.5px;">0/1 RISCO • 20X</b>
-                <span id="kpi-m2-ladder-sub" style="font-size: 8.5px; color: #848E9C; font-family: var(--font-mono);">+$1.5K P/ 50X • 10% ($1.0K)</span>
+                <b id="kpi-slots" style="color: #0ECB81; font-size: 12px;">SLOTS ZR: ILIMITADOS</b>
+                <span style="font-size: 8.5px; color: #848E9C; font-family: var(--font-mono);">BE 1.2 ATR (+0.20%)</span>
               </div>
             </div>
           </div>
@@ -1317,52 +1312,47 @@
 
           <!-- Ação Administrativa de Reset da Banca (protegida dentro do acordeão) -->
           <div style="margin-top: 6px; display: flex; justify-content: space-between; align-items: center; padding-top: 5px; border-top: 1px dashed #22262e;">
-            <span style="font-size: 9px; color: #848E9C; font-family: var(--font-mono);">CONTROLE DE CICLO PAPER ($10K)</span>
-            <button class="btn-ghost" style="padding: 3px 9px; font-size: 9.5px; font-weight: 700; color: #FF1744; border-color: rgba(255, 23, 68, 0.45);" onclick="openResetModal()" title="Limpa todo o histórico e restaura a banca para $10,000.00 pristine">RESET BANCA ($10K)</button>
+            <span style="font-size: 9px; color: #848E9C; font-family: var(--font-mono);">CONTROLE DE CICLO PAPER ($20K)</span>
+            <button class="btn-ghost" style="padding: 3px 9px; font-size: 9.5px; font-weight: 700; color: #FF1744; border-color: rgba(255, 23, 68, 0.45);" onclick="openResetModal()" title="Limpa todo o histórico e restaura a banca para $20,000.00 pristine">RESET BANCA ($20K)</button>
           </div>
           </details>
         </div>
 
 
-        <!-- CARD: COMANDO DUAL-ENGINE (M1 TITAN 2H + M2 RAYNER 4H) -->
-        <div id="card-laya-sovereign" class="card-lamborghini" style="background: #181A20; border-left: 3px solid var(--accent-gold); display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; max-height: 100%; overflow: hidden; margin-bottom: 0; padding: 6px 8px;">
+        <!-- CARD: RAYNER 4H • RADAR ELITE 11 (100% M2 V238) -->
+        <div id="card-laya-sovereign" class="card-lamborghini" style="background: #181A20; border-left: 3px solid #60a5fa; display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; max-height: 100%; overflow: hidden; margin-bottom: 0; padding: 6px 8px;">
           <div class="card-lamborghini-header" style="padding-bottom: 4px; margin-bottom: 4px; flex-shrink: 0; flex-wrap: wrap; gap: 4px;">
             <div style="display: flex; align-items: center; gap: 6px;">
-              <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="solving" data-size="16" data-color="#FCD535" width="16" height="16" style="width:16px;height:16px;"></canvas>
-              <span id="dual-cmd-title" class="card-title" style="color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 0.06em;">COMANDO DUAL-ENGINE</span>
+              <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="solving" data-size="16" data-color="#60a5fa" width="16" height="16" style="width:16px;height:16px;"></canvas>
+              <span id="dual-cmd-title" class="card-title" style="color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 0.06em;">RAYNER 4H • RADAR ELITE 11</span>
             </div>
             <div style="display: flex; align-items: center; gap: 4px;">
-              <div id="engine-view-selector" style="display: inline-flex; background: #0B0E11; border: 1px solid #2B3139; border-radius: 999px; padding: 1px; gap: 2px;">
-                <button id="btn-eng-both" onclick="setEngineViewMode('both')" class="btn-gold" style="padding: 2px 7px; font-size: 8.5px; font-weight: 800; border-radius: 999px; border: none;">AMBOS</button>
-                <button id="btn-eng-m1" onclick="setEngineViewMode('m1')" class="btn-ghost" style="padding: 2px 7px; font-size: 8.5px; font-weight: 700; border-radius: 999px; border: none;">M1 TITAN</button>
-                <button id="btn-eng-m2" onclick="setEngineViewMode('m2')" class="btn-ghost" style="padding: 2px 7px; font-size: 8.5px; font-weight: 700; border-radius: 999px; border: none;">M2 RAYNER</button>
-              </div>
-              <button onclick="openLayaThoughtModal()" class="btn-ghost" style="padding: 2px 6px; font-size: 9px; font-weight: 700; border-color: rgba(252, 213, 53, 0.45); color: #FCD535; border-radius: 999px; cursor: pointer;" title="Abrir Balão de Consciência Cognitiva da Laya">LAYA</button>
+              <button onclick="openLayaThoughtModal()" class="btn-ghost" style="padding: 2px 8px; font-size: 9px; font-weight: 700; border-color: rgba(14, 203, 129, 0.45); color: #0ECB81; border-radius: 999px; cursor: pointer;" title="Abrir Central Laya News Sentinel">LAYA NEWS</button>
             </div>
           </div>
 
-          <!-- Telemetria Unificada Dual-Engine -->
-          <div style="background: #0B0E11; border: 1px solid #2B3139; padding: 4px 8px; font-family: var(--font-mono); font-size: 9px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 6px; border-radius: 2px; flex-shrink: 0;">
+          <!-- Telemetria 100% M2 Rayner 4H -->
+          <div style="background: #0B0E11; border: 1px solid #2B3139; padding: 5px 8px; font-family: var(--font-mono); font-size: 9px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 6px; border-radius: 2px; flex-shrink: 0;">
             <div>
-              <span style="color: #848E9C; font-size: 7.5px; display: block; text-transform: uppercase; font-weight: 700;">M1 REGIME</span>
-              <b id="laya-regime-mode" style="color: #0ECB81; font-size: 9.5px;">SYNC...</b>
+              <span style="color: #848E9C; font-size: 7.5px; display: block; text-transform: uppercase; font-weight: 700;">ESCADA M2</span>
+              <b id="m2-ladder-badge" style="color: #60a5fa; font-size: 10px;">20X • 0/1</b>
             </div>
             <div>
-              <span style="color: #848E9C; font-size: 7.5px; display: block; text-transform: uppercase; font-weight: 700;">ADX / BTC</span>
-              <b id="laya-master-adx" style="color: #EAECEF; font-size: 9.5px;">--</b>
+              <span style="color: #848E9C; font-size: 7.5px; display: block; text-transform: uppercase; font-weight: 700;">LOTE 10%</span>
+              <b id="m2-lot-kpi" style="color: #EAECEF; font-size: 10px;">$2,000</b>
             </div>
             <div>
-              <span style="color: #848E9C; font-size: 7.5px; display: block; text-transform: uppercase; font-weight: 700;">FAROL BTC 2H</span>
-              <b id="laya-btc-bias-badge" style="color: #FCD535; font-size: 9.5px;">SYNC...</b>
+              <span style="color: #848E9C; font-size: 7.5px; display: block; text-transform: uppercase; font-weight: 700;">COLCHÃO 50X</span>
+              <b id="m2-cushion-kpi" style="color: #FCD535; font-size: 10px;">$23,000</b>
             </div>
             <div>
-              <span style="color: #848E9C; font-size: 7.5px; display: block; text-transform: uppercase; font-weight: 700;">M2 ESCADA</span>
-              <b id="m2-ladder-badge" style="color: #60a5fa; font-size: 9.5px;">20X • 0/1</b>
+              <span style="color: #848E9C; font-size: 7.5px; display: block; text-transform: uppercase; font-weight: 700;">VELA 4H</span>
+              <b id="m2-4h-timer" style="color: #0ECB81; font-size: 10px;">--:--</b>
             </div>
           </div>
 
-          <!-- PAINEL DE BORDO: MANÔMETRO DE AMPLITUDE TITAN (MARKET BREADTH DIAL) -->
-          <div id="titan-breadth-gauge-container" style="background: #0B0E11; border: 1px solid #2B3139; border-radius: 2px; padding: 4px 6px; margin-bottom: 6px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; position: relative;">
+          <!-- PAINEL DE BORDO: OCULTO NA V238 PURE M2 -->
+          <div id="titan-breadth-gauge-container" style="display: none;">
             <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
               <span style="color: #848E9C; font-size: 7.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;">PAINEL DE BORDO • AMPLITUDE TITAN</span>
               <span id="titan-breadth-score-badge" style="font-family: var(--font-mono); font-size: 8px; font-weight: 800; color: #FCD535; background: rgba(252, 213, 53, 0.12); padding: 1px 4px; border-radius: 2px; border: 1px solid rgba(252, 213, 53, 0.3);">50.0% • NEUTRAL</span>
@@ -1411,14 +1401,10 @@
             </div>
           </div>
 
-          <!-- Sub-abas Táticas Dual-Engine -->
-          <div id="laya-tabs-bar" style="display: flex; gap: 3px; margin-bottom: 6px; border-bottom: 1px solid #2B3139; padding-bottom: 4px; flex-shrink: 0; overflow-x: auto; flex-wrap: nowrap;">
-            <button id="tab-laya-ranking" onclick="switchLayaTab('ranking')" class="btn-gold" style="padding: 3px 6px; font-size: 8.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">M1 RANKING</button>
-            <button id="tab-laya-rayner" onclick="switchLayaTab('rayner')" class="btn-ghost" style="padding: 3px 6px; font-size: 8.5px; color: #60a5fa; white-space: nowrap; flex-shrink: 0;">M2 ELITE 11</button>
-            <button id="tab-laya-news" onclick="switchLayaTab('news')" class="btn-ghost" style="padding: 3px 6px; font-size: 8.5px; color: #0ECB81; white-space: nowrap; flex-shrink: 0;">NEWS</button>
-            <button id="tab-laya-thoughts" onclick="switchLayaTab('thoughts')" class="btn-ghost" style="padding: 3px 6px; font-size: 8.5px; white-space: nowrap; flex-shrink: 0;">STREAM</button>
-            <button id="tab-laya-whales" onclick="switchLayaTab('whales')" class="btn-ghost" style="padding: 3px 6px; font-size: 8.5px; white-space: nowrap; flex-shrink: 0;">BALEIAS</button>
-            <button id="tab-laya-candidates" onclick="switchLayaTab('candidates')" class="btn-ghost" style="padding: 3px 6px; font-size: 8.5px; white-space: nowrap; flex-shrink: 0;">SETUPS</button>
+          <!-- Sub-abas 100% M2 (ELITE 11 + LAYA NEWS) -->
+          <div id="laya-tabs-bar" style="display: flex; gap: 4px; margin-bottom: 6px; border-bottom: 1px solid #2B3139; padding-bottom: 4px; flex-shrink: 0; overflow-x: auto; flex-wrap: nowrap;">
+            <button id="tab-laya-rayner" onclick="switchLayaTab('rayner')" class="btn-gold" style="padding: 3px 10px; font-size: 8.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">ELITE 11 (4H)</button>
+            <button id="tab-laya-news" onclick="switchLayaTab('news')" class="btn-ghost" style="padding: 3px 10px; font-size: 8.5px; color: #0ECB81; white-space: nowrap; flex-shrink: 0;">LAYA NEWS</button>
           </div>
 
           <!-- Pane 0: Ranking Tático de 1 a 30 (Motor #1 Titan) -->
@@ -1487,15 +1473,15 @@
             </div>
           </div>
 
-          <!-- Resumo de Regras V235 Dual-Engine -->
-          <div id="laya-latest-decision" style="background: #090d12; border: 1px solid #16202a; padding: 4px 8px; font-family: var(--font-mono); font-size: 8.5px; display: flex; flex-direction: column; gap: 2px; margin-top: 6px; border-radius: 2px; flex-shrink: 0;">
+          <!-- Regras Canônicas V238 Pure M2 -->
+          <div id="laya-latest-decision" style="background: #090d12; border: 1px solid #16202a; padding: 5px 8px; font-family: var(--font-mono); font-size: 8.5px; display: flex; flex-direction: column; gap: 2px; margin-top: 6px; border-radius: 2px; flex-shrink: 0;">
             <div style="display: flex; justify-content: space-between; gap: 6px;">
-              <span style="color: #848E9C;">STATUS GATE (M1):</span>
-              <span id="laya-entry-decision" style="color: #FCD535; font-weight: 800;">SINCRONIZANDO...</span>
+              <span style="color: #848E9C;">GATILHO 4H:</span>
+              <span style="color: #60a5fa; font-weight: 800;">LONG: &gt;EMA200 &amp; RSI10 &lt;=30 • SHORT: &lt;EMA200 &amp; RSI10 &gt;=70</span>
             </div>
             <div style="display: flex; justify-content: space-between; gap: 6px;">
-              <span style="color: #848E9C;">REGRAS V235:</span>
-              <span id="laya-exit-decision" style="color: #a1a1aa; font-weight: 700;">M1: D1 +45% / D2 +75% -> +300% | M2: BE 1.2 ATR -> RSI 45/55</span>
+              <span style="color: #848E9C;">SAÍDA &amp; BE:</span>
+              <span style="color: #0ECB81; font-weight: 700;">SL 3.0 ATR • BE 1.2 ATR (+0.20%) • SAÍDA RSI 45/55 OU 48H</span>
             </div>
           </div>
         </div>
@@ -1511,14 +1497,12 @@
             <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: nowrap; gap: 6px;">
               <div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; overflow: hidden;">
                 <span class="card-title" style="white-space: nowrap; font-size: 13px;">
-                  <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="working" data-size="16" data-color="#FCD535" width="16" height="16" style="width:16px;height:16px;"></canvas> CUSTÓDIA UNIFICADA (M1 + M2)
+                  <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="working" data-size="16" data-color="#60a5fa" width="16" height="16" style="width:16px;height:16px;"></canvas> CUSTÓDIA RAYNER 4H (ELITE 11)
                 </span>
-                <span id="active-slots-count" class="badge-gold" style="font-size: 10px; font-weight: 800; padding: 2px 6px; flex-shrink: 0;">0/8</span>
-                <span id="custody-m1-badge" class="engine-pill engine-pill-m1" title="Ordens abertas pelo Motor #1 (Titan 2H/30M)">M1 TITAN: 0</span>
-                <span id="custody-m2-badge" class="engine-pill engine-pill-m2" title="Ordens abertas pelo Motor #2 (Rayner 4H ELITE 11)">M2 RAYNER: 0</span>
+                <span id="active-slots-count" class="badge-gold" style="font-size: 10px; font-weight: 800; padding: 2px 6px; flex-shrink: 0;">0 ATIVAS</span>
+                <span id="custody-m2-badge" class="engine-pill engine-pill-m2" title="Ordens abertas pelo Motor #2 (Rayner 4H ELITE 11)">RAYNER 4H: 0</span>
                 <span id="custody-protected-badge" class="badge-cyan" style="font-size: 10px; font-weight: 800; padding: 2px 6px; flex-shrink: 0; display: none;">0 RISCO ZERO</span>
-                <span id="custody-unprotected-badge" class="badge-gold" style="font-size: 10px; font-weight: 800; padding: 2px 6px; flex-shrink: 0;">0/2 RISCO</span>
-                <span id="custody-free-badge" class="badge-up" style="font-size: 10px; font-weight: 800; padding: 2px 6px; flex-shrink: 0;">1 VAGO</span>
+                <span id="custody-unprotected-badge" class="badge-gold" style="font-size: 10px; font-weight: 800; padding: 2px 6px; flex-shrink: 0;">0/1 RISCO</span>
               </div>
               <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
                 <button onclick="emergencyCloseAll()" class="btn-ghost" style="padding: 3px 10px; font-size: 10.5px; font-weight: 800; border-color: #f6465d; color: #f6465d; background: rgba(246, 70, 93, 0.12); letter-spacing: 0.04em; white-space: nowrap;" title="Fecha todas as ordens abertas a mercado imediatamente em caso de emergência">
@@ -1526,22 +1510,13 @@
                 </button>
               </div>
             </div>
-            <!-- Sub-faixa Tática Dual-Engine (M1 Titan + M2 Rayner) -->
-            <div id="custody-laya-intention-strip" style="display: flex; flex-direction: column; gap: 4px; font-family: var(--font-mono); font-size: 11px; background: rgba(24, 26, 32, 0.85); border: 1px solid #262626; padding: 6px 10px; border-radius: 4px;">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                <div style="display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                  <span style="color: #ff7a17; font-weight: 800; letter-spacing: 0.4px; flex-shrink: 0;">M1 TITAN 2H:</span>
-                  <span id="custody-laya-intention-txt" style="color: #EAECEF; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">SINCRONIZANDO...</span>
-                </div>
-                <span style="font-size: 9.5px; color: #848E9C; flex-shrink: 0;">50X • 2+2+2+2</span>
+            <!-- Sub-faixa Tática 100% M2 Rayner 4H -->
+            <div id="custody-laya-intention-strip" style="display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; background: rgba(24, 26, 32, 0.85); border: 1px solid #262626; border-left: 3px solid #60a5fa; padding: 6px 10px; border-radius: 4px; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                <span style="color: #60a5fa; font-weight: 800; letter-spacing: 0.4px; flex-shrink: 0;">RAYNER 4H:</span>
+                <span id="custody-m2-intention-txt" style="color: #EAECEF; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">SINCRONIZANDO ELITE 11...</span>
               </div>
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 4px;">
-                <div style="display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                  <span style="color: #60a5fa; font-weight: 800; letter-spacing: 0.4px; flex-shrink: 0;">M2 RAYNER 4H:</span>
-                  <span id="custody-m2-intention-txt" style="color: #EAECEF; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">SINCRONIZANDO ELITE 11...</span>
-                </div>
-                <span id="custody-m2-meta-txt" style="font-size: 9.5px; color: #60a5fa; flex-shrink: 0;">20X • ZR ILIM.</span>
-              </div>
+              <span id="custody-m2-meta-txt" style="font-size: 9.5px; color: #60a5fa; flex-shrink: 0;">20X • ZR ILIM.</span>
             </div>
           </div>
 
@@ -1640,7 +1615,7 @@
        Mapeamento automático dinâmico para as ordens ativas da OKX
        ========================================================================== */
     const chartSymbols = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "ARBUSDT"];
-    const chartIntervals = ["120", "120", "120", "120"];
+    const chartIntervals = ["240", "240", "240", "240"];
     let currentGridMode = 'quad';
 
     const nativeCharts = [null, null, null, null];
@@ -2926,9 +2901,9 @@
         const m1Badge = document.getElementById("custody-m1-badge");
         if (m1Badge) m1Badge.textContent = `M1 TITAN: ${m1Count}`;
         const m2Badge = document.getElementById("custody-m2-badge");
-        if (m2Badge) m2Badge.textContent = `M2 RAYNER: ${m2Count}`;
+        if (m2Badge) m2Badge.textContent = `RAYNER 4H: ${m2Count}`;
 
-        if (activeCountEl) activeCountEl.textContent = `${activeSlots.length}/8`;
+        if (activeCountEl) activeCountEl.textContent = `${activeSlots.length} ATIVA${activeSlots.length === 1 ? '' : 'S'}`;
         if (sideCountEl) sideCountEl.textContent = `${activeSlots.length} ATIVAS`;
 
         const protBadge = document.getElementById("custody-protected-badge");
@@ -2939,8 +2914,8 @@
 
         const unprotBadge = document.getElementById("custody-unprotected-badge");
         if (unprotBadge) {
-          unprotBadge.textContent = `${unprotectedSlotsCount}/2 RISCO`;
-          unprotBadge.style.color = unprotectedSlotsCount >= 2 ? "#F6465D" : (unprotectedSlotsCount > 0 ? "#FCD535" : "#0ECB81");
+          unprotBadge.textContent = `${unprotectedSlotsCount}/1 RISCO`;
+          unprotBadge.style.color = unprotectedSlotsCount >= 1 ? "#F6465D" : "#0ECB81";
         }
 
         const freeBadge = document.getElementById("custody-free-badge");
@@ -3049,7 +3024,7 @@
             // Sem ordem para este gráfico: exibe os 4 ativos de vigília (BTC, ETH, SOL, ARB)
             const defaultSymbols = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "ARBUSDT"];
             const btcSym = defaultSymbols[i] || "BTCUSDT";
-            const defaultTf = "120";
+            const defaultTf = "240";
 
             let needReload = false;
             if (chartSymbols[i] !== btcSym) {
@@ -3426,7 +3401,7 @@
     function renderUnifiedStateData(d) {
       if (!d) return;
       try {
-        const baseBal = Number(d.base_balance || 10000.00);
+        const baseBal = Number(d.base_balance || 20000.00);
         const totalEquity = Number(d.virtual_balance !== undefined ? d.virtual_balance : (d.consolidated_balance || 100000.00));
         const realizedPnlUsd = Number(d.realized_pnl_usd !== undefined ? d.realized_pnl_usd : (d.total_pnl_usd || 0.0));
         const floatingPnlUsd = Number(d.floating_pnl_usd !== undefined ? d.floating_pnl_usd : 0.0);
@@ -4108,15 +4083,16 @@
         const riskUsed = Number(d.unprotected_risk_slots !== undefined ? d.unprotected_risk_slots : (ls.unprotected_risk_slots !== undefined ? ls.unprotected_risk_slots : 0));
         const riskMax = Number(d.max_unprotected_risk || ls.max_unprotected_risk || 1);
         const zrCount = Number(d.zero_risk_slots !== undefined ? d.zero_risk_slots : (ls.zero_risk_slots || 0));
-        const equity = Number(d.equity || ls.equity || st.equity || 10000);
-        const initEq = Number(d.initial_balance || ls.initial_balance || 10000);
-        const to50x = Math.max(0, (initEq * 1.15) - equity);
+        const equity = Number(d.balance || d.equity || ls.equity || st.equity || 20000);
+        const initEq = Number(d.initial_balance || ls.initial_balance || 20000);
+        const cushionTarget = Math.round(initEq * 1.15);
+        const to50x = Math.max(0, cushionTarget - equity);
         const m2Lot = Math.max(100, Math.round(equity * 0.10));
         const online = d.online !== false && d.status !== "offline";
 
         const m2Hdr = document.getElementById("m2-header-badge");
         if (m2Hdr) {
-          m2Hdr.textContent = `M2 • RAYNER 4H: ${online ? "ONLINE" : "STANDBY"} (${lev}X)`;
+          m2Hdr.textContent = `RAYNER 4H • ELITE 11: ${online ? "ONLINE" : "STANDBY"} (${lev}X)`;
         }
 
         const kpiM2Slots = document.getElementById("kpi-m2-slots");
@@ -4131,6 +4107,10 @@
         if (m2LadderBadge) {
           m2LadderBadge.textContent = `${lev}X • ${riskUsed}/${riskMax}`;
         }
+        const m2LotEl = document.getElementById("m2-lot-kpi");
+        if (m2LotEl) m2LotEl.textContent = "$" + m2Lot.toLocaleString("en-US");
+        const m2CushEl = document.getElementById("m2-cushion-kpi");
+        if (m2CushEl) m2CushEl.textContent = lev >= 50 ? "50X ATIVO" : ("$" + cushionTarget.toLocaleString("en-US"));
 
         const radar = Array.isArray(d.radar) ? d.radar : (Array.isArray(ls.radar) ? ls.radar : (Array.isArray(st.radar) ? st.radar : []));
         let closest = null;
@@ -4293,11 +4273,22 @@
       }
     }
 
+    function updateCockpit4hCountdown() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const rem = 14400 - (nowSec % 14400);
+      const h = String(Math.floor(rem / 3600)).padStart(2, "0");
+      const m = String(Math.floor((rem % 3600) / 60)).padStart(2, "0");
+      const s = String(rem % 60).padStart(2, "0");
+      const topEl = document.getElementById("cockpit-4h-countdown");
+      if (topEl) topEl.textContent = `VELA 4H: ${h}:${m}:${s}`;
+      const kpiEl = document.getElementById("m2-4h-timer");
+      if (kpiEl) kpiEl.textContent = `${h}:${m}:${s}`;
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
-      try {
-        const savedMode = localStorage.getItem("1c_engine_view_mode") || "both";
-        setEngineViewMode(savedMode);
-      } catch (e) {}
+      switchLayaTab("rayner");
+      updateCockpit4hCountdown();
+      setInterval(updateCockpit4hCountdown, 1000);
       fetchMotor2RaynerStatus();
       fetchLayaNewsSentinel();
       setInterval(fetchMotor2RaynerStatus, 10000);

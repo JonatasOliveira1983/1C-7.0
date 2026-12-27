@@ -90,8 +90,8 @@ except RuntimeError:
 # V229: MULTI-TIMEFRAME (1D + 4H + 2H) MACRO TREND LOCK & PERSISTÊNCIA MONOTÔNICA DO HIGH WATERMARK
 # V230: UNSLOP MOBILE & DESIGN SYSTEM CANÔNICO (DESIGN.md, design_tokens.css, mobile_app.html 50X Cross)
 # V235: MOTOR #2 RAYNER 4H SNOWBALL (ELITE 11, 10x->20x->50x, SLOTS RISCO ZERO) & GROK / xAI DESIGN SYSTEM
-VERSION = "V237-COMPOUNDING-10K-DUAL-ENGINE-LAYA-NEWS"
-DEPLOYMENT_ID = "V237_10K_COMPOUNDING_DUAL_ENGINE_LAYA_NEWS"
+VERSION = "V238-PURE-M2-RAYNER-4H-ELITE11-20K-COMPOUNDING"
+DEPLOYMENT_ID = "V238_PURE_M2_20K_EQUILIBRADA_LAYA_NEWS"
 
 # Global Directory Configurations - Hardened for Docker/Cloud Run
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -429,23 +429,8 @@ async def lifespan(app: FastAPI):
                         await asyncio.sleep(60)
                 asyncio.create_task(bankroll_loop())
 
-                # [LAYA SOVEREIGN] Loop Autonomo de Varredura e Execucao da Matrix Elite (a cada 30s)
-                async def laya_autonomous_loop():
-                    logger.info("[LAYA-SOVEREIGN] Loop autonomo continuo ONLINE (intervalo: 30s)")
-                    await asyncio.sleep(2)  # Espera inicial minima para bootstrap rapido
-                    while True:
-                        try:
-                            from app.services.laya_router_service import laya_router_service
-                            from app.services.telemetry_service import telemetry_service
-                            t0_laya = time.time()
-                            res = await laya_router_service.scan_and_execute_autonomous(force_open_if_empty=True)
-                            telemetry_service.record_laya_cycle(time.time() - t0_laya)
-                            if res.get("order_opened"):
-                                logger.info(f"[LAYA-SOVEREIGN] Ordem autonoma aberta com sucesso: {res.get('best_setup', {}).get('symbol')}")
-                        except Exception as e:
-                            logger.error(f"[LAYA-SOVEREIGN] Erro na varredura continua: {e}")
-                        await asyncio.sleep(30)
-                asyncio.create_task(laya_autonomous_loop())
+                # [V238-PURE-M2] Motor #1 (Titan 2H) permanentemente desligado em favor do Motor #2 (Rayner 4H ELITE 11).
+                logger.info("[V238-PURE-M2] Motor #1 (Titan 2H) DESATIVADO. Execucao 100% dedicada ao Motor #2 Rayner 4H (ELITE 11) + Laya News Sentinel.")
 
                 # [TELEMETRY] Coletor Continuo de Alta Frequencia em Background (uPlot Ring Buffer)
                 try:
@@ -594,13 +579,8 @@ async def lifespan(app: FastAPI):
             except Exception as sandbox_err:
                 logger.error(f"Falha ao iniciar Sandbox Service: {sandbox_err}")
 
-            # 🧪 [V138-PROFITABILITY] Sandbox Swing Service ativado para operar os 15 slots de Swing (Timeframe 2H/15m)
-            try:
-                from services.sandbox_swing_service import sandbox_swing_service
-                await sandbox_swing_service.start()
-                logger.info("[SaaS] Sandbox Swing Service (Swing Lab) ONLINE!")
-            except Exception as swing_err:
-                logger.error(f"Falha ao iniciar Sandbox Swing Service: {swing_err}")
+            # [V238-PURE-M2] Sandbox Swing Service (M1 legado) desativado — operacao 100% M2 Rayner 4H ELITE 11.
+            logger.info("[V238-PURE-M2] Sandbox Swing Service (M1) em standby permanente.")
 
             # [V236-LAYA-NEWS-SENTINEL] Loop leve do Escudo de Noticias Cripto & Macro (Laya System 1)
             async def _laya_news_sentinel_loop():
