@@ -29,3 +29,10 @@ async def get_rayner_4h_status():
         return {"status": "running", **data}
     except Exception as exc:
         return {"status": "error", "message": str(exc)}
+
+
+@router.get("/elite11-intel")
+async def get_elite11_intel(force: bool = False):
+    """Raio-X institucional completo dos 11 pares (LSR, OI, Funding, Suporte/Resistencia 4H, Zonas de Liquidacao, EMA200, RSI10)."""
+    from services.elite11_intel_service import elite11_intel_service
+    return await elite11_intel_service.get_intel(force=force)
