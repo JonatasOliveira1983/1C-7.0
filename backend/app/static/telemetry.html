@@ -761,33 +761,33 @@
         </div>
       </div>
 
-      <!-- Card B: Parâmetros Canônicos V238 — Motor #2 Rayner 4H -->
+      <!-- Card B: Parâmetros Canônicos V239 — Motor B3 Turtle 40 -->
       <div class="panel-card" style="flex: 0 0 auto;">
         <div class="panel-card-header">
-          <span>PARÂMETROS MOTOR #2 • V238</span>
-          <span class="pill-badge pill-cyan">100% RAYNER 4H</span>
+          <span>PARÂMETROS MOTOR • V239</span>
+          <span class="pill-badge pill-cyan">TURTLE 40 (4H)</span>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:6px; font-family:var(--font-mono); font-size:10.5px;">
           <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-subtle); padding-bottom:3px;">
-            <span style="color:var(--text-muted);">BANCA & LOTE:</span>
-            <span style="color:var(--accent-gold); font-weight:800;">$20k BASE • 10% COMPOSTO</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-subtle); padding-bottom:3px;">
-            <span style="color:var(--text-muted);">ESCADA DINÂMICA:</span>
-            <span style="color:#60a5fa; font-weight:700;">10X (&lt;$19k) → 20X → 50X (&gt;=$23k)</span>
+            <span style="color:var(--text-muted);">RISK SIZING:</span>
+            <span style="color:var(--accent-gold); font-weight:800;">2.0% / TRADE (10X • TETO TIER)</span>
           </div>
           <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-subtle); padding-bottom:3px;">
             <span style="color:var(--text-muted);">GATILHO 4H:</span>
-            <span style="color:#0ECB81; font-weight:700;">EMA 200 + RSI(10) &lt;=30 / &gt;=70</span>
+            <span style="color:#0ECB81; font-weight:700;">DONCHIAN 40 + EMA 50/200</span>
           </div>
           <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-subtle); padding-bottom:3px;">
             <span style="color:var(--text-muted);">STOP / RISCO ZERO:</span>
-            <span style="color:var(--accent-cyan); font-weight:700;">SL 3.0 ATR • BE 1.2 ATR (+0.20%)</span>
+            <span style="color:var(--accent-cyan); font-weight:700;">SL 2.5 ATR • BE 1.8 ATR (+0.20%)</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-subtle); padding-bottom:3px;">
+            <span style="color:var(--text-muted);">TRAILING SEM TETO:</span>
+            <span style="color:#60a5fa; font-weight:700;">3.0 ATR APÓS RISCO ZERO</span>
           </div>
           <div style="display:flex; justify-content:space-between;">
             <span style="color:var(--text-muted);">BOLA DE NEVE:</span>
-            <span style="color:var(--accent-gold); font-weight:700;">MÁX. 1 RISCO • ZR ILIMITADO</span>
+            <span style="color:var(--accent-gold); font-weight:700;">MÁX. 2 RISCOS • ZR ILIMITADO</span>
           </div>
         </div>
       </div>
@@ -828,15 +828,15 @@
       <div style="background:#06080C; border:1px solid #1B232D; border-left:3px solid #60a5fa; border-radius:4px; padding:6px 12px; display:flex; align-items:center; justify-content:space-between; font-family:var(--font-mono); font-size:10.5px;">
         <div style="display:flex; align-items:center; gap:8px;">
           <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#60a5fa; box-shadow:0 0 8px #60a5fa;"></span>
-          <span style="color:#60a5fa; font-weight:800; letter-spacing:0.05em;">MOTOR #2 • RAYNER 4H ONLINE:</span>
+          <span style="color:#60a5fa; font-weight:800; letter-spacing:0.05em;">V239 • TURTLE 40 ONLINE:</span>
           <span style="color:#FFF;">Fechamento da vela 4H em <b id="scan-countdown-sec" style="color:#60a5fa; font-size:12px; font-weight:900;">--:--:--</b></span>
         </div>
         <div style="display:flex; align-items:center; gap:10px;">
           <span>UNIVERSO: <b style="color:#60a5fa;">ELITE 11 (OKX SWAP)</b></span>
           <span style="color:#333;">|</span>
-          <span>ESTRATÉGIA: <b style="color:#00F0FF;">EMA200 + RSI(10)</b></span>
+          <span>ESTRATÉGIA: <b style="color:#00F0FF;">DONCHIAN 40 + EMA 50/200</b></span>
           <span style="color:#333;">|</span>
-          <span>BANCA: <b style="color:#FCD535;">$20k • 10% COMPOSTO</b></span>
+          <span>RISCO: <b style="color:#FCD535;">2.0%/TRADE • 0/2 RISCO</b></span>
         </div>
       </div>
 
@@ -853,16 +853,16 @@
 
         <div class="panel-card" style="background: #0B0E14; border: 1px solid #1B232D; border-left: 3px solid #60a5fa; padding: 8px 12px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
-            <span style="font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); text-transform: uppercase;">MOTOR ATIVO (100% M2)</span>
-            <span class="pill-badge pill-cyan" id="card-laya-badge" style="font-size: 9px;">20X BASE</span>
+            <span style="font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); text-transform: uppercase;">MOTOR ATIVO (V239)</span>
+            <span class="pill-badge pill-cyan" id="card-laya-badge" style="font-size: 9px;">10X • 2% RISCO</span>
           </div>
-          <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 900; color: #60a5fa;" id="card-laya-mode">RAYNER 4H • ELITE 11</div>
-          <div style="font-family: var(--font-mono); font-size: 9px; color: #848E9C; margin-top: 2px;">Lote 10%: <b id="card-submodel-val" style="color:#FFF;">$2,000</b> • Escada: <b id="card-adx-val" style="color:#60a5fa;">10x/20x/50x</b></div>
+          <div style="font-family: var(--font-mono); font-size: 15px; font-weight: 900; color: #60a5fa;" id="card-laya-mode">TURTLE 40 • ELITE 11</div>
+          <div style="font-family: var(--font-mono); font-size: 9px; color: #848E9C; margin-top: 2px;">Risco/Trade: <b id="card-submodel-val" style="color:#FFF;">$400 (2%)</b> • Trail: <b id="card-adx-val" style="color:#60a5fa;">3.0 ATR</b></div>
         </div>
 
         <div class="panel-card" style="background: #0B0E14; border: 1px solid #1B232D; border-left: 3px solid #FCD535; padding: 8px 12px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
-            <span style="font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); text-transform: uppercase;">EQUITY TOTAL (V238)</span>
+            <span style="font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); text-transform: uppercase;">EQUITY TOTAL (V239)</span>
             <span class="pill-badge pill-gold" style="font-size: 9px;">100% LÍQUIDO</span>
           </div>
           <div style="font-family: var(--font-mono); font-size: 17px; font-weight: 900; color: #FCD535;" id="card-equity-val">$20,000.00</div>
@@ -898,13 +898,13 @@
               <tr style="border-bottom:1px solid #1B232D; color:#848E9C; font-size:8px; text-transform:uppercase; position:sticky; top:0; background:#0B0E14; z-index:2;">
                 <th style="padding:5px 6px;">PAR / 4H</th>
                 <th style="padding:5px 6px;">PREÇO / EMA200</th>
-                <th style="padding:5px 6px;">RSI(10) / DIST</th>
+                <th style="padding:5px 6px;">DONCHIAN 40 / DIST</th>
                 <th style="padding:5px 6px;">LSR (1H)</th>
                 <th style="padding:5px 6px;">OPEN INTEREST</th>
                 <th style="padding:5px 6px;">FUNDING 8H</th>
                 <th style="padding:5px 6px;">SUPORTE / RESIST. 4H</th>
                 <th style="padding:5px 6px;">LIQUIDAÇÕES / ÍMÃ</th>
-                <th style="padding:5px 6px;">SL 3 ATR / ZR 1.2</th>
+                <th style="padding:5px 6px;">SL 2.5 ATR / ZR 1.8</th>
               </tr>
             </thead>
             <tbody id="elite11-xray-tbody">
@@ -1370,17 +1370,17 @@
             <div style="background:#080C12; border:1px solid #1B232D; border-left:3px solid #60a5fa; border-radius:3px; padding:7px 9px;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
                 <span style="color:#60a5fa; font-weight:800; font-size:9px; letter-spacing:0.04em;">MESA LIVRE • PRONTIDÃO 4H</span>
-                <span class="pill-badge pill-cyan" style="font-size:7px;">${m2Lev}X RAYNER</span>
+                <span class="pill-badge pill-cyan" style="font-size:7px;">${m2Lev}X TURTLE 40</span>
               </div>
               <div style="font-size:8px; color:#848E9C; line-height:1.35;">
-                Aguardando fechamento de vela 4H na ELITE 11 com RSI(10) &lt;=30 (LONG) ou &gt;=70 (SHORT).
+                Aguardando fechamento de vela 4H na ELITE 11 com rompimento Donchian 40 + EMA 50/200.
               </div>
             </div>
 
             <div style="background:#06080C; border:1px solid #141A22; border-radius:3px; padding:7px 9px;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:8px; color:#848E9C; border-bottom:1px solid #141A22; padding-bottom:3px;">
                 <span style="font-weight:700; color:#FFF;">EXPANSÃO BOLA DE NEVE</span>
-                <span style="color:#60a5fa; font-weight:800;">1 RISCO + ZR ILIM.</span>
+                <span style="color:#60a5fa; font-weight:800;">2 RISCOS + ZR ILIM.</span>
               </div>
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; font-size:7.5px;">
                 <div style="background:#0B1017; border:1px dashed #0ECB81; border-radius:2px; padding:5px 6px;">
@@ -1643,14 +1643,16 @@
         const tierTxt = lev >= 50 ? '50X COLCHÃO' : (lev <= 10 ? '10X DEFESA' : '20X BASE');
 
         // SubHUD superior
+        const maxUnprot = Number(d.max_unprotected || 2);
+        const riskPct = Number(d.risk_per_trade_pct || 0.02);
         const fleetEl = document.getElementById('top-fleet-status');
-        if (fleetEl) fleetEl.textContent = `[${riskUsed}/1 RISCO] • [${zrSlots} ZR / ILIM.]`;
+        if (fleetEl) fleetEl.textContent = `[${riskUsed}/${maxUnprot} RISCO] • [${zrSlots} ZR / ILIM.]`;
         const topLevEl = document.getElementById('top-laya-mode');
-        if (topLevEl) topLevEl.textContent = tierTxt;
+        if (topLevEl) topLevEl.textContent = `${lev}X • ${(riskPct * 100).toFixed(1)}% RISCO`;
 
-        // Card C (Motor #2 lateral)
+        // Card C (Motor lateral)
         const levPill = document.getElementById('m2-lev-pill');
-        if (levPill) levPill.textContent = tierTxt;
+        if (levPill) levPill.textContent = `${lev}X • RISK SIZING`;
         const balEl = document.getElementById('m2-balance-val');
         if (balEl) {
           const sign = roi >= 0 ? '+' : '';
@@ -1658,23 +1660,17 @@
         }
         const cushEl = document.getElementById('m2-cushion-val');
         if (cushEl) {
-          const target50 = baseBal * 1.15;
-          if (bal >= target50) {
-            cushEl.textContent = '50X LIBERADO';
-            cushEl.style.color = 'var(--green, #9fe870)';
-          } else {
-            const rem = target50 - bal;
-            cushEl.textContent = `FALTA $${rem.toLocaleString('en-US', { maximumFractionDigits: 0 })} P/ 50X`;
-          }
+          cushEl.textContent = `RISCO $${(bal * riskPct).toLocaleString('en-US', { maximumFractionDigits: 0 })}/TRADE`;
+          cushEl.style.color = 'var(--blue, #5ea3ff)';
         }
         const slotsEl = document.getElementById('m2-slots-val');
         if (slotsEl) slotsEl.textContent = `${openSlots} ATIVAS • ${zrSlots} RISCO ZERO`;
 
         // 4 Cards Executivos (Centro)
         const cardBadge = document.getElementById('card-laya-badge');
-        if (cardBadge) cardBadge.textContent = tierTxt;
+        if (cardBadge) cardBadge.textContent = `${lev}X • ${(riskPct * 100).toFixed(1)}% RISCO`;
         const cardSub = document.getElementById('card-submodel-val');
-        if (cardSub) cardSub.textContent = `$${(bal * 0.10).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+        if (cardSub) cardSub.textContent = `$${(bal * riskPct).toLocaleString('en-US', { maximumFractionDigits: 0 })} (${(riskPct * 100).toFixed(1)}%)`;
         const eqVal = document.getElementById('card-equity-val');
         if (eqVal) eqVal.textContent = `$${bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         const realVal = document.getElementById('card-realized-val');
@@ -1686,7 +1682,7 @@
         const floorEl = document.getElementById('card-floor-val');
         if (floorEl) floorEl.textContent = `PISO $${floorValNum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         const slotsCard = document.getElementById('card-slots-val');
-        if (slotsCard) slotsCard.textContent = `${riskUsed}/1 Risco • ${zrSlots} ZR (Ilim.)`;
+        if (slotsCard) slotsCard.textContent = `${riskUsed}/${maxUnprot} Risco • ${zrSlots} ZR (Ilim.)`;
 
         // Card A (Custódia Ativa)
         const activePositions = Array.isArray(d.positions) ? d.positions : [];
@@ -1927,10 +1923,13 @@
           const magCol = isShortSqz ? '#0ECB81' : (isLongLiq ? '#F6465D' : '#848E9C');
 
           const atrPct = p.atr_pct !== null && p.atr_pct !== undefined ? Number(p.atr_pct) : null;
-          const slPct = atrPct !== null ? (atrPct * 3.0).toFixed(2) + '%' : '--';
-          const bePct = atrPct !== null ? (atrPct * 1.2).toFixed(2) + '%' : '--';
+          const slPct = atrPct !== null ? (atrPct * 2.5).toFixed(2) + '%' : '--';
+          const bePct = atrPct !== null ? (atrPct * 1.8).toFixed(2) + '%' : '--';
+          const distBrk = p.dist_breakout_pct !== null && p.dist_breakout_pct !== undefined ? Number(p.dist_breakout_pct) : null;
+          const isBreakoutNear = distBrk !== null && distBrk <= 1.5 && (trend === 'BULL' || trend === 'BEAR');
+          const brkRefPx = trend === 'BULL' ? p.hh40 : p.ll40;
 
-          return `<tr onclick="selectElitePair('${p.coin}')" style="cursor:pointer; border-bottom:1px solid rgba(27,35,45,0.65); ${isArmed ? 'background:rgba(14,203,129,0.06);' : ''}">
+          return `<tr onclick="selectElitePair('${p.coin}')" style="cursor:pointer; border-bottom:1px solid rgba(27,35,45,0.65); ${isBreakoutNear ? 'background:rgba(14,203,129,0.06);' : ''}">
             <td style="padding:4px 6px; white-space:nowrap;">
               <b style="color:#FFF; font-size:10.5px;">${p.coin || '--'}</b>
               <span style="display:inline-block; margin-left:4px; font-size:8px; font-weight:800; padding:1px 4px; border-radius:2px; color:${trendCol}; background:${isBull ? 'rgba(14,203,129,0.14)' : 'rgba(246,70,93,0.14)'};">${trend}</span>
@@ -1940,8 +1939,8 @@
               <div style="font-size:8px; color:#60a5fa;">EMA ${fmtPx(p.ema200)} ${distEma !== null ? `(${distEma >= 0 ? '+' : ''}${distEma.toFixed(1)}%)` : ''}</div>
             </td>
             <td style="padding:4px 6px; white-space:nowrap;">
-              <div style="color:${isArmed ? '#0ECB81' : '#EAECEF'}; font-weight:800;">${rsi !== null ? rsi.toFixed(1) : '--'}</div>
-              <div style="font-size:8px; color:${isArmed ? '#0ECB81' : '#848E9C'};">${distTrig !== null ? `falta ${distTrig.toFixed(1)} pts` : '--'}</div>
+              <div style="color:${isBreakoutNear ? '#0ECB81' : '#EAECEF'}; font-weight:800;">${brkRefPx ? fmtPx(brkRefPx) : '--'}</div>
+              <div style="font-size:8px; color:${isBreakoutNear ? '#0ECB81' : '#848E9C'};">${distBrk !== null ? `falta ${distBrk.toFixed(1)}%` : '--'}</div>
             </td>
             <td style="padding:4px 6px; white-space:nowrap;">
               <div style="color:${lsrCol}; font-weight:800;">${lsr !== null ? lsr.toFixed(2) : '--'}</div>

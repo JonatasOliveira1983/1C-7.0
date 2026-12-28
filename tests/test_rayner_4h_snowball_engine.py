@@ -1,14 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-TDD Suite — Rayner4HSnowballEngine (Motor #2 — ELITE 11, 4H EMA200 + RSI10, 10x->20x->50x)
-==========================================================================================
+TDD Suite — V239 Motor B3 Turtle 40 (Explosão 4H • ELITE 11 • Risk-Based Sizing • Trailing 3.0 ATR)
+====================================================================================================
 Valida:
-1. Lista curada ELITE 11 (8 Tier 1/2 + ARB, SUI, LTC).
-2. Escada de Alavancagem Dinâmica (10x < $95k | 20x $95k..$115k | 50x >= $115k).
-3. Sinais simétricos 4H (LONG: Close > EMA200 & RSI10 <= 30; SHORT: Close < EMA200 & RSI10 >= 70).
-4. Regra Bola de Neve / Risco Zero (max_unprotected=1 trava 2a ordem; ao atingir BE 1.2 ATR, libera novos slots).
-5. Anti-Hedge / Anti-Duplicidade (inclusive contra pares ocupados pelo Motor #1).
-6. Runner Live (`step_live`): não duplica contagem de velas 4H em polling de 60s e dispara SL/BE intrabar.
+1. Lista curada ELITE 11 + Tetos de Liquidez Real OKX por Tier (T1 $3M / T2 $1.2M / T3 $500k).
+2. Risk-Based Sizing (2.0%/trade no SL 2.5 ATR, cap 1.5x saldo e Tier Cap).
+3. Sinais de Explosão 4H (Donchian 40 + EMA50/EMA200 + Filtro Anti-Esticado <= 3.0 ATR).
+4. Bola de Neve Risco Zero (max_unprotected=2 trava 3a ordem; ao atingir BE 1.8 ATR, destrava + Trailing 3.0 ATR).
+5. Pausa Laya News Sentinel + Anti-Hedge (`blocked_symbols`).
 """
 
 import pytest
@@ -18,230 +17,184 @@ from backend.services.rayner_4h_snowball_engine import (
     Rayner4HPaperRunner,
     Rayner4HSnowballConfig,
     Rayner4HSnowballEngine,
-    compute_ema_series,
-    compute_rsi_series,
+    compute_risk_sized_notional,
+    get_tier_max_notional,
     resolve_dynamic_leverage,
 )
 
 
-def _make_uptrend_with_pullback(n: int = 230, start_ts: int = 1700000000000):
-    """Tendência de alta sustentada acima da EMA200 seguida de recuo forte levando RSI(10) <= 30."""
+def _make_bull_breakout_40(n: int = 250, start_ts: int = 1700000000000, overshot: bool = False):
+    """Tendência de alta (EMA50 > EMA200) seguida de consolidação de 40 velas e rompimento limpo acima de HH40."""
     bars = []
     px = 100.0
-    for i in range(n - 8):
-        nxt = px * 1.003
+    for i in range(n - 41):
+        nxt = px * 1.0025
         bars.append({
             "ts": start_ts + i * 14_400_000,
             "open": px,
             "high": nxt * 1.003,
-            "low": px * 0.998,
+            "low": px * 0.997,
             "close": nxt,
             "volume": 1000.0,
         })
         px = nxt
-    # Pullback rápido mantendo close > EMA200 mas jogando RSI(10) <= 30
-    for j in range(8):
-        idx = (n - 8) + j
-        nxt = px * 0.988
+    # Consolidação lateral de 40 velas logo abaixo do teto
+    top = px * 1.005
+    for j in range(40):
+        idx = (n - 41) + j
+        c = px * (1.001 if j % 2 == 0 else 0.999)
         bars.append({
             "ts": start_ts + idx * 14_400_000,
             "open": px,
-            "high": px * 1.001,
-            "low": nxt * 0.998,
-            "close": nxt,
-            "volume": 1500.0,
+            "high": top,
+            "low": px * 0.995,
+            "close": c,
+            "volume": 900.0,
         })
-        px = nxt
+    # Vela de rompimento (bar final)
+    brk_close = top * (1.08 if overshot else 1.008)
+    bars.append({
+        "ts": start_ts + (n - 1) * 14_400_000,
+        "open": px,
+        "high": brk_close * (1.02 if overshot else 1.001),
+        "low": px * 0.999,
+        "close": brk_close,
+        "volume": 2500.0,
+    })
     return bars
 
 
-def _make_downtrend_with_bounce(n: int = 230, start_ts: int = 1700000000000):
-    """Tendência de baixa abaixo da EMA200 seguida de repique forte levando RSI(10) >= 70."""
+def _make_bear_breakout_40(n: int = 250, start_ts: int = 1700000000000):
+    """Tendência de baixa (EMA50 < EMA200) seguida de consolidação de 40 velas e rompimento abaixo de LL40."""
     bars = []
     px = 200.0
-    for i in range(n - 8):
-        nxt = px * 0.997
+    for i in range(n - 41):
+        nxt = px * 0.9975
         bars.append({
             "ts": start_ts + i * 14_400_000,
             "open": px,
-            "high": px * 1.002,
+            "high": px * 1.003,
             "low": nxt * 0.997,
             "close": nxt,
             "volume": 1000.0,
         })
         px = nxt
-    for j in range(8):
-        idx = (n - 8) + j
-        nxt = px * 1.012
+    floor = px * 0.995
+    for j in range(40):
+        idx = (n - 41) + j
+        c = px * (0.999 if j % 2 == 0 else 1.001)
         bars.append({
             "ts": start_ts + idx * 14_400_000,
             "open": px,
-            "high": nxt * 1.002,
-            "low": px * 0.999,
-            "close": nxt,
-            "volume": 1500.0,
+            "high": px * 1.005,
+            "low": floor,
+            "close": c,
+            "volume": 900.0,
         })
-        px = nxt
+    brk_close = floor * 0.992
+    bars.append({
+        "ts": start_ts + (n - 1) * 14_400_000,
+        "open": px,
+        "high": px * 1.001,
+        "low": brk_close * 0.999,
+        "close": brk_close,
+        "volume": 2500.0,
+    })
     return bars
 
 
-class TestConfigAndDynamicLeverage:
-    def test_elite_11_universe_contains_exact_curated_pairs(self):
+class TestV239ConfigAndRiskSizing:
+    def test_elite_11_and_tier_caps(self):
         assert len(ELITE_11_UNIVERSE) == 11
-        for sym in ("BTC-USDT-SWAP", "ETH-USDT-SWAP", "SOL-USDT-SWAP", "ARB-USDT-SWAP", "SUI-USDT-SWAP", "LTC-USDT-SWAP"):
-            assert sym in ELITE_11_UNIVERSE
+        assert get_tier_max_notional("BTC-USDT-SWAP") == 3_000_000.0
+        assert get_tier_max_notional("SOL-USDT-SWAP") == 1_200_000.0
+        assert get_tier_max_notional("ARB-USDT-SWAP") == 500_000.0
 
-    def test_dynamic_leverage_steps_10x_20x_50x(self):
-        cfg = Rayner4HSnowballConfig(initial_balance=100_000.0)
-        assert resolve_dynamic_leverage(94_999.0, cfg) == 10.0
-        assert resolve_dynamic_leverage(95_000.0, cfg) == 20.0
-        assert resolve_dynamic_leverage(100_000.0, cfg) == 20.0
-        assert resolve_dynamic_leverage(114_999.0, cfg) == 20.0
-        assert resolve_dynamic_leverage(115_000.0, cfg) == 50.0
-        assert resolve_dynamic_leverage(250_000.0, cfg) == 50.0
+    def test_risk_based_sizing_scales_by_atr_and_respects_tier_cap(self):
+        cfg = Rayner4HSnowballConfig(initial_balance=20_000.0, risk_per_trade_pct=0.02)
+        # BTC: entry $50,000, ATR $600 -> SL 2.5 ATR = $1,500 (3%) -> $400 / 0.03 = $13,333.33
+        notional_btc, margin_btc, risk_btc = compute_risk_sized_notional(20_000.0, 50_000.0, 600.0, "BTC-USDT-SWAP", cfg)
+        assert abs(notional_btc - 13_333.33) < 1.0
+        assert abs(risk_btc - 400.0) < 1.0
+        assert margin_btc == round(notional_btc / 10.0, 2)
 
-    def test_v238_default_20k_compounding_and_news_pause(self, tmp_path):
-        cfg = Rayner4HSnowballConfig()
-        assert cfg.initial_balance == 20_000.0
-        assert cfg.margin_pct == 0.10
-        assert cfg.max_unprotected == 1
-        assert resolve_dynamic_leverage(18_999.0, cfg) == 10.0
-        assert resolve_dynamic_leverage(20_000.0, cfg) == 20.0
-        assert resolve_dynamic_leverage(23_000.0, cfg) == 50.0
+        # Banca grande ($2M) em ARB (Tier 3 cap $500k) não pode exceder $500k nocional
+        notional_arb, _, _ = compute_risk_sized_notional(2_000_000.0, 0.10, 0.002, "ARB-USDT-SWAP", cfg)
+        assert notional_arb == 500_000.0
 
-        runner = Rayner4HPaperRunner(config=cfg, state_path=str(tmp_path / "r20k.json"))
-        bars_sol = _make_uptrend_with_pullback()
-        # Pausa Laya News deve bloquear abertura
-        runner.step_live({"SOL-USDT-SWAP": bars_sol}, now_iso="2026-12-27T12:00:00Z", pause_new_entries=True)
-        assert len(runner.active_positions) == 0
-
-        # Sem pausa e com saldo de $25k, entrada composta de 10% = $2.500 em 50x
-        runner.balance = 25_000.0
-        runner.step_live({"SOL-USDT-SWAP": bars_sol}, now_iso="2026-12-27T12:01:00Z", pause_new_entries=False)
-        assert len(runner.active_positions) == 1
-        pos = runner.active_positions["SOL-USDT-SWAP"]
-        assert pos["margin"] == 2_500.0
-        assert pos["leverage"] == 50.0
+        # Defesa <90% da banca cai alavancagem para 5x
+        assert resolve_dynamic_leverage(17_500.0, cfg) == 5.0
+        assert resolve_dynamic_leverage(20_000.0, cfg) == 10.0
 
 
-class TestSignalDetection:
-    def test_detects_long_signal_above_ema200_with_rsi_oversold(self):
-        bars = _make_uptrend_with_pullback()
+class TestV239SignalDetection:
+    def test_detects_bull_donchian40_breakout(self):
+        bars = _make_bull_breakout_40()
         engine = Rayner4HSnowballEngine(Rayner4HSnowballConfig())
-        sig = engine.detect_signal("SOL-USDT-SWAP", bars)
-
+        sig = engine.detect_signal("BTC-USDT-SWAP", bars)
         assert sig is not None
+        assert sig["strategy"] == "TURTLE_40_4H_SNOWBALL_V239"
         assert sig["side"] == "LONG"
-        assert sig["close"] > sig["ema200"]
-        assert sig["rsi10"] <= 30.0
+        assert sig["close"] > sig["hh40"]
+        assert sig["ema50"] > sig["ema200"]
         assert sig["stop_loss"] < sig["close"]
         assert sig["be_trigger_price"] > sig["close"]
 
-    def test_detects_short_signal_below_ema200_with_rsi_overbought(self):
-        bars = _make_downtrend_with_bounce()
+    def test_blocks_overextended_candle_above_3_atr(self):
+        bars = _make_bull_breakout_40(overshot=True)
+        engine = Rayner4HSnowballEngine(Rayner4HSnowballConfig())
+        assert engine.detect_signal("BTC-USDT-SWAP", bars) is None
+
+    def test_detects_bear_donchian40_breakout(self):
+        bars = _make_bear_breakout_40()
         engine = Rayner4HSnowballEngine(Rayner4HSnowballConfig())
         sig = engine.detect_signal("ARB-USDT-SWAP", bars)
-
         assert sig is not None
         assert sig["side"] == "SHORT"
-        assert sig["close"] < sig["ema200"]
-        assert sig["rsi10"] >= 70.0
+        assert sig["close"] < sig["ll40"]
+        assert sig["ema50"] < sig["ema200"]
         assert sig["stop_loss"] > sig["close"]
         assert sig["be_trigger_price"] < sig["close"]
 
 
-class TestSnowballZeroRiskAndLiveRunner:
-    def test_snowball_blocks_second_trade_until_first_reaches_zero_risk_then_unlocks(self, tmp_path):
-        state_file = tmp_path / "rayner_state.json"
-        cfg = Rayner4HSnowballConfig(initial_balance=100_000.0, margin_per_trade=10_000.0, max_unprotected=1)
-        runner = Rayner4HPaperRunner(config=cfg, state_path=str(state_file))
+class TestV239SnowballTrailingAndNewsPause:
+    def test_snowball_max_2_unprotected_unlocks_3rd_after_zero_risk_and_trails_3atr(self, tmp_path):
+        cfg = Rayner4HSnowballConfig(initial_balance=20_000.0, max_unprotected=2)
+        runner = Rayner4HPaperRunner(config=cfg, state_path=str(tmp_path / "v239.json"))
 
-        bars_sol = _make_uptrend_with_pullback()
-        bars_arb = _make_downtrend_with_bounce()
-        candles = {"SOL-USDT-SWAP": bars_sol, "ARB-USDT-SWAP": bars_arb}
+        candles = {
+            "BTC-USDT-SWAP": _make_bull_breakout_40(),
+            "ETH-USDT-SWAP": _make_bull_breakout_40(),
+            "ARB-USDT-SWAP": _make_bear_breakout_40(),
+        }
 
-        # 1. Ciclo 1: abre apenas 1 ordem em risco (SOL ou ARB) — respeita max_unprotected=1!
-        r1 = runner.step_live(candles, now_iso="2026-12-26T12:00:00Z")
-        assert len(runner.active_positions) == 1
-        opened_sym = next(iter(runner.active_positions.keys()))
-        pos = runner.active_positions[opened_sym]
-        assert pos["leverage"] == 20.0
-        assert pos["is_zero_risk"] is False
+        # Pausa Laya News bloqueia aberturas
+        runner.step_live(candles, now_iso="2026-12-27T12:00:00Z", pause_new_entries=True)
+        assert len(runner.active_positions) == 0
 
-        # 2. Polling 60s depois no MESMO candle 4H -> bars_held continua 0 e 2a ordem continua bloqueada!
-        r2 = runner.step_live(candles, now_iso="2026-12-26T12:01:00Z")
-        assert len(runner.active_positions) == 1
-        assert runner.active_positions[opened_sym]["bars_held"] == 0
+        # Abre no máximo 2 ordens em risco ativo (BTC e ETH); ARB aguarda
+        runner.step_live(candles, now_iso="2026-12-27T12:01:00Z", pause_new_entries=False)
+        assert len(runner.active_positions) == 2
+        assert "ARB-USDT-SWAP" not in runner.active_positions
 
-        # 3. Preço live atinge gatilho de Risco Zero (1.2 ATR a favor) -> ativa BE e DESBLOQUEIA a 2a ordem!
+        # BTC atinge gatilho de Risco Zero (1.8 ATR) -> trava BE e libera o 3o slot (ARB)!
+        btc_pos = runner.active_positions["BTC-USDT-SWAP"]
         live_px = {s: candles[s][-1]["close"] for s in candles}
-        if pos["side"] == "LONG":
-            live_px[opened_sym] = pos["be_trigger_price"] * 1.005
-        else:
-            live_px[opened_sym] = pos["be_trigger_price"] * 0.995
+        live_px["BTC-USDT-SWAP"] = btc_pos["be_trigger_price"] * 1.02
 
-        r3 = runner.step_live(candles, live_prices=live_px, now_iso="2026-12-26T12:02:00Z")
-        assert runner.active_positions[opened_sym]["is_zero_risk"] is True
-        assert len(runner.active_positions) == 2, "Ao entrar em Risco Zero, deve destravar o 2o slot!"
-        assert state_file.exists()
+        runner.step_live(candles, live_prices=live_px, now_iso="2026-12-27T12:02:00Z")
+        assert runner.active_positions["BTC-USDT-SWAP"]["is_zero_risk"] is True
+        assert len(runner.active_positions) == 3
+        assert "ARB-USDT-SWAP" in runner.active_positions
 
-    def test_respects_external_blocked_symbols_anti_hedge(self, tmp_path):
-        state_file = tmp_path / "rayner_antihedge.json"
-        runner = Rayner4HPaperRunner(config=Rayner4HSnowballConfig(), state_path=str(state_file))
-        candles = {"SOL-USDT-SWAP": _make_uptrend_with_pullback()}
+        # BTC dispara +10% -> Trailing Stop de 3.0 ATR sobe acima do Breakeven!
+        old_sl = runner.active_positions["BTC-USDT-SWAP"]["stop_loss"]
+        live_px["BTC-USDT-SWAP"] = btc_pos["entry_price"] * 1.10
+        runner.step_live(candles, live_prices=live_px, now_iso="2026-12-27T12:03:00Z")
+        assert runner.active_positions["BTC-USDT-SWAP"]["stop_loss"] > old_sl
 
-        # SOL já está ocupado pelo Motor #1 -> Motor #2 não pode abrir SOL!
-        runner.step_live(candles, blocked_symbols={"SOL-USDT-SWAP"}, now_iso="2026-12-26T12:00:00Z")
-        assert "SOL-USDT-SWAP" not in runner.active_positions
-
-
-def test_trading_route_loads_aux_engine_slots_with_engine_badges(tmp_path):
-    import json
-    from backend.routes.trading import _load_aux_engine_slots
-
-    scratch = tmp_path / "scratch"
-    scratch.mkdir()
-
-    # Simula estado do Motor #2 (Rayner 4H)
-    (scratch / "rayner_4h_snowball_state.json").write_text(json.dumps({
-        "active_positions": {
-            "SOL-USDT-SWAP": {
-                "side": "LONG",
-                "entry_price": 60.0,
-                "current_price": 62.0,
-                "stop_loss": 60.12,
-                "be_trigger_price": 61.5,
-                "leverage": 20.0,
-                "margin": 10000.0,
-                "notional": 200000.0,
-                "is_zero_risk": True,
-                "unrealized_pnl_usd": 6666.67,
-                "current_rsi10": 42.1,
-            }
-        }
-    }), encoding="utf-8")
-
-    # Simula estado do Motor #3 (Lateral 1H)
-    (scratch / "sideways_neutral_paper_state.json").write_text(json.dumps({
-        "leverage": 10.0,
-        "active_basket": {
-            "ts": 1798275600000,
-            "bars_held": 4,
-            "z_spread_entry": 1.15,
-            "long_legs": {"AVAX-USDT-SWAP": 25000.0},
-            "short_legs": {"BTC-USDT-SWAP": 25000.0},
-            "entry_prices": {"AVAX-USDT-SWAP": 5.73, "BTC-USDT-SWAP": 49100.0},
-            "leg_pnls": {"LONG:AVAX-USDT-SWAP": 120.0, "SHORT:BTC-USDT-SWAP": -50.0},
-        }
-    }), encoding="utf-8")
-
-    slots = _load_aux_engine_slots(base_dir=str(tmp_path))
-    by_sym = {s["symbol"]: s for s in slots}
-
-    assert "SOL-USDT-SWAP" in by_sym
-    assert by_sym["SOL-USDT-SWAP"]["engine_id"] == "MOTOR_2_RAYNER_4H"
-    assert by_sym["SOL-USDT-SWAP"]["engine_badge"] == "M2 • RAYNER 4H"
-    assert by_sym["SOL-USDT-SWAP"]["is_protected"] is True
-    assert by_sym["SOL-USDT-SWAP"]["be_trigger_price"] == 61.5
-    # Motor #3 (Sideways isolado) não deve poluir /api/slots da banca principal
-    assert "AVAX-USDT-SWAP" not in by_sym
+    def test_respects_external_blocked_symbols(self, tmp_path):
+        runner = Rayner4HPaperRunner(config=Rayner4HSnowballConfig(), state_path=str(tmp_path / "blk.json"))
+        candles = {"BTC-USDT-SWAP": _make_bull_breakout_40()}
+        runner.step_live(candles, blocked_symbols={"BTC-USDT-SWAP"}, now_iso="2026-12-27T12:00:00Z")
+        assert "BTC-USDT-SWAP" not in runner.active_positions

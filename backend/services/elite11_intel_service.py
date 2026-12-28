@@ -218,26 +218,50 @@ class Elite11IntelService:
                 pass
 
         sr_liq = compute_sr_and_liquidations(price=price, highs=highs, lows=lows, atr14=atr14)
+        ema50 = float(m2_row.get("ema50") or 0.0)
+        hh40 = float(m2_row.get("hh40") or (max(highs[1:41]) if len(highs) >= 41 else 0.0))
+        ll40 = float(m2_row.get("ll40") or (min(lows[1:41]) if len(lows) >= 41 else 0.0))
         dist_ema_pct = round(((price - ema200) / ema200) * 100.0, 2) if ema200 > 0 else 0.0
         atr_pct = round((atr14 / price) * 100.0, 2) if (price > 0 and atr14 > 0) else 0.0
 
         is_bull = trend == "BULL"
         dist_trigger = round(max(0.0, rsi10 - 30.0) if is_bull else max(0.0, 70.0 - rsi10), 2)
-        sl_preview = round(price - 3.0 * atr14, 6) if is_bull else round(price + 3.0 * atr14, 6)
-        be_preview = round(price + 1.2 * atr14, 6) if is_bull else round(price - 1.2 * atr14, 6)
+        if is_bull and hh40 > 0:
+            dist_brk = round(max(0.0, ((hh40 - price) / max(price, 1e-9)) * 100.0), 2)
+            brk_side = "LONG > HH40"
+        elif trend == "BEAR" and ll40 > 0:
+            dist_brk = round(max(0.0, ((price - ll40) / max(price, 1e-9)) * 100.0), 2)
+            brk_side = "SHORT < LL40"
+        else:
+            d_up = ((hh40 - price) / max(price, 1e-9) * 100.0) if hh40 > 0 else 99.0
+            d_dn = ((price - ll40) / max(price, 1e-9) * 100.0) if ll40 > 0 else 99.0
+            dist_brk = round(max(0.0, min(d_up, d_dn)), 2)
+            brk_side = "AGUARDANDO EMA50/200"
+
+        sl_preview = round(price - 2.5 * atr14, 6) if is_bull else round(price + 2.5 * atr14, 6)
+        be_preview = round(price + 1.8 * atr14, 6) if is_bull else round(price - 1.8 * atr14, 6)
+        tier_cap = float(m2_row.get("tier_cap_usd") or (3_000_000.0 if ccy in ("BTC", "ETH") else (1_200_000.0 if ccy in ("SOL", "XRP", "BNB", "DOGE") else 500_000.0)))
 
         return {
             "symbol": inst_id,
             "coin": ccy,
             "price": round(price, 6),
             "trend": trend,
+            "ema50": round(ema50, 6),
             "ema200": round(ema200, 6),
+            "hh40": round(hh40, 6),
+            "ll40": round(ll40, 6),
+            "dist_breakout_pct": dist_brk,
+            "breakout_side": brk_side,
+            "tier_cap_usd": tier_cap,
             "dist_ema200_pct": dist_ema_pct,
             "rsi10": round(rsi10, 2),
-            "trigger_side": "LONG <= 30" if is_bull else "SHORT >= 70",
+            "trigger_side": brk_side,
             "dist_trigger_pts": dist_trigger,
             "atr14": round(atr14, 6),
             "atr_pct": atr_pct,
+            "sl_preview_2_5atr": sl_preview,
+            "be_preview_1_8atr": be_preview,
             "sl_preview_3atr": sl_preview,
             "be_preview_1_2atr": be_preview,
             "lsr": round(lsr, 2),

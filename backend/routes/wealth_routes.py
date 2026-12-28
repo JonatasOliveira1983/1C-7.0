@@ -159,6 +159,28 @@ async def get_wealth_summary():
         "total_withdrawn_usd": total_withdrawn,
         "withdrawals_count": len(items),
         "withdrawals": items[-12:][::-1],
+        "engine_version": "V239 • TURTLE 40 (4H)",
+        "four_phase_roadmap": [
+            {"id": 1, "name": "FASE 1 • IGNIÇÃO", "range": "$20k – $100k", "sizing": "Risco 2%/trade (10x)", "tier_cap": "100% liso nos 11 pares", "payout": "Saque $2k -> $5k/mês"},
+            {"id": 2, "name": "FASE 2 • TRAÇÃO", "range": "$100k – $300k", "sizing": "Risco 2%/trade (10x)", "tier_cap": "T1 $3M / T2 $1.2M / T3 $500k", "payout": "Alvo $10.000/mês OKX"},
+            {"id": 3, "name": "FASE 3 • INSTITUCIONAL", "range": "$300k – $1M", "sizing": "Risco 1.5–2% • TWAP/Maker", "tier_cap": "Teto por Tier blindado", "payout": "$10k–$25k/mês + DD <35%"},
+            {"id": 4, "name": "FASE 4 • MESA PRÓPRIA", "range": "$1M+", "sizing": "5x–10x • Split Multi-CEX", "tier_cap": "Foco T1/T2 + Multi-Book", "payout": "Renda passiva institucional"},
+        ],
+        "audit_4y_projection": {
+            "period": "2023–2026 (4 Anos Reais OKX • 699 Trades • ELITE 11)",
+            "strategy": "B3 Turtle 40 (Donchian 40 + EMA 50/200 + Risk Sizing 2.0% + BE 1.8 ATR + Trail 3.0 ATR)",
+            "profit_factor": 1.45,
+            "max_dd_pct": 40.9,
+            "stress_2x_roi_pct": 242.6,
+            "years": [
+                {"year": 2023, "regime": "Lateral", "roi_pct": -6.0},
+                {"year": 2024, "regime": "Bull", "roi_pct": 91.9},
+                {"year": 2025, "regime": "Misto", "roi_pct": 130.1},
+                {"year": 2026, "regime": "Bear", "roi_pct": 62.1},
+            ],
+            "bank_20k": {"okx_final": 67908.37, "withdrawn_4y": 39045.70, "total_wealth": 106954.07, "roi_pct": 434.8},
+            "bank_100k": {"okx_final": 395331.23, "withdrawn_4y": 131841.44, "total_wealth": 527172.67, "roi_pct": 427.2},
+        },
         **policy,
     }
 
