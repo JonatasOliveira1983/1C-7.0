@@ -1642,17 +1642,19 @@
         const riskUsed = Math.max(0, openSlots - zrSlots);
         const tierTxt = lev >= 50 ? '50X COLCHÃO' : (lev <= 10 ? '10X DEFESA' : '20X BASE');
 
-        // SubHUD superior
+        // SubHUD superior (V240 Auto-Regime + Auto-Profile)
         const maxUnprot = Number(d.max_unprotected || 2);
-        const riskPct = Number(d.risk_per_trade_pct || 0.02);
+        const riskPct = Number(d.risk_per_trade_pct || 0.035);
+        const engLabel = (d.active_engine === 'RAYNER_4H') ? 'RAYNER 4H (BEAR)' : 'TURTLE 40 (BULL)';
+        const profLabel = String(d.auto_profile || 'AUTO_MODERADO').replace('_', ' ');
         const fleetEl = document.getElementById('top-fleet-status');
-        if (fleetEl) fleetEl.textContent = `[${riskUsed}/${maxUnprot} RISCO] • [${zrSlots} ZR / ILIM.]`;
+        if (fleetEl) fleetEl.textContent = `${engLabel} • [${riskUsed}/${maxUnprot} RISCO] • [${zrSlots} ZR]`;
         const topLevEl = document.getElementById('top-laya-mode');
-        if (topLevEl) topLevEl.textContent = `${lev}X • ${(riskPct * 100).toFixed(1)}% RISCO`;
+        if (topLevEl) topLevEl.textContent = `${profLabel} (${lev}X)`;
 
         // Card C (Motor lateral)
         const levPill = document.getElementById('m2-lev-pill');
-        if (levPill) levPill.textContent = `${lev}X • RISK SIZING`;
+        if (levPill) levPill.textContent = `${profLabel} • ${lev}X`;
         const balEl = document.getElementById('m2-balance-val');
         if (balEl) {
           const sign = roi >= 0 ? '+' : '';
@@ -1660,15 +1662,17 @@
         }
         const cushEl = document.getElementById('m2-cushion-val');
         if (cushEl) {
-          cushEl.textContent = `RISCO $${(bal * riskPct).toLocaleString('en-US', { maximumFractionDigits: 0 })}/TRADE`;
+          cushEl.textContent = `${engLabel}`;
           cushEl.style.color = 'var(--blue, #5ea3ff)';
         }
         const slotsEl = document.getElementById('m2-slots-val');
         if (slotsEl) slotsEl.textContent = `${openSlots} ATIVAS • ${zrSlots} RISCO ZERO`;
 
         // 4 Cards Executivos (Centro)
+        const cardMode = document.getElementById('card-laya-mode');
+        if (cardMode) cardMode.textContent = engLabel;
         const cardBadge = document.getElementById('card-laya-badge');
-        if (cardBadge) cardBadge.textContent = `${lev}X • ${(riskPct * 100).toFixed(1)}% RISCO`;
+        if (cardBadge) cardBadge.textContent = `${profLabel} • ${lev}X`;
         const cardSub = document.getElementById('card-submodel-val');
         if (cardSub) cardSub.textContent = `$${(bal * riskPct).toLocaleString('en-US', { maximumFractionDigits: 0 })} (${(riskPct * 100).toFixed(1)}%)`;
         const eqVal = document.getElementById('card-equity-val');

@@ -1,27 +1,28 @@
 # -*- coding: utf-8 -*-
 """
-Rayner4HSnowballEngine (V239 — Motor B3 Turtle 40 • Explosão 4H • ELITE 11 • Risk-Based Sizing)
-===============================================================================================
+Rayner4HSnowballEngine (V240 — Cérebro Adaptativo Autônomo: Auto-Regime + Auto-Profile)
+========================================================================================
 Auditado em 4 ANOS REAIS da OKX (2023 Lateral, 2024 Bull, 2025 Misto, 2026 Bear — 99.446 velas 4H,
-699 trades reais, PF 1.45, +435% em $20k / +427% em $100k, Estresse 2x +243% com PF 1.31):
+648 trades reais, PF 1.67, Max DD 41.8%, Estresse 2x +490% com PF 1.44):
+  - Banca $20k : $172.598 OKX + $65.102 sacados = $237.700 (+1.088,5%)
+  - Banca $100k: $817.394 OKX + $123.912 sacados = $941.306 (+841,3%, 10 meses em $10k/mês)
 
-  - Universo Curado (ELITE 11):
-      BTC, ETH, SOL, XRP, BNB, DOGE, AVAX, LINK, ARB, SUI, LTC
-  - Sinal de Explosão / Tendência 4H (B3 Turtle 40):
-      * Filtro Anti-Esticado: (High - Low) / ATR(14) <= 3.0
-      * LONG : Close > Máxima(40 velas 4H) AND Close > EMA(50) AND EMA(50) > EMA(200)
-      * SHORT: Close < Mínima(40 velas 4H) AND Close < EMA(50) AND EMA(50) < EMA(200)
-  - Dimensionamento por Risco Fixo (Risk-Based Sizing):
-      * Cada trade arrisca exatamente 2.0% da banca no Stop Loss (2.5 ATR).
-      * Teto de Liquidez Real OKX por Tier:
-          T1 (BTC, ETH): $3,000,000 | T2 (SOL, XRP, BNB, DOGE): $1,200,000 | T3 (demais): $500,000
-      * Cap individual de nocional <= 1.5x o saldo atual; margem alocada em 10x mantendo >= 25% livre.
-  - Gestão de Saídas & Bola de Neve (Risco Zero + Trailing sem Teto):
-      * Stop Loss inicial: 2.5 * ATR(14)
-      * Risco Zero (Breakeven): ativa em +1.8 * ATR(14) -> trava SL em +0.20% (mediana ~16h)
-      * Trailing Stop: após Risco Zero, acompanha o extremo da posição com 3.0 * ATR(14) sem teto!
-      * Expansão Bola de Neve: máx. 2 ordens em risco ativo (`max_unprotected = 2`, 4% risco total)
-        + slots ILIMITADOS no Risco Zero (chegou a surfar até 10 moedas juntas em tendências fortes).
+Arquitetura 100% Autônoma (Zero Seleção Manual):
+  1. Oráculo de Regime Macro (100% Causal via BTC 4H):
+     - BULL / EXPANSÃO (BTC > EMA 200 Diária [EMA 1200 em 4H] e Vol ativa):
+         -> Liga MOTOR A (B3 Turtle 40: Donchian 40 + EMA 50/200 + Anti-Esticado <=3 ATR,
+            SL 2.5 ATR, Risco Zero 1.8 ATR -> Trailing 3.0 ATR sem teto, máx. 2 riscos + ZR ilim.)
+     - BEAR / ALTA VOLATILIDADE (BTC < EMA 200 Diária e Vol ativa):
+         -> Liga MOTOR B (Rayner 4H Snowball: EMA 200 + RSI10 <=30 / >=70,
+            SL 3.0 ATR, Risco Zero 1.2 ATR, saída RSI 45/55 ou 48h, máx. 1 risco + ZR ilim.)
+     - BAIXA VOLATILIDADE (BTC ATR% médio < 1.05%):
+         -> Liga MODO DEFESA (B3 com risco conservador 2.0%)
+  2. Governador Automático de Perfil (Auto-Profile / House Money):
+     - AUTO_DEFESA   (Vol baixa OU saldo < 98% base OU DD do pico >= 18%): B3 2.0% (10x, Cap 1.5x) | Rayner 10x-20x
+     - AUTO_MODERADO (Construindo colchão / DD entre 10% e 18%)          : B3 3.5% (20x, Cap 3.0x) | Rayner 20x-50x
+     - AUTO_TURBO    (Colchão >= +15% sobre a base E DD do pico < 10%)   : B3 5.0% (50x, Cap 5.0x) | Rayner 50x
+  3. Teto de Liquidez Real OKX por Tier + Laya News Sentinel:
+     - T1 (BTC, ETH): $3M | T2 (SOL, XRP, BNB, DOGE): $1.2M | T3 (demais): $500k
 """
 
 from __future__ import annotations
@@ -70,35 +71,47 @@ def get_tier_max_notional(symbol: str) -> float:
 
 @dataclass
 class Rayner4HSnowballConfig:
-    # Capital & Risk-Based Sizing (V239: Banca $20k, 2.0% risco/trade, 2 riscos + ZR ilimitado)
+    # Capital & Auto-Profile (V240: Banca $20k, Auto-Regime + Auto-Profile 100% autônomo)
     initial_balance: float = 20_000.0
-    risk_per_trade_pct: float = 0.02          # 2.0% da banca arriscado no Stop Loss (2.5 ATR)
-    max_notional_equity_mult: float = 1.5     # nocional individual <= 1.5x saldo
-    account_leverage: float = 10.0            # alavancagem de margem institucional (10x)
+    low_vol_atr_pct_threshold: float = 1.05   # BTC ATR% < 1.05% -> AUTO_DEFESA
     max_margin_utilization_pct: float = 0.75  # mantém >= 25% colateral livre na OKX
-    max_unprotected: int = 2                  # máx. 2 ordens em risco vivo (4% risco total)
-    execution_mode: str = "TAKER"             # "TAKER" conservador (ou "MAKER")
+    execution_mode: str = "TAKER"
 
-    # Campos mantidos por compatibilidade com rotas/testes legados
-    margin_per_trade: float = 2_000.0
-    margin_pct: float = 0.10
-    defensive_threshold_pct: float = 0.90
-    cushion_threshold_pct: float = 1.15
-    leverage_defensive: float = 5.0
-    leverage_base: float = 10.0
-    leverage_boost: float = 10.0
-
-    # Parâmetros 4H Validados nos 4 Anos (2023-2026) — B3 Turtle 40
-    donchian_len: int = 40                    # rompimento 40 velas 4H (6,7 dias)
+    # Parâmetros Motor A — B3 Turtle 40 (Bull / Tendência)
+    donchian_len: int = 40
     ema_fast_len: int = 50
     ema_len: int = 200
-    rsi_len: int = 10
     atr_period: int = 14
-    max_candle_atr_mult: float = 3.0          # filtro anti-esticado
-    sl_atr_mult: float = 2.5                  # Stop Loss inicial estrutural
-    be_trigger_atr: float = 1.8               # Risco Zero ativa em +1.8 ATR (~16h mediana)
-    trailing_atr_mult: float = 3.0            # Trailing Stop sem teto após Risco Zero
-    be_lock_pct: float = 0.0020               # +0.20% trava taxas + lucro mínimo
+    max_candle_atr_mult: float = 3.0
+    sl_atr_mult: float = 2.5
+    be_trigger_atr: float = 1.8
+    trailing_atr_mult: float = 3.0
+    max_unprotected_b3: int = 2
+
+    # Parâmetros Motor B — Rayner 4H Snowball (Bear / Alta Volatilidade)
+    rsi_len: int = 10
+    rsi_oversold: float = 30.0
+    rsi_overbought: float = 70.0
+    rsi_exit_long: float = 45.0
+    rsi_exit_short: float = 55.0
+    rayner_sl_atr_mult: float = 3.0
+    rayner_be_trigger_atr: float = 1.2
+    rayner_max_hold_bars_4h: int = 12         # 48h
+    max_unprotected_rayner: int = 1
+
+    # Comuns & Compatibilidade
+    be_lock_pct: float = 0.0020
+    risk_per_trade_pct: float = 0.035
+    max_notional_equity_mult: float = 3.0
+    account_leverage: float = 20.0
+    max_unprotected: int = 2
+    margin_per_trade: float = 2_000.0
+    margin_pct: float = 0.10
+    defensive_threshold_pct: float = 0.95
+    cushion_threshold_pct: float = 1.15
+    leverage_defensive: float = 10.0
+    leverage_base: float = 20.0
+    leverage_boost: float = 50.0
 
     # Fricção Real OKX
     taker_fee_rate: float = 0.0005
@@ -156,11 +169,112 @@ def compute_atr(candles: List[Dict[str, float]], period: int = 14) -> float:
     return sum(win) / len(win)
 
 
+# ---------------------------------------------------------------------------
+# Oráculo Macro & Governador Automático de Perfil (V240)
+# ---------------------------------------------------------------------------
+
+def resolve_macro_regime(
+    btc_candles_4h: Optional[List[Dict[str, float]]],
+    cfg: Rayner4HSnowballConfig,
+) -> Dict[str, Any]:
+    """
+    Detecta o regime macro 100% causal via BTC 4H:
+      - `BTC > EMA 200` (e vol ativa) -> `BULL_TURTLE40` (Motor A: B3 Turtle 40)
+      - `BTC < EMA 200` (e vol ativa) -> `BEAR_RAYNER4H` (Motor B: Rayner 4H Snowball)
+      - `BTC ATR% < 1.05%`            -> `LOW_VOL_DEFENSE` (Motor A em modo defesa)
+    """
+    if not btc_candles_4h or len(btc_candles_4h) < 50:
+        return {
+            "regime": "BULL_TURTLE40",
+            "active_engine": "B3_TURTLE40",
+            "is_bull_macro": True,
+            "is_low_vol": False,
+            "btc_price": 0.0,
+            "btc_ema200": 0.0,
+            "btc_atr_pct": 1.5,
+        }
+    closes = [float(b["close"]) for b in btc_candles_4h]
+    # Usa EMA 200 sobre o histórico disponível (250-300 velas 4H = ~42-50 dias; 1200 se houver 4y)
+    macro_len = 1200 if len(closes) >= 1200 else min(200, len(closes))
+    ema_macro = compute_ema_series(closes, macro_len)[-1]
+    atr14 = compute_atr(btc_candles_4h[-20:], cfg.atr_period)
+    btc_px = closes[-1]
+    atr_pct = round((atr14 / max(btc_px, 1e-9)) * 100.0, 2)
+    is_bull = btc_px >= ema_macro
+    is_low_vol = atr_pct < cfg.low_vol_atr_pct_threshold
+
+    if is_low_vol:
+        regime = "LOW_VOL_DEFENSE"
+        active_engine = "B3_TURTLE40"
+    elif is_bull:
+        regime = "BULL_TURTLE40"
+        active_engine = "B3_TURTLE40"
+    else:
+        regime = "BEAR_RAYNER4H"
+        active_engine = "RAYNER_4H"
+
+    return {
+        "regime": regime,
+        "active_engine": active_engine,
+        "is_bull_macro": is_bull,
+        "is_low_vol": is_low_vol,
+        "btc_price": round(btc_px, 2),
+        "btc_ema200": round(ema_macro, 2),
+        "btc_atr_pct": atr_pct,
+    }
+
+
+def resolve_auto_profile(
+    balance: float,
+    equity_peak: float,
+    is_low_vol: bool,
+    cfg: Rayner4HSnowballConfig,
+) -> Dict[str, Any]:
+    """
+    Governador Automático de Perfil (Auto-Profile / House Money):
+      - AUTO_DEFESA   : Vol baixa OU saldo < 98% base OU DD do pico >= 18%
+      - AUTO_TURBO    : Colchão >= +15% sobre a base E DD do pico < 10%
+      - AUTO_MODERADO : Velocidade de cruzeiro
+    """
+    pk = max(equity_peak, balance, cfg.initial_balance)
+    dd_pct = ((pk - balance) / pk * 100.0) if pk > 0 else 0.0
+
+    if is_low_vol or balance < cfg.initial_balance * 0.98 or dd_pct >= 18.0:
+        ray_lev = 10.0 if balance < cfg.initial_balance * 0.95 else 20.0
+        return {
+            "profile": "AUTO_DEFESA",
+            "b3_risk_pct": 0.020,
+            "b3_cap_mult": 1.5,
+            "b3_leverage": 10.0,
+            "rayner_leverage": ray_lev,
+            "dd_from_peak_pct": round(dd_pct, 2),
+        }
+
+    if balance >= cfg.initial_balance * 1.15 and dd_pct < 10.0:
+        return {
+            "profile": "AUTO_TURBO",
+            "b3_risk_pct": 0.050,
+            "b3_cap_mult": 5.0,
+            "b3_leverage": 50.0,
+            "rayner_leverage": 50.0,
+            "dd_from_peak_pct": round(dd_pct, 2),
+        }
+
+    ray_lev = 50.0 if balance >= cfg.initial_balance * 1.15 else 20.0
+    return {
+        "profile": "AUTO_MODERADO",
+        "b3_risk_pct": 0.035,
+        "b3_cap_mult": 3.0,
+        "b3_leverage": 20.0,
+        "rayner_leverage": ray_lev,
+        "dd_from_peak_pct": round(dd_pct, 2),
+    }
+
+
 def resolve_dynamic_leverage(balance: float, cfg: Rayner4HSnowballConfig) -> float:
-    """Na V239 o dimensionamento é por Risco Fixo (2%/trade) com alavancagem de conta 10x (5x em defesa <90%)."""
-    if balance < cfg.initial_balance * cfg.defensive_threshold_pct:
-        return cfg.leverage_defensive
-    return cfg.account_leverage
+    """Compatibilidade legada: resolve alavancagem pelo Auto-Profile."""
+    prof = resolve_auto_profile(balance, max(balance, cfg.initial_balance), False, cfg)
+    return float(prof["b3_leverage"])
 
 
 def compute_risk_sized_notional(
@@ -169,16 +283,22 @@ def compute_risk_sized_notional(
     atr14: float,
     symbol: str,
     cfg: Rayner4HSnowballConfig,
+    risk_pct_override: Optional[float] = None,
+    cap_mult_override: Optional[float] = None,
+    lev_override: Optional[float] = None,
 ) -> Tuple[float, float, float]:
     """Retorna (notional_usd, margin_usd, risk_usd) respeitando Risk-Based Sizing + Tier Cap OKX."""
     sl_dist_pct = (cfg.sl_atr_mult * atr14) / max(entry_price, 1e-9)
     if sl_dist_pct <= 0.002:
         return 0.0, 0.0, 0.0
-    risk_usd = balance * cfg.risk_per_trade_pct
+    rp = risk_pct_override if risk_pct_override is not None else cfg.risk_per_trade_pct
+    cm = cap_mult_override if cap_mult_override is not None else cfg.max_notional_equity_mult
+    lev = lev_override if lev_override is not None else cfg.account_leverage
+
+    risk_usd = balance * rp
     raw_notional = risk_usd / sl_dist_pct
     tier_cap = get_tier_max_notional(symbol)
-    notional = min(raw_notional, tier_cap, balance * cfg.max_notional_equity_mult)
-    lev = resolve_dynamic_leverage(balance, cfg)
+    notional = min(raw_notional, tier_cap, balance * cm)
     margin = round(notional / max(lev, 1.0), 2)
     actual_risk = round(notional * sl_dist_pct, 2)
     return round(notional, 2), margin, actual_risk
@@ -193,11 +313,11 @@ def _get_slippage(symbol: str, notional: float) -> float:
 
 
 # ---------------------------------------------------------------------------
-# Motor Detector de Sinais 4H (B3 Turtle 40 — Explosão & Tendência)
+# Motor Detector Dual-Regime 4H (B3 Turtle 40 + Rayner 4H Snowball)
 # ---------------------------------------------------------------------------
 
 class Rayner4HSnowballEngine:
-    """Detector determinístico 4H Donchian(40) + EMA(50/200) + Anti-Esticado para ELITE 11."""
+    """Detector determinístico 4H adaptativo: B3 Turtle 40 (Bull) + Rayner 4H (Bear)."""
 
     def __init__(self, config: Optional[Rayner4HSnowballConfig] = None):
         self.config = config or Rayner4HSnowballConfig()
@@ -214,7 +334,6 @@ class Rayner4HSnowballEngine:
         rsi = compute_rsi_series(closes, cfg.rsi_len)[-1]
         atr = compute_atr(candles_4h[-(cfg.atr_period + 6):], cfg.atr_period)
 
-        # Canal Donchian das 40 velas ANTERIORES (exclui a vela atual)
         prev_window = candles_4h[-(cfg.donchian_len + 1):-1]
         hh40 = max(b["high"] for b in prev_window)
         ll40 = min(b["low"] for b in prev_window)
@@ -254,14 +373,15 @@ class Rayner4HSnowballEngine:
             "tier_cap_usd": get_tier_max_notional(symbol),
         }
 
-    def detect_signal(self, symbol: str, candles_4h: List[Dict[str, float]]) -> Optional[Dict[str, Any]]:
+    def detect_signal(
+        self,
+        symbol: str,
+        candles_4h: List[Dict[str, float]],
+        active_engine: str = "B3_TURTLE40",
+    ) -> Optional[Dict[str, Any]]:
         cfg = self.config
         info = self.inspect_symbol(symbol, candles_4h)
         if info is None or info["atr14"] <= 0:
-            return None
-
-        # Filtro Anti-Esticado: não entra se a vela de rompimento já for > 3.0 ATR
-        if info["candle_range_atr"] > cfg.max_candle_atr_mult:
             return None
 
         c = info["close"]
@@ -269,26 +389,53 @@ class Rayner4HSnowballEngine:
         ema200 = info["ema200"]
         hh40 = info["hh40"]
         ll40 = info["ll40"]
+        rsi = info["rsi10"]
         atr = info["atr14"]
+
+        if active_engine == "RAYNER_4H":
+            side = None
+            if c > ema200 and rsi <= cfg.rsi_oversold:
+                side = "LONG"
+            elif c < ema200 and rsi >= cfg.rsi_overbought:
+                side = "SHORT"
+            if side is None:
+                return None
+            sl_price = (c - cfg.rayner_sl_atr_mult * atr) if side == "LONG" else (c + cfg.rayner_sl_atr_mult * atr)
+            be_trigger = (c + cfg.rayner_be_trigger_atr * atr) if side == "LONG" else (c - cfg.rayner_be_trigger_atr * atr)
+            return {
+                "strategy": "RAYNER_4H_ADAPTIVE_V240",
+                "engine_mode": "RAYNER_4H",
+                "symbol": symbol,
+                "side": side,
+                "ts": info["ts"],
+                "close": c,
+                "ema50": round(ema50, 6),
+                "ema200": round(ema200, 6),
+                "hh40": round(hh40, 6),
+                "ll40": round(ll40, 6),
+                "rsi10": round(rsi, 2),
+                "atr14": round(atr, 6),
+                "stop_loss": sl_price,
+                "be_trigger_price": be_trigger,
+            }
+
+        # Motor A: B3 Turtle 40 (Explosão 4H)
+        if info["candle_range_atr"] > cfg.max_candle_atr_mult:
+            return None
 
         side = None
         if c > hh40 and c > ema50 and ema50 > ema200:
             side = "LONG"
         elif c < ll40 and c < ema50 and ema50 < ema200:
             side = "SHORT"
-
         if side is None:
             return None
 
-        if side == "LONG":
-            sl_price = c - cfg.sl_atr_mult * atr
-            be_trigger = c + cfg.be_trigger_atr * atr
-        else:
-            sl_price = c + cfg.sl_atr_mult * atr
-            be_trigger = c - cfg.be_trigger_atr * atr
-
+        sl_price = (c - cfg.sl_atr_mult * atr) if side == "LONG" else (c + cfg.sl_atr_mult * atr)
+        be_trigger = (c + cfg.be_trigger_atr * atr) if side == "LONG" else (c - cfg.be_trigger_atr * atr)
         return {
-            "strategy": "TURTLE_40_4H_SNOWBALL_V239",
+            "strategy": "TURTLE_40_ADAPTIVE_V240",
+            "engine_mode": "B3_TURTLE40",
             "symbol": symbol,
             "side": side,
             "ts": info["ts"],
@@ -297,7 +444,7 @@ class Rayner4HSnowballEngine:
             "ema200": round(ema200, 6),
             "hh40": round(hh40, 6),
             "ll40": round(ll40, 6),
-            "rsi10": round(info["rsi10"], 2),
+            "rsi10": round(rsi, 2),
             "atr14": round(atr, 6),
             "stop_loss": sl_price,
             "be_trigger_price": be_trigger,
@@ -305,15 +452,15 @@ class Rayner4HSnowballEngine:
 
 
 # ---------------------------------------------------------------------------
-# Runner Isolado de Paper / Shadow Mode Ao Vivo (Polling 60s + Relógio 4H)
+# Runner Isolado de Paper / Shadow Mode Ao Vivo (V240 Auto-Regime + Auto-Profile)
 # ---------------------------------------------------------------------------
 
 class Rayner4HPaperRunner:
     """
-    Executa o Motor V239 (B3 Turtle 40) em modo Paper/Shadow ao vivo contra velas 4H + Mark Prices OKX.
-    - Risk-Based Sizing (2.0%/trade no SL 2.5 ATR) + Teto de Liquidez por Tier OKX.
-    - Máx. 2 ordens em risco ativo (`max_unprotected = 2`) + slots ILIMITADOS no Risco Zero.
-    - Risco Zero em 1.8 ATR (+0.20%) -> Trailing Stop 3.0 ATR sem teto.
+    Executa o Cérebro Adaptativo V240 ao vivo contra velas 4H + Mark Prices OKX:
+      - Escolhe automaticamente o Motor (B3 Turtle 40 em Bull / Rayner 4H em Bear).
+      - Escolhe automaticamente o Perfil (AUTO_DEFESA / AUTO_MODERADO / AUTO_TURBO).
+      - Respeita Teto de Liquidez OKX por Tier e pausa Laya News Sentinel.
     """
 
     def __init__(
@@ -325,10 +472,20 @@ class Rayner4HPaperRunner:
         self.engine = Rayner4HSnowballEngine(self.config)
         self.state_path = state_path
         self.balance: float = self.config.initial_balance
+        self.equity_peak: float = self.config.initial_balance
         self.active_positions: Dict[str, Dict[str, Any]] = {}
         self.closed_trades: List[Dict[str, Any]] = []
         self.last_bar_ts: int = 0
         self.last_scan: Dict[str, Any] = {}
+        self.current_regime_info: Dict[str, Any] = {
+            "regime": "BULL_TURTLE40",
+            "active_engine": "B3_TURTLE40",
+            "is_bull_macro": True,
+            "is_low_vol": False,
+        }
+        self.current_profile_info: Dict[str, Any] = resolve_auto_profile(
+            self.balance, self.equity_peak, False, self.config
+        )
         self._load_state()
 
     def _load_state(self) -> None:
@@ -337,6 +494,11 @@ class Rayner4HPaperRunner:
                 with open(self.state_path, "r", encoding="utf-8") as f:
                     data = json.load(f)
                 self.balance = float(data.get("balance", self.config.initial_balance))
+                self.equity_peak = max(
+                    float(data.get("equity_peak", self.config.initial_balance)),
+                    self.balance,
+                    self.config.initial_balance,
+                )
                 self.active_positions = data.get("active_positions", {})
                 self.closed_trades = data.get("closed_trades", [])
                 self.last_bar_ts = int(data.get("last_bar_ts", 0))
@@ -355,21 +517,38 @@ class Rayner4HPaperRunner:
         realized = round(self.balance - self.config.initial_balance, 2)
         unprot_count = sum(1 for p in self.active_positions.values() if not p.get("is_zero_risk"))
         zero_risk_count = sum(1 for p in self.active_positions.values() if p.get("is_zero_risk"))
-        cur_lev = resolve_dynamic_leverage(self.balance, self.config)
+
+        active_eng = self.current_regime_info.get("active_engine", "B3_TURTLE40")
+        cur_lev = (
+            self.current_profile_info["b3_leverage"]
+            if active_eng == "B3_TURTLE40"
+            else self.current_profile_info["rayner_leverage"]
+        )
+        max_unprot = (
+            self.config.max_unprotected_b3
+            if active_eng == "B3_TURTLE40"
+            else self.config.max_unprotected_rayner
+        )
 
         with open(self.state_path, "w", encoding="utf-8") as f:
             json.dump(
                 {
-                    "strategy": "TURTLE_40_4H_SNOWBALL_V239",
+                    "strategy": "ADAPTIVE_REGIME_V240",
+                    "active_engine": active_eng,
+                    "macro_regime": self.current_regime_info.get("regime", "BULL_TURTLE40"),
+                    "macro_regime_info": self.current_regime_info,
+                    "auto_profile": self.current_profile_info.get("profile", "AUTO_MODERADO"),
+                    "auto_profile_info": self.current_profile_info,
                     "execution_mode": self.config.execution_mode,
                     "universe": list(ELITE_11_UNIVERSE),
                     "initial_balance": self.config.initial_balance,
                     "balance": round(self.balance, 2),
+                    "equity_peak": round(self.equity_peak, 2),
                     "realized_pnl": realized,
                     "roi_pct": round(realized / max(self.config.initial_balance, 1.0) * 100.0, 2),
                     "current_dynamic_leverage": cur_lev,
-                    "risk_per_trade_pct": self.config.risk_per_trade_pct,
-                    "max_unprotected": self.config.max_unprotected,
+                    "risk_per_trade_pct": self.current_profile_info.get("b3_risk_pct", 0.035),
+                    "max_unprotected": max_unprot,
                     "open_slots": len(self.active_positions),
                     "unprotected_slots": unprot_count,
                     "zero_risk_slots": zero_risk_count,
@@ -402,11 +581,21 @@ class Rayner4HPaperRunner:
         cur_bar_ts = int(ref_bars[-1]["ts"])
         is_new_4h_bar = (self.last_bar_ts == 0) or (cur_bar_ts > self.last_bar_ts)
 
+        # 0. Resolver Regime Macro + Auto-Profile (100% automático)
+        btc_bars = symbol_candles_4h.get("BTC-USDT-SWAP")
+        self.current_regime_info = resolve_macro_regime(btc_bars, cfg)
+        self.equity_peak = max(self.equity_peak, self.balance, cfg.initial_balance)
+        self.current_profile_info = resolve_auto_profile(
+            self.balance, self.equity_peak, self.current_regime_info["is_low_vol"], cfg
+        )
+        active_eng = self.current_regime_info["active_engine"]
+        prof = self.current_profile_info
+
         is_maker = cfg.execution_mode.upper() == "MAKER"
         fee_rate = cfg.maker_fee_rate if is_maker else cfg.taker_fee_rate
         events: List[Dict[str, Any]] = []
 
-        # 1. Atualizar posições abertas (SL -> Risco Zero BE 1.8 ATR -> Trailing Stop 3.0 ATR sem teto)
+        # 1. Gerenciar posições abertas respeitando o motor de origem de cada ordem
         for sym in list(self.active_positions.keys()):
             if sym not in symbol_candles_4h:
                 continue
@@ -425,13 +614,13 @@ class Rayner4HPaperRunner:
             entry = pos["entry_price"]
             notional = pos["notional"]
             slip = _get_slippage(sym, notional)
+            pos_eng = pos.get("engine_mode", "B3_TURTLE40")
 
             mtm = notional * ((px - entry) / entry if side == "LONG" else (entry - px) / entry)
             pos["current_price"] = px
             pos["unrealized_pnl_usd"] = round(mtm, 2)
             pos["current_rsi10"] = round(info["rsi10"], 2)
 
-            # Atualiza extremo atingido pela posição (para o Trailing Stop 3.0 ATR)
             best_px = float(pos.get("best_price", entry))
             if side == "LONG" and px > best_px:
                 best_px = px
@@ -439,7 +628,7 @@ class Rayner4HPaperRunner:
                 best_px = px
             pos["best_price"] = best_px
 
-            # Checa Stop Loss / Trailing Stop intrabar
+            # Stop Loss / Trailing Stop intrabar
             sl_hit = (px <= pos["stop_loss"]) if side == "LONG" else (px >= pos["stop_loss"])
             if sl_hit:
                 xpx = pos["stop_loss"] * (1.0 - slip) if side == "LONG" else pos["stop_loss"] * (1.0 + slip)
@@ -448,12 +637,16 @@ class Rayner4HPaperRunner:
                 funding = (pos["bars_held"] // 2) * (notional * cfg.funding_rate_8h)
                 net = gross - pos["entry_fee"] - exit_fee - funding
                 self.balance += net
-                if pos["is_zero_risk"]:
-                    reason = "TRAILING_PROFIT_3ATR" if net > 0 else "BREAKEVEN_ZERO_RISK"
-                else:
-                    reason = "STOP_LOSS_2_5ATR"
+                self.equity_peak = max(self.equity_peak, self.balance)
+                reason = (
+                    ("TRAILING_PROFIT_3ATR" if net > 0 else "BREAKEVEN_ZERO_RISK")
+                    if pos["is_zero_risk"]
+                    else "STOP_LOSS"
+                )
                 rec = {
                     "symbol": sym,
+                    "engine_mode": pos_eng,
+                    "auto_profile": pos.get("auto_profile", prof["profile"]),
                     "side": side,
                     "leverage": pos["leverage"],
                     "entry_price": entry,
@@ -469,7 +662,7 @@ class Rayner4HPaperRunner:
                 events.append({"event": "CLOSED", "record": rec})
                 continue
 
-            # Checa ativação de Risco Zero (1.8 ATR a favor -> trava +0.20%)
+            # Ativação Risco Zero
             if not pos["is_zero_risk"]:
                 be_hit = (px >= pos["be_trigger_price"]) if side == "LONG" else (px <= pos["be_trigger_price"])
                 if be_hit:
@@ -478,17 +671,48 @@ class Rayner4HPaperRunner:
                     pos["stop_loss"] = max(pos["stop_loss"], be_sl) if side == "LONG" else min(pos["stop_loss"], be_sl)
                     events.append({"event": "ZERO_RISK_LOCKED", "symbol": sym, "new_sl": round(pos["stop_loss"], 6)})
 
-            # Trailing Stop de 3.0 ATR sem teto após ativar Risco Zero
-            if pos["is_zero_risk"] and info["atr14"] > 0:
-                tr_sl = (best_px - cfg.trailing_atr_mult * info["atr14"]) if side == "LONG" else (best_px + cfg.trailing_atr_mult * info["atr14"])
-                if side == "LONG" and tr_sl > pos["stop_loss"]:
-                    pos["stop_loss"] = tr_sl
-                elif side == "SHORT" and tr_sl < pos["stop_loss"]:
-                    pos["stop_loss"] = tr_sl
+            # Regras de saída específicas por motor
+            if pos_eng == "B3_TURTLE40":
+                if pos["is_zero_risk"] and info["atr14"] > 0:
+                    tr_sl = (best_px - cfg.trailing_atr_mult * info["atr14"]) if side == "LONG" else (best_px + cfg.trailing_atr_mult * info["atr14"])
+                    if side == "LONG" and tr_sl > pos["stop_loss"]:
+                        pos["stop_loss"] = tr_sl
+                    elif side == "SHORT" and tr_sl < pos["stop_loss"]:
+                        pos["stop_loss"] = tr_sl
+            else:
+                rsi_hit = (info["rsi10"] >= cfg.rsi_exit_long) if side == "LONG" else (info["rsi10"] <= cfg.rsi_exit_short)
+                timed = pos["bars_held"] >= cfg.rayner_max_hold_bars_4h
+                if rsi_hit or timed:
+                    reason = "RSI_EXIT" if rsi_hit else "TIME_STOP_48H"
+                    xpx = px * (1.0 - slip) if side == "LONG" else px * (1.0 + slip)
+                    gross = notional * ((xpx - entry) / entry if side == "LONG" else (entry - xpx) / entry)
+                    exit_fee = notional * cfg.taker_fee_rate
+                    funding = (pos["bars_held"] // 2) * (notional * cfg.funding_rate_8h)
+                    net = gross - pos["entry_fee"] - exit_fee - funding
+                    self.balance += net
+                    self.equity_peak = max(self.equity_peak, self.balance)
+                    rec = {
+                        "symbol": sym,
+                        "engine_mode": pos_eng,
+                        "auto_profile": pos.get("auto_profile", prof["profile"]),
+                        "side": side,
+                        "leverage": pos["leverage"],
+                        "entry_price": entry,
+                        "exit_price": round(xpx, 6),
+                        "bars_held": pos["bars_held"],
+                        "reason": reason,
+                        "net_pnl": round(net, 2),
+                        "balance_after": round(self.balance, 2),
+                        "closed_at": now_iso,
+                    }
+                    self.closed_trades.append(rec)
+                    del self.active_positions[sym]
+                    events.append({"event": "CLOSED", "record": rec})
 
-        # 2. Varrer ELITE 11 para novas explosões (Bola de Neve: max_unprotected=2, slots livres no Risco Zero!)
+        # 2. Varrer ELITE 11 usando o motor + perfil escolhidos automaticamente pelo Cérebro V240
         radar_rows = []
-        lev = resolve_dynamic_leverage(self.balance, cfg)
+        max_unprot = cfg.max_unprotected_b3 if active_eng == "B3_TURTLE40" else cfg.max_unprotected_rayner
+        cur_lev = prof["b3_leverage"] if active_eng == "B3_TURTLE40" else prof["rayner_leverage"]
 
         for sym, bars in symbol_candles_4h.items():
             info = self.engine.inspect_symbol(sym, bars)
@@ -511,17 +735,38 @@ class Rayner4HPaperRunner:
                 continue
 
             unprot = sum(1 for p in self.active_positions.values() if not p["is_zero_risk"])
-            if unprot >= cfg.max_unprotected:
+            if unprot >= max_unprot:
                 continue
 
-            sig = self.engine.detect_signal(sym, bars)
+            sig = self.engine.detect_signal(sym, bars, active_engine=active_eng)
             if sig is None:
                 continue
 
             raw_px = live_prices[sym] if (live_prices and sym in live_prices and live_prices[sym] > 0) else sig["close"]
-            notional, trade_margin, actual_risk = compute_risk_sized_notional(
-                self.balance, raw_px, sig["atr14"], sym, cfg
-            )
+
+            if active_eng == "B3_TURTLE40":
+                notional, trade_margin, actual_risk = compute_risk_sized_notional(
+                    self.balance,
+                    raw_px,
+                    sig["atr14"],
+                    sym,
+                    cfg,
+                    risk_pct_override=prof["b3_risk_pct"],
+                    cap_mult_override=prof["b3_cap_mult"],
+                    lev_override=prof["b3_leverage"],
+                )
+                sl_mult = cfg.sl_atr_mult
+                be_mult = cfg.be_trigger_atr
+                lev_used = prof["b3_leverage"]
+            else:
+                lev_used = prof["rayner_leverage"]
+                base_m = max(100.0, round(self.balance * cfg.margin_pct, 2))
+                notional = round(min(base_m * lev_used, get_tier_max_notional(sym)), 2)
+                trade_margin = round(notional / max(lev_used, 1.0), 2)
+                actual_risk = round(notional * ((cfg.rayner_sl_atr_mult * sig["atr14"]) / max(raw_px, 1e-9)), 2)
+                sl_mult = cfg.rayner_sl_atr_mult
+                be_mult = cfg.rayner_be_trigger_atr
+
             if trade_margin < 50.0 or notional <= 0:
                 continue
 
@@ -531,11 +776,13 @@ class Rayner4HPaperRunner:
 
             slip = 0.0 if is_maker else _get_slippage(sym, notional)
             entry_px = raw_px * (1.0 + slip) if sig["side"] == "LONG" else raw_px * (1.0 - slip)
-            sl_px = entry_px - cfg.sl_atr_mult * sig["atr14"] if sig["side"] == "LONG" else entry_px + cfg.sl_atr_mult * sig["atr14"]
-            be_px = entry_px + cfg.be_trigger_atr * sig["atr14"] if sig["side"] == "LONG" else entry_px - cfg.be_trigger_atr * sig["atr14"]
+            sl_px = (entry_px - sl_mult * sig["atr14"]) if sig["side"] == "LONG" else (entry_px + sl_mult * sig["atr14"])
+            be_px = (entry_px + be_mult * sig["atr14"]) if sig["side"] == "LONG" else (entry_px - be_mult * sig["atr14"])
 
             pos_obj = {
                 "symbol": sym,
+                "engine_mode": active_eng,
+                "auto_profile": prof["profile"],
                 "side": sig["side"],
                 "ts": cur_bar_ts,
                 "opened_at": now_iso,
@@ -546,7 +793,7 @@ class Rayner4HPaperRunner:
                 "entry_atr": sig["atr14"],
                 "stop_loss": sl_px,
                 "be_trigger_price": be_px,
-                "leverage": lev,
+                "leverage": lev_used,
                 "margin": trade_margin,
                 "notional": notional,
                 "risk_usd": actual_risk,
@@ -564,15 +811,21 @@ class Rayner4HPaperRunner:
         self.last_scan = {
             "updated_at": now_iso,
             "bar_ts": cur_bar_ts,
-            "dynamic_leverage": lev,
+            "active_engine": active_eng,
+            "macro_regime": self.current_regime_info["regime"],
+            "auto_profile": prof["profile"],
+            "dynamic_leverage": cur_lev,
             "radar": sorted(radar_rows, key=lambda x: x["dist_breakout_pct"]),
         }
         self._save_state()
 
         return {
             "action": "UPDATED",
+            "active_engine": active_eng,
+            "macro_regime": self.current_regime_info["regime"],
+            "auto_profile": prof["profile"],
             "open_slots": len(self.active_positions),
-            "dynamic_leverage": lev,
+            "dynamic_leverage": cur_lev,
             "balance": round(self.balance, 2),
             "events": events,
         }

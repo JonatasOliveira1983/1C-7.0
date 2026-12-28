@@ -4340,7 +4340,9 @@
 
         const m2Hdr = document.getElementById("m2-header-badge");
         if (m2Hdr) {
-          m2Hdr.textContent = `TURTLE 40 • ELITE 11: ${online ? "ONLINE" : "STANDBY"} (${lev}X • 2.0% RISCO)`;
+          const engTag = (d.active_engine === "RAYNER_4H") ? "RAYNER 4H (BEAR)" : "TURTLE 40 (BULL)";
+          const profTag = String(d.auto_profile || "AUTO_MODERADO").replace("_", " ");
+          m2Hdr.textContent = `V240 ${engTag} • ${profTag} (${lev}X)`;
         }
 
         const kpiM2Slots = document.getElementById("kpi-m2-slots");

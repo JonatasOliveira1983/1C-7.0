@@ -82,7 +82,7 @@
         <div style="display: flex; align-items: center; gap: 10px;">
           <div class="wise-brand-mark"></div>
           <div>
-            <div class="sh-brand-name">1CRYPTEN <span class="sh-version-pill">V239</span></div>
+            <div class="sh-brand-name">1CRYPTEN <span class="sh-version-pill">V240</span></div>
             <div class="sh-brand-sub">Rayner 4H Sovereign OS</div>
           </div>
         </div>
@@ -161,7 +161,7 @@
           <span style="color: var(--green); font-weight: 700;">GROK / XAI</span>
         </div>
         <div style="font-family: var(--font-mono); font-size: 9px; color: var(--text-dim);">
-          1Crypten V239 • Turtle 40 (ELITE 11)
+          1Crypten V240 • Adaptive Brain (ELITE 11)
         </div>
       </div>
     `;
@@ -180,7 +180,7 @@
           <a href="/" style="display: flex; align-items: center; gap: 8px; text-decoration: none;">
             <div class="wise-brand-mark"></div>
             <span class="wise-brand-title">1CRYPTEN</span>
-            <span class="sh-version-pill">V239</span>
+            <span class="sh-version-pill">V240</span>
           </a>
         </div>
 
