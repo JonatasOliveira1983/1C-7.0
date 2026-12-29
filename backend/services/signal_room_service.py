@@ -885,8 +885,12 @@ class SignalRoomService:
                     item["entry_15m_vol_dry"] = bool(info_mtf["entry_15m_vol_dry"])
                     if item["entry_15m_ready"]:
                         item["score"] = min(100, item["score"] + 10)
-                        # Abre simulacao automatica no banco SQLite isolado se o sinal macro for ATIVO ou MODERADO+BTC
-                        if item["status"] in ("SINAL_ATIVO", "SINAL_MODERADO") and item["btc_aligned"] and not item["stretched"]:
+                        # Abre simulacao automatica no SQLite para SINAL_ATIVO, SINAL_MODERADO ou ARMADO_PULLBACK com Vol >= 1.8x + BTC OK
+                        eligible_4h = (
+                            item["status"] in ("SINAL_ATIVO", "SINAL_MODERADO")
+                            or (item["status"] == "ARMADO_PULLBACK" and item["vol_strong"])
+                        )
+                        if eligible_4h and item["btc_aligned"] and not item["stretched"]:
                             entry_px = float(info_mtf.get("entry_15m_price") or item["price"])
                             sig_key = f"{item['symbol']}_{tf}_{item['fired_ts']}"
                             signal_audit_db.open_simulation(
