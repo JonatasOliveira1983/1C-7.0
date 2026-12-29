@@ -596,6 +596,25 @@ async def lifespan(app: FastAPI):
             asyncio.create_task(_laya_news_sentinel_loop())
             logger.info("[LAYA-NEWS] Escudo de Noticias System 1 (RSS + Laya Neural) agendado (ciclo 5min).")
 
+            # [V241-SIGNALS-AUDIT] Loop isolado da Sala de Sinais (66 criptos >=50x + Simulador 15m SQLite)
+            async def _signal_room_audit_loop():
+                await asyncio.sleep(15)
+                from services.signal_room_service import signal_room_service
+                tick = 0
+                while True:
+                    try:
+                        if tick % 3 == 0:
+                            await signal_room_service.get_feed(timeframe="4H", force_refresh=True)
+                        else:
+                            await signal_room_service.update_simulations_live()
+                    except Exception as _sr_err:
+                        logger.debug(f"[SIGNALS-AUDIT] Falha no ciclo: {_sr_err}")
+                    tick += 1
+                    await asyncio.sleep(60)
+
+            asyncio.create_task(_signal_room_audit_loop())
+            logger.info("[SIGNALS-AUDIT] Monitor 66 Criptos >=50x + Simulador 15m agendado (preco 60s / scan 3min).")
+
             logger.info("✅ All background services started successfully!")
         except Exception as e:
             logger.error(f"FATAL Startup Error: {e}", exc_info=True)
@@ -720,7 +739,7 @@ async def list_mcp_tools():
         "status": "online",
         "protocol": "MCP 2.x (Model Context Protocol)",
         "mount_point": "/mcp",
-        "total_tools": 8,
+        "total_tools": 11,
         "tools": [
             {"name": "get_balance", "type": "READ", "description": "Saldo unificado Sandbox / OKX Real."},
             {"name": "get_positions", "type": "READ", "description": "Posições ativas com SL, TP e PnL."},
@@ -729,7 +748,10 @@ async def list_mcp_tools():
             {"name": "get_system_snapshot", "type": "READ", "description": "Telemetria soberana, ADX e regime."},
             {"name": "quarantine_symbol", "type": "WRITE_RISK", "description": "Quarentena forçada anti-reincidência (2h)."},
             {"name": "get_quarantines", "type": "READ", "description": "Lista de ativos em quarentena ativa."},
-            {"name": "query_rag_intelligence", "type": "READ", "description": "Busca semântica no RAG unificado."}
+            {"name": "query_rag_intelligence", "type": "READ", "description": "Busca semântica no RAG unificado."},
+            {"name": "get_motor2_rayner4h_status", "type": "READ", "description": "Estado ao vivo do Motor #2 (Rayner 4H ELITE 11)."},
+            {"name": "get_laya_news_sentinel", "type": "READ", "description": "Escudo de Notícias Cripto/Macro (Laya System 1)."},
+            {"name": "get_signals_room_audit", "type": "READ", "description": "Auditoria da Sala de Sinais (66 criptos >=50x, 4H->15m->5m 2ºC, Ranking SQLite isolado da V241)."}
         ]
     }
 

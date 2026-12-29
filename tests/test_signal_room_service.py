@@ -1,9 +1,16 @@
 # -*- coding: utf-8 -*-
 """
-TDD Suite — Sala de Sinais 1Crypten Space (V241 + Radar Mola 30 Moedas)
+TDD Suite — Sala de Sinais 1Crypten Space (66 Criptos >=50x + Sniper 15m + Auditoria SQLite)
 """
+from pathlib import Path
+
+from backend.services.signal_audit_db import SignalAuditDB
 from backend.services.signal_room_service import (
+    CRYPTO_50X_FALLBACK,
+    NON_CRYPTO_EXCLUSIONS,
     RADAR_30_UNIVERSE,
+    analyze_entry_15m,
+    analyze_entry_15m_5m_2nd,
     analyze_mola_pos_pullback,
     compute_pivot_supertrend,
 )
@@ -13,22 +20,18 @@ def _make_mola_pullback_long_candles(n: int = 80, strong_vol: bool = True):
     bars = []
     px = 1.0
     ts0 = 1700000000000
-    # 1. Queda inicial para armar ST em -1
     for i in range(30):
         nxt = px * 0.995
         bars.append({"ts": ts0 + i * 3600000, "open": px, "high": px * 1.005, "low": nxt * 0.995, "close": nxt, "volume": 1000.0})
         px = nxt
-    # 2. Virada forte de alta (vira Pivot SuperTrend para +1 e cruza SMA8 > SMA21)
     for i in range(30, 74):
         nxt = px * 1.006
         bars.append({"ts": ts0 + i * 3600000, "open": px, "high": nxt * 1.004, "low": px * 0.997, "close": nxt, "volume": 1100.0})
         px = nxt
-    # 3. Pullback suave tocando a SMA8/SMA21 sem perder SuperTrend
     for i in range(74, 78):
         nxt = px * 0.996
         bars.append({"ts": ts0 + i * 3600000, "open": px, "high": px * 1.002, "low": nxt * 0.994, "close": nxt, "volume": 850.0})
         px = nxt
-    # 4. Vela de retomada com ou sem explosao de volume
     vol_brk = 3200.0 if strong_vol else 900.0
     nxt = px * 1.015
     bars.append({"ts": ts0 + 78 * 3600000, "open": px, "high": nxt * 1.003, "low": px * 0.995, "close": nxt, "volume": vol_brk})
@@ -39,6 +42,15 @@ def test_radar_universe_has_30_liquid_pairs_including_ena():
     assert len(RADAR_30_UNIVERSE) == 30
     assert "BTC-USDT-SWAP" in RADAR_30_UNIVERSE
     assert "ENA-USDT-SWAP" in RADAR_30_UNIVERSE
+
+
+def test_crypto_50x_fallback_has_66_pure_cryptos():
+    assert len(CRYPTO_50X_FALLBACK) == 66
+    assert "OP-USDT-SWAP" in CRYPTO_50X_FALLBACK
+    assert "BTC-USDT-SWAP" in CRYPTO_50X_FALLBACK
+    for sym in CRYPTO_50X_FALLBACK:
+        coin = sym.replace("-USDT-SWAP", "")
+        assert coin not in NON_CRYPTO_EXCLUSIONS
 
 
 def test_pivot_supertrend_tracks_direction_changes():
@@ -59,10 +71,96 @@ def test_mola_pos_pullback_detects_active_signal_with_volume_and_btc():
     assert res["btc_aligned"] is True
     assert res["status"] == "SINAL_ATIVO"
     assert res["stop_loss"] < res["price"]
+    # Niveis exatos OKX 50x: stop 1% cravado e trava +2.25% (+2% liquido)
+    assert abs((res["price"] - res["stop_1pct"]) / res["price"] - 0.01) < 1e-4
+    assert abs((res["lock_2pct_net"] - res["price"]) / res["price"] - 0.0225) < 1e-4
 
-    # Sem volume forte -> rebaixa para SINAL_MODERADO (nao SINAL_ATIVO)
     bars_weak = _make_mola_pullback_long_candles(strong_vol=False)
     res_weak = analyze_mola_pos_pullback("ENA-USDT-SWAP", bars_weak, btc_dir=1, timeframe="1H")
     assert res_weak is not None
     assert res_weak["vol_strong"] is False
     assert res_weak["status"] != "SINAL_ATIVO"
+
+
+def test_analyze_entry_15m_confirms_pullback_with_dry_volume():
+    bars = _make_mola_pullback_long_candles(strong_vol=True)
+    info = analyze_entry_15m(bars, direction=1)
+    assert info["entry_15m_ready"] is True
+    assert info["entry_15m_status"] == "ENTRADA_15M_CONFIRMADA"
+    assert info["entry_15m_vol_dry"] is True
+
+
+def test_analyze_entry_15m_5m_2nd_requires_second_breakout_candle():
+    bars15 = _make_mola_pullback_long_candles(strong_vol=True)
+    bars5_one = _make_mola_pullback_long_candles(strong_vol=True)
+    # Com apenas 1 candle de retomada no 5m -> aguarda o 2o candle
+    info1 = analyze_entry_15m_5m_2nd(bars15, bars5_one, direction=1)
+    assert info1["entry_15m_ready"] is False
+    assert info1["entry_15m_status"] == "AGUARDANDO_2_CANDLE_5M"
+
+    # Adiciona 2o candle de 5m rompendo a maxima do 1o -> confirma entrada!
+    last = bars5_one[-1]
+    c2_close = last["high"] * 1.004
+    bars5_two = bars5_one + [{
+        "ts": last["ts"] + 300000,
+        "open": last["close"],
+        "high": c2_close * 1.001,
+        "low": last["close"] * 0.999,
+        "close": c2_close,
+        "volume": 1500.0,
+    }]
+    info2 = analyze_entry_15m_5m_2nd(bars15, bars5_two, direction=1)
+    assert info2["entry_15m_ready"] is True
+    assert info2["entry_15m_status"] == "ENTRADA_5M_2C_CONFIRMADA"
+
+
+def test_signal_audit_db_tracks_lock_2pct_and_stop_1pct_and_ranking(tmp_path: Path):
+    db = SignalAuditDB(db_path=tmp_path / "test_signals_audit.db")
+
+    # 1. OP SHORT: entra em 1.000, SL = 1.010, Lock +2% liq = 0.9775, Alvo S/R = 0.950
+    s1 = db.open_simulation(
+        signal_key="OP-USDT-SWAP_4H_1000",
+        symbol="OP-USDT-SWAP",
+        side="SHORT",
+        entry_price=1.000,
+        target_sr=0.950,
+    )
+    assert s1 is not None
+    assert abs(s1["stop_loss"] - 1.010) < 1e-6
+    assert abs(s1["lock_2pct_price"] - 0.9775) < 1e-6
+
+    # Preco cai para 0.975 -> trava +2% liquidos
+    db.update_open_simulations({"OP-USDT-SWAP": 0.975})
+    opens = db.get_open_simulations()
+    assert len(opens) == 1
+    assert opens[0]["locked_2pct"] == 1
+
+    # Preco cai para 0.948 -> bate alvo S/R e fecha no lucro!
+    db.update_open_simulations({"OP-USDT-SWAP": 0.948})
+    assert len(db.get_open_simulations()) == 0
+
+    # 2. SOL LONG: entra em 100.0, SL = 99.0 -> toma stop de 1%
+    s2 = db.open_simulation(
+        signal_key="SOL-USDT-SWAP_4H_2000",
+        symbol="SOL-USDT-SWAP",
+        side="LONG",
+        entry_price=100.0,
+        target_sr=106.0,
+    )
+    assert s2 is not None
+    db.update_open_simulations({"SOL-USDT-SWAP": 98.9})
+
+    ranking = db.get_coin_ranking()
+    assert len(ranking) == 2
+    assert ranking[0]["coin"] == "OP"
+    assert ranking[0]["wins"] == 1
+    assert ranking[0]["win_rate"] == 100.0
+    assert ranking[0]["sum_net_pct"] > 4.5  # +5.00% bruto - 0.22% taxas = +4.78%
+    assert ranking[1]["coin"] == "SOL"
+    assert ranking[1]["losses"] == 1
+
+    summary = db.get_summary_kpis()
+    assert summary["total_signals"] == 2
+    assert summary["wins"] == 1
+    assert summary["losses"] == 1
+    assert summary["best_coin"] == "OP"

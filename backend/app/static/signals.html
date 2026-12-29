@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>1Crypten Space — Sala de Sinais (V241 + Radar Mola 30 Moedas)</title>
+  <title>1Crypten Space — Sala de Sinais (66 Criptos 50x + Sniper 15m + Auditoria)</title>
   <link rel="icon" type="image/svg+xml" href="/static/assets/brand/1crypten_icon.svg">
   <link rel="stylesheet" href="/static/css/design_tokens.css">
   <style>
@@ -18,9 +18,10 @@
     }
 
     .sig-wrap {
-      max-width: 1440px;
+      width: 96%;
+      max-width: 2240px;
       margin: 0 auto;
-      padding: 20px 22px 36px 22px;
+      padding: 18px 20px 40px 20px;
       position: relative;
       z-index: 2;
       display: flex;
@@ -34,7 +35,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 16px;
-      padding: 20px 24px;
+      padding: 18px 24px;
       background: #0b101b;
       border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 16px;
@@ -51,7 +52,7 @@
     .sig-title span { color: #00d4ff; }
 
     .sig-sub {
-      font-size: 13px;
+      font-size: 12.5px;
       color: #94a3b8;
       margin-top: 4px;
     }
@@ -104,31 +105,34 @@
     .btn-scan:hover { background: rgba(0, 212, 255, 0.20); transform: translateY(-1px); }
     .btn-scan:disabled { opacity: 0.5; cursor: wait; }
 
-    /* KPI Strip */
+    /* KPI Strip (5 cards wide) */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 12px;
     }
-    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 1180px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
     .kpi-card {
       background: #0b101b;
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
-      padding: 16px 18px;
+      padding: 15px 18px;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
     .kpi-lbl {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
+      font-size: 10.5px;
       color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
     .kpi-val {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 700;
       color: #f8fafc;
       letter-spacing: -0.02em;
@@ -136,6 +140,121 @@
     .kpi-sub {
       font-size: 11.5px;
       color: #94a3b8;
+    }
+
+    /* Faixa Horizontal de 4 Graficos de Disco (Donut Charts) */
+    .donuts-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 1360px) { .donuts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 720px) { .donuts-grid { grid-template-columns: 1fr; } }
+
+    .donut-card {
+      background: #0b101b;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .donut-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .donut-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .donut-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+    .donut-body {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .donut-svg-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      flex-shrink: 0;
+    }
+    .donut-svg {
+      width: 112px;
+      height: 112px;
+      transform: rotate(-90deg);
+    }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+    .donut-c-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.05;
+    }
+    .donut-c-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: #94a3b8;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+    .donut-legend {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .dl-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .dl-item.clickable { cursor: pointer; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; }
+    .dl-item.clickable:hover { background: rgba(0, 212, 255, 0.08); color: #00d4ff; }
+    .dl-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .dl-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dl-val {
+      font-weight: 700;
+      color: #f8fafc;
+      flex-shrink: 0;
     }
 
     /* Tabs & Filter Bar */
@@ -148,6 +267,7 @@
     }
     .tab-pills {
       display: inline-flex;
+      flex-wrap: wrap;
       gap: 6px;
       background: #0b101b;
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -161,18 +281,30 @@
       font-family: 'Inter', sans-serif;
       font-size: 12.5px;
       font-weight: 600;
-      padding: 7px 16px;
+      padding: 7px 15px;
       border-radius: 9999px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       transition: background-color 0.16s ease, color 0.16s ease;
     }
     .tab-btn.active {
       background: rgba(0, 212, 255, 0.16);
       color: #00d4ff;
     }
+    .tab-cnt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+    }
 
     .filter-pills {
       display: flex;
+      align-items: center;
       gap: 6px;
       flex-wrap: wrap;
     }
@@ -191,6 +323,17 @@
       color: #00d4ff;
       background: rgba(0, 212, 255, 0.10);
     }
+    .search-inp, .sel-inp {
+      background: #080c15;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    .search-inp:focus, .sel-inp:focus { border-color: #00d4ff; }
 
     /* Table Panel */
     .table-card {
@@ -199,19 +342,41 @@
       border-radius: 16px;
       overflow: hidden;
     }
+    .table-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 18px;
+      background: #080c15;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .table-head-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .table-head-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #64748b;
+    }
+
     .table-scroll {
       overflow-x: auto;
     }
     table.sig-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12.5px;
+      font-size: 12px;
     }
     table.sig-table th {
       text-align: left;
-      padding: 13px 14px;
+      padding: 12px 13px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       color: #64748b;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -219,7 +384,7 @@
       background: #080c15;
     }
     table.sig-table td {
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       font-family: 'JetBrains Mono', monospace;
       color: #cbd5e1;
@@ -230,7 +395,10 @@
       background: rgba(0, 212, 255, 0.04);
     }
     table.sig-table tr.row-hot td {
-      background: rgba(16, 185, 129, 0.07);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    table.sig-table tr.row-ready td {
+      background: rgba(0, 212, 255, 0.09);
     }
 
     .badge {
@@ -244,8 +412,9 @@
     }
     .b-long { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35); }
     .b-short { background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.35); }
-    .b-cyan { background: rgba(0, 212, 255, 0.14); color: #00d4ff; border: 1px solid rgba(0, 212, 255, 0.35); }
+    .b-cyan { background: rgba(0, 212, 255, 0.15); color: #00d4ff; border: 1px solid rgba(0, 212, 255, 0.40); }
     .b-mag { background: rgba(232, 28, 255, 0.14); color: #e81cff; border: 1px solid rgba(232, 28, 255, 0.35); }
+    .b-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
     .b-dim { background: rgba(255, 255, 255, 0.05); color: #94a3b8; border: 1px solid rgba(255, 255, 255, 0.10); }
 
     .act-btn {
@@ -283,7 +452,7 @@
       <div>
         <h1 class="sig-title">Sala de Sinais <span>1Crypten Space</span></h1>
         <div class="sig-sub">
-          Painel informativo de alta precisão (100% separado da banca do robô V241) • SuperTrend + SMA 8/21 + Pós-Pullback + Volume + Farol BTC.
+          66 Criptos &gt;= 50x na OKX • Tripla Confluência 4H → 15m → 2º Candle 5m • Stop Cravado 1,00% • Trava +2,00% Líquidos (+2,25% pós-taxas OKX) • Banco SQLite 100% isolado da V241.
         </div>
       </div>
       <div class="sig-controls">
@@ -291,11 +460,12 @@
           <button class="tf-btn active" id="tf-4h" onclick="setTf('4H')">4H (Auditado)</button>
           <button class="tf-btn" id="tf-1h" onclick="setTf('1H')">1H (Rápido)</button>
         </div>
-        <button class="btn-scan" id="btn-refresh" onclick="loadSignals(true)">Escanear OKX</button>
+        <button class="btn-scan" id="btn-prices" onclick="refreshAuditOnly()">Atualizar Preços</button>
+        <button class="btn-scan" id="btn-refresh" onclick="loadSignals(true)">Escanear 66 Moedas</button>
       </div>
     </section>
 
-    <!-- KPI Strip -->
+    <!-- KPI Strip (5 cards) -->
     <section class="kpi-grid">
       <div class="kpi-card">
         <span class="kpi-lbl">Farol BTC (<span id="kpi-tf-lbl">4H</span>)</span>
@@ -303,64 +473,269 @@
         <span class="kpi-sub" id="kpi-btc-sub">Sincronizando com a OKX...</span>
       </div>
       <div class="kpi-card">
-        <span class="kpi-lbl">Sinais Oficiais V241 (ELITE 11)</span>
-        <div class="kpi-val" id="kpi-v241-cnt" style="color: #00d4ff;">--</div>
-        <span class="kpi-sub" id="kpi-v241-eng">Motor ativo: --</span>
+        <span class="kpi-lbl">Universo OKX (&gt;= 50x)</span>
+        <div class="kpi-val" id="kpi-uni-cnt" style="color: #00d4ff;">--</div>
+        <span class="kpi-sub" id="kpi-15m-sub">Entradas 15m prontas: --</span>
       </div>
       <div class="kpi-card">
-        <span class="kpi-lbl">Radar Mola — Sinais Ativos</span>
-        <div class="kpi-val" id="kpi-mola-cnt" style="color: #10b981;">--</div>
-        <span class="kpi-sub">3 passos + Vol &gt;= 1.8x + BTC</span>
+        <span class="kpi-lbl">Simulações Abertas (Ao Vivo)</span>
+        <div class="kpi-val" id="kpi-open-cnt" style="color: #fbbf24;">0</div>
+        <span class="kpi-sub" id="kpi-open-sub">PnL médio 50x: 0.0%</span>
       </div>
       <div class="kpi-card">
-        <span class="kpi-lbl">Radar Mola — Armados (Pullback)</span>
-        <div class="kpi-val" id="kpi-armed-cnt" style="color: #e81cff;">--</div>
-        <span class="kpi-sub">Prontos aguardando retomada</span>
+        <span class="kpi-lbl">Placar Auditoria (Banco)</span>
+        <div class="kpi-val" id="kpi-wr" style="color: #10b981;">--</div>
+        <span class="kpi-sub" id="kpi-wl-sub">0 lucros • 0 stops • ROI 50x: 0%</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-lbl">Melhor Par Identificado</span>
+        <div class="kpi-val" id="kpi-best-coin" style="color: #e81cff;">--</div>
+        <span class="kpi-sub" id="kpi-best-sub">Aguardando sinais fechados</span>
+      </div>
+    </section>
+
+    <!-- Faixa Horizontal de 4 Gráficos de Disco (Donut Charts) -->
+    <section class="donuts-grid">
+      <div class="donut-card">
+        <div class="donut-hdr">
+          <span class="donut-title">Termômetro do Mercado</span>
+          <span class="donut-tag">LONG vs SHORT</span>
+        </div>
+        <div class="donut-body">
+          <div class="donut-svg-wrap">
+            <svg class="donut-svg" viewBox="0 0 120 120" id="svg-donut-dir"></svg>
+            <div class="donut-center">
+              <div class="donut-c-val" id="dc-dir-val">--</div>
+              <div class="donut-c-lbl" id="dc-dir-lbl">DIREÇÃO</div>
+            </div>
+          </div>
+          <div class="donut-legend" id="leg-donut-dir"></div>
+        </div>
+      </div>
+
+      <div class="donut-card">
+        <div class="donut-hdr">
+          <span class="donut-title">Funil (4H → 15m → 5m 2ºC)</span>
+          <span class="donut-tag">OPORTUNIDADES</span>
+        </div>
+        <div class="donut-body">
+          <div class="donut-svg-wrap">
+            <svg class="donut-svg" viewBox="0 0 120 120" id="svg-donut-funnel"></svg>
+            <div class="donut-center">
+              <div class="donut-c-val" id="dc-fun-val" style="color:#00d4ff;">0</div>
+              <div class="donut-c-lbl">PRONTAS 5M</div>
+            </div>
+          </div>
+          <div class="donut-legend" id="leg-donut-funnel"></div>
+        </div>
+      </div>
+
+      <div class="donut-card">
+        <div class="donut-hdr">
+          <span class="donut-title">Placar da Auditoria (Banco)</span>
+          <span class="donut-tag">LUCRO vs STOP</span>
+        </div>
+        <div class="donut-body">
+          <div class="donut-svg-wrap">
+            <svg class="donut-svg" viewBox="0 0 120 120" id="svg-donut-audit"></svg>
+            <div class="donut-center">
+              <div class="donut-c-val" id="dc-aud-val">--</div>
+              <div class="donut-c-lbl" id="dc-aud-lbl">WIN RATE</div>
+            </div>
+          </div>
+          <div class="donut-legend" id="leg-donut-audit"></div>
+        </div>
+      </div>
+
+      <div class="donut-card">
+        <div class="donut-hdr">
+          <span class="donut-title">Top Pares Mais Lucrativos</span>
+          <span class="donut-tag">RANKING 50X</span>
+        </div>
+        <div class="donut-body">
+          <div class="donut-svg-wrap">
+            <svg class="donut-svg" viewBox="0 0 120 120" id="svg-donut-coins"></svg>
+            <div class="donut-center">
+              <div class="donut-c-val" id="dc-coin-val" style="color:#e81cff;">--</div>
+              <div class="donut-c-lbl" id="dc-coin-lbl">TOP PAR</div>
+            </div>
+          </div>
+          <div class="donut-legend" id="leg-donut-coins"></div>
+        </div>
       </div>
     </section>
 
     <!-- Tabs & Filters -->
     <section class="tabs-row">
       <div class="tab-pills">
-        <button class="tab-btn active" id="tab-mola" onclick="switchTab('mola')">Radar Mola / Pós-Pullback (30 Moedas)</button>
-        <button class="tab-btn" id="tab-v241" onclick="switchTab('v241')">Sinais Oficiais V241 (ELITE 11 • 4H)</button>
-        <button class="tab-btn" id="tab-hist" onclick="switchTab('hist')">Histórico de Alertas</button>
+        <button class="tab-btn active" id="tab-mola" onclick="switchTab('mola')">
+          Radar 50x + Sniper 5m (2ºC) <span class="tab-cnt" id="cnt-mola">0</span>
+        </button>
+        <button class="tab-btn" id="tab-open" onclick="switchTab('open')">
+          Simulações Ao Vivo <span class="tab-cnt" id="cnt-open">0</span>
+        </button>
+        <button class="tab-btn" id="tab-rank" onclick="switchTab('rank')">
+          Ranking por Moeda <span class="tab-cnt" id="cnt-rank">0</span>
+        </button>
+        <button class="tab-btn" id="tab-hist" onclick="switchTab('hist')">
+          Histórico de Sinais <span class="tab-cnt" id="cnt-hist">0</span>
+        </button>
+        <button class="tab-btn" id="tab-v241" onclick="switchTab('v241')">
+          V241 Oficial (ELITE 11)
+        </button>
       </div>
+
+      <!-- Filtros do Radar -->
       <div class="filter-pills" id="mola-filters">
-        <button class="flt-btn active" onclick="setFilter('ALL', this)">Todos (30)</button>
-        <button class="flt-btn" onclick="setFilter('HOT', this)">Sinal Ativo / Armado</button>
-        <button class="flt-btn" onclick="setFilter('BTC', this)">Alinhados BTC</button>
-        <button class="flt-btn" onclick="setFilter('VOL', this)">Volume &gt;= 1.8x</button>
+        <input type="text" class="search-inp" id="radar-search" placeholder="Buscar moeda (ex: OP)" oninput="renderMola()" style="width:165px;">
+        <button class="flt-btn active" onclick="setFilter('ALL', this)">Todos</button>
+        <button class="flt-btn" onclick="setFilter('READY15M', this)">Entrada 5m (2ºC) Pronta</button>
+        <button class="flt-btn" onclick="setFilter('HOT', this)">Ativo / Armado</button>
+        <button class="flt-btn" onclick="setFilter('ELITE', this)">Elite 11</button>
+        <button class="flt-btn" onclick="setFilter('VOL', this)">Vol &gt;= 1.8x</button>
+      </div>
+
+      <!-- Filtros do Historico -->
+      <div class="filter-pills" id="hist-filters" style="display:none;">
+        <select class="sel-inp" id="hist-coin-sel" onchange="renderAuditHistory()">
+          <option value="ALL">Todas as Moedas</option>
+        </select>
+        <select class="sel-inp" id="hist-status-sel" onchange="renderAuditHistory()">
+          <option value="ALL">Todos os Desfechos</option>
+          <option value="OPEN">Em Aberto</option>
+          <option value="WIN">Somente Lucro</option>
+          <option value="LOSS">Somente Prejuízo (Stop)</option>
+        </select>
       </div>
     </section>
 
-    <!-- Panel 1: Radar Mola 30 Moedas -->
+    <!-- Panel 1: Radar 66 Moedas (>= 50x) + Timing 15m -->
     <section class="table-card" id="panel-mola">
+      <div class="table-head-bar">
+        <span class="table-head-title">Radar 66 Criptos &gt;= 50x — Contexto 4H + 15m Alinhado + 2º Candle 5m Rompendo o 1º</span>
+        <span class="table-head-meta">Stop cravado em 1,00% • Trava +2,25% bruto = +2,00% líquidos (+100% ROI @ 50x após taxas OKX)</span>
+      </div>
       <div class="table-scroll">
         <table class="sig-table">
           <thead>
             <tr>
-              <th>Ativo (OKX)</th>
+              <th>Ativo (OKX 50x+)</th>
               <th>Direção</th>
-              <th>Status 3 Passos</th>
-              <th>Preço</th>
-              <th>Vol (3v / EMA20)</th>
-              <th>Caixote (ATR)</th>
-              <th>Farol BTC</th>
-              <th>Stop SuperTrend</th>
-              <th>Alvo S/R (Spread)</th>
+              <th>Status 4H</th>
+              <th>Timing 15m → 5m (2ºC)</th>
+              <th>Preço OKX</th>
+              <th>Stop Cravado (1,00%)</th>
+              <th>Trava +2% Líq. (+2,25%)</th>
+              <th>Alvo S/R (4H)</th>
+              <th>Vol (3v) / BTC</th>
               <th>Ações</th>
             </tr>
           </thead>
           <tbody id="tbody-mola">
-            <tr><td colspan="10" style="text-align:center; padding:32px; color:#64748b;">Escaneando 30 contratos perpétuos na OKX em tempo real...</td></tr>
+            <tr><td colspan="10" style="text-align:center; padding:32px; color:#64748b;">Escaneando 66 criptomoedas &gt;= 50x na OKX em tempo real...</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- Panel 2: Sinais Oficiais V241 -->
+    <!-- Panel 2: Entradas Simuladas Ao Vivo (OPEN) -->
+    <section class="table-card" id="panel-open" style="display:none;">
+      <div class="table-head-bar">
+        <span class="table-head-title">Entradas Simuladas em Tempo Real (Disparadas automaticamente no Gatilho 15m)</span>
+        <span class="table-head-meta">Atualizadas com o preço ao vivo da OKX • Ao bater +2,25% trava +2,00% líquidos e deixa correr até o S/R</span>
+      </div>
+      <div class="table-scroll">
+        <table class="sig-table">
+          <thead>
+            <tr>
+              <th>Ativo</th>
+              <th>Direção</th>
+              <th>Aberto Em (UTC)</th>
+              <th>Entrada</th>
+              <th>Preço Atual OKX</th>
+              <th>Stop Cravado (1%)</th>
+              <th>Trava +2% Líq.</th>
+              <th>Alvo S/R</th>
+              <th>Trava</th>
+              <th>PnL Líq. (50x)</th>
+              <th>MFE / MAE</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-open">
+            <tr><td colspan="11" style="text-align:center; padding:32px; color:#64748b;">Nenhuma simulação aberta neste instante.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Panel 3: Ranking por Moeda -->
+    <section class="table-card" id="panel-rank" style="display:none;">
+      <div class="table-head-bar">
+        <span class="table-head-title">Ranking de Performance por Moeda — Onde o Sistema Entrega Mais Lucro</span>
+        <span class="table-head-meta">Use este ranking para priorizar os pares com maior taxa de acerto e ROI líquido nas entradas manuais</span>
+      </div>
+      <div class="table-scroll">
+        <table class="sig-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Moeda</th>
+              <th>Sinais</th>
+              <th>Abertos</th>
+              <th>Lucros</th>
+              <th>Stops (-1%)</th>
+              <th>Taxa de Acerto</th>
+              <th>Travou +2%</th>
+              <th>Profit Factor</th>
+              <th>ROI Líq. Acum. (50x)</th>
+              <th>Melhor / Pior</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-rank">
+            <tr><td colspan="12" style="text-align:center; padding:32px; color:#64748b;">O ranking será preenchido automaticamente conforme os sinais 15m forem encerrando.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Panel 4: Histórico Completo de Sinais (Banco SQLite) -->
+    <section class="table-card" id="panel-hist" style="display:none;">
+      <div class="table-head-bar">
+        <span class="table-head-title">Histórico Completo de Sinais Confirmados (Banco de Dados SQLite)</span>
+        <span class="table-head-meta">Todos os alertas confirmados no 15m, com desfecho real pós-taxas OKX (0,22%)</span>
+      </div>
+      <div class="table-scroll">
+        <table class="sig-table">
+          <thead>
+            <tr>
+              <th>Data / Hora (UTC)</th>
+              <th>Ativo</th>
+              <th>Direção</th>
+              <th>Entrada</th>
+              <th>Saída / Atual</th>
+              <th>Stop 1%</th>
+              <th>Trava +2% Líq.</th>
+              <th>Desfecho</th>
+              <th>Bruto %</th>
+              <th>Líq. Pós-Taxas</th>
+              <th>ROI 50x</th>
+              <th>MFE / MAE</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-hist">
+            <tr><td colspan="12" style="text-align:center; padding:32px; color:#64748b;">Nenhum sinal confirmado registrado ainda no banco.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Panel 5: Sinais Oficiais V241 -->
     <section class="table-card" id="panel-v241" style="display:none;">
+      <div class="table-head-bar">
+        <span class="table-head-title">Sinais Oficiais V241 (ELITE 11 • 4H — Motor Congelado)</span>
+        <span class="table-head-meta">Acompanhamento de proximidade do Cérebro Adaptativo V241</span>
+      </div>
       <div class="table-scroll">
         <table class="sig-table">
           <thead>
@@ -384,32 +759,9 @@
       </div>
     </section>
 
-    <!-- Panel 3: Histórico de Alertas -->
-    <section class="table-card" id="panel-hist" style="display:none;">
-      <div class="table-scroll">
-        <table class="sig-table">
-          <thead>
-            <tr>
-              <th>Data / Hora (UTC)</th>
-              <th>Ativo</th>
-              <th>Direção</th>
-              <th>Timeframe</th>
-              <th>Preço do Alerta</th>
-              <th>Vol / EMA20</th>
-              <th>Stop Estrutural</th>
-              <th>Ação</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-hist">
-            <tr><td colspan="8" style="text-align:center; padding:32px; color:#64748b;">Carregando histórico recente...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
     <div class="sig-disclaimer">
       <span id="sig-updated">Última varredura OKX: --</span>
-      <span>1crypten.space • Alertas informativos para análise manual — o robô autônomo permanece 100% isolado na V241 congelada.</span>
+      <span>1crypten.space • Simulador SQLite 100% isolado da banca V241 congelada • Atualização automática de preços OKX a cada 30s.</span>
     </div>
   </main>
 
@@ -424,18 +776,24 @@
 
     function fmtPx(p) {
       const n = Number(p || 0);
-      if (n === 0) return '--';
+      if (!n) return '--';
+      if (n < 0.001) return '$' + n.toFixed(7);
       if (n < 0.01) return '$' + n.toFixed(6);
       if (n < 1) return '$' + n.toFixed(4);
       if (n < 100) return '$' + n.toFixed(3);
       return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function fmtTs(ts) {
-      if (!ts) return '--';
-      const ms = ts > 1e12 ? ts : ts * 1000;
-      const d = new Date(ms);
-      return d.toISOString().replace('T', ' ').slice(0, 16);
+    function fmtVolM(v) {
+      const n = Number(v || 0);
+      if (!n) return '';
+      if (n >= 1e9) return '$' + (n / 1e9).toFixed(1) + 'B';
+      return '$' + (n / 1e6).toFixed(1) + 'M';
+    }
+
+    function fmtIso(iso) {
+      if (!iso) return '--';
+      return String(iso).replace('T', ' ').slice(0, 16);
     }
 
     function copyTicker(sym, btn) {
@@ -453,11 +811,20 @@
 
     function switchTab(tab) {
       currentTab = tab;
-      ['mola', 'v241', 'hist'].forEach(t => {
+      ['mola', 'open', 'rank', 'hist', 'v241'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('active', t === tab);
         document.getElementById('panel-' + t).style.display = (t === tab) ? '' : 'none';
       });
       document.getElementById('mola-filters').style.display = (tab === 'mola') ? 'flex' : 'none';
+      document.getElementById('hist-filters').style.display = (tab === 'hist') ? 'flex' : 'none';
+    }
+
+    function openCoinHistory(coin) {
+      const sel = document.getElementById('hist-coin-sel');
+      if (sel) sel.value = coin;
+      document.getElementById('hist-status-sel').value = 'ALL';
+      switchTab('hist');
+      renderAuditHistory();
     }
 
     function setTf(tf) {
@@ -470,17 +837,193 @@
 
     function setFilter(flt, el) {
       currentFilter = flt;
-      document.querySelectorAll('.flt-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#mola-filters .flt-btn').forEach(b => b.classList.remove('active'));
       if (el) el.classList.add('active');
       renderMola();
+    }
+
+    function drawDonutSvg(svgId, segments) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      const r = 46;
+      const cx = 60, cy = 60;
+      const circ = 2 * Math.PI * r;
+      const total = segments.reduce((acc, s) => acc + Math.max(0, Number(s.value || 0)), 0);
+
+      let html = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="13" />`;
+      if (total > 0) {
+        let offset = 0;
+        for (const s of segments) {
+          const val = Math.max(0, Number(s.value || 0));
+          if (val <= 0) continue;
+          const frac = val / total;
+          const dash = Math.max(0, frac * circ - 1.5);
+          html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="13" stroke-linecap="butt" stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" />`;
+          offset += frac * circ;
+        }
+      }
+      svg.innerHTML = html;
+    }
+
+    function renderDonuts(d) {
+      const radar = (d && d.mola_radar) ? d.mola_radar : [];
+      const hist = (d && d.audit_history) ? d.audit_history : [];
+      const rank = (d && d.coin_ranking) ? d.coin_ranking : [];
+      const sum = (d && d.audit_summary) ? d.audit_summary : {};
+
+      // 1. Disco Direcao (LONG vs SHORT)
+      const nLong = radar.filter(r => r.side === 'LONG').length;
+      const nShort = radar.filter(r => r.side === 'SHORT').length;
+      const totDir = nLong + nShort;
+      const domSide = nShort >= nLong ? 'SHORT' : 'LONG';
+      const domPct = totDir > 0 ? Math.round((Math.max(nLong, nShort) / totDir) * 100) : 0;
+      const domClr = domSide === 'LONG' ? '#10b981' : '#f87171';
+      document.getElementById('dc-dir-val').textContent = totDir > 0 ? `${domPct}%` : '--';
+      document.getElementById('dc-dir-val').style.color = domClr;
+      document.getElementById('dc-dir-lbl').textContent = domSide;
+      drawDonutSvg('svg-donut-dir', [
+        { value: nShort, color: '#f87171' },
+        { value: nLong, color: '#10b981' },
+      ]);
+      const btcAligned = radar.filter(r => r.btc_aligned).length;
+      document.getElementById('leg-donut-dir').innerHTML = `
+        <div class="dl-item"><span class="dl-left"><span class="dl-dot" style="background:#f87171"></span>SHORT ↓</span><span class="dl-val">${nShort} (${totDir ? Math.round(nShort/totDir*100) : 0}%)</span></div>
+        <div class="dl-item"><span class="dl-left"><span class="dl-dot" style="background:#10b981"></span>LONG ↑</span><span class="dl-val">${nLong} (${totDir ? Math.round(nLong/totDir*100) : 0}%)</span></div>
+        <div class="dl-item"><span class="dl-left"><span class="dl-dot" style="background:#00d4ff"></span>Alinhados BTC</span><span class="dl-val">${btcAligned}/${totDir}</span></div>
+      `;
+
+      // 2. Disco Funil (4H -> 15m)
+      const nReady15 = radar.filter(r => r.entry_15m_ready).length;
+      const nAtivo4 = radar.filter(r => !r.entry_15m_ready && ['SINAL_ATIVO', 'SINAL_MODERADO'].includes(r.status)).length;
+      const nArmado = radar.filter(r => !r.entry_15m_ready && r.status === 'ARMADO_PULLBACK').length;
+      const nObs = Math.max(0, radar.length - nReady15 - nAtivo4 - nArmado);
+      document.getElementById('dc-fun-val').textContent = nReady15;
+      drawDonutSvg('svg-donut-funnel', [
+        { value: nReady15, color: '#00d4ff' },
+        { value: nAtivo4, color: '#10b981' },
+        { value: nArmado, color: '#e81cff' },
+        { value: nObs, color: '#334155' },
+      ]);
+      document.getElementById('leg-donut-funnel').innerHTML = `
+        <div class="dl-item clickable" onclick="switchTab('mola'); setFilter('READY15M', null);"><span class="dl-left"><span class="dl-dot" style="background:#00d4ff"></span>Entrada 5m (2ºC) Pronta</span><span class="dl-val" style="color:#00d4ff;">${nReady15}</span></div>
+        <div class="dl-item clickable" onclick="switchTab('mola'); setFilter('HOT', null);"><span class="dl-left"><span class="dl-dot" style="background:#10b981"></span>Sinal 4H Ativo/Mod</span><span class="dl-val">${nAtivo4}</span></div>
+        <div class="dl-item clickable" onclick="switchTab('mola'); setFilter('HOT', null);"><span class="dl-left"><span class="dl-dot" style="background:#e81cff"></span>Armado Pullback</span><span class="dl-val">${nArmado}</span></div>
+        <div class="dl-item"><span class="dl-left"><span class="dl-dot" style="background:#475569"></span>Observação / Outros</span><span class="dl-val">${nObs}</span></div>
+      `;
+
+      // 3. Disco Placar da Auditoria
+      const nWinSr = hist.filter(x => x.status === 'WIN_SR').length;
+      const nWinLock = hist.filter(x => ['WIN_LOCK_2', 'EXPIRED_WIN'].includes(x.status)).length;
+      const nLoss = hist.filter(x => ['LOSS_SL_1', 'EXPIRED_LOSS'].includes(x.status)).length;
+      const nOpen = hist.filter(x => x.status === 'OPEN').length;
+      const closed = nWinSr + nWinLock + nLoss;
+      const audVal = document.getElementById('dc-aud-val');
+      const audLbl = document.getElementById('dc-aud-lbl');
+      if (closed > 0) {
+        audVal.textContent = `${sum.win_rate ?? 0}%`;
+        audVal.style.color = (sum.win_rate >= 45) ? '#10b981' : '#fbbf24';
+        audLbl.textContent = 'WIN RATE';
+      } else {
+        audVal.textContent = nOpen;
+        audVal.style.color = '#fbbf24';
+        audLbl.textContent = 'EM ABERTO';
+      }
+      drawDonutSvg('svg-donut-audit', [
+        { value: nWinSr, color: '#10b981' },
+        { value: nWinLock, color: '#00d4ff' },
+        { value: nLoss, color: '#f87171' },
+        { value: nOpen, color: '#fbbf24' },
+      ]);
+      document.getElementById('leg-donut-audit').innerHTML = `
+        <div class="dl-item clickable" onclick="switchTab('hist'); document.getElementById('hist-status-sel').value='WIN'; renderAuditHistory();"><span class="dl-left"><span class="dl-dot" style="background:#10b981"></span>Lucro Alvo S/R</span><span class="dl-val">${nWinSr}</span></div>
+        <div class="dl-item clickable" onclick="switchTab('hist'); document.getElementById('hist-status-sel').value='WIN'; renderAuditHistory();"><span class="dl-left"><span class="dl-dot" style="background:#00d4ff"></span>Lucro Trava +2%</span><span class="dl-val">${nWinLock}</span></div>
+        <div class="dl-item clickable" onclick="switchTab('hist'); document.getElementById('hist-status-sel').value='LOSS'; renderAuditHistory();"><span class="dl-left"><span class="dl-dot" style="background:#f87171"></span>Stop Loss (-1%)</span><span class="dl-val">${nLoss}</span></div>
+        <div class="dl-item clickable" onclick="switchTab('open');"><span class="dl-left"><span class="dl-dot" style="background:#fbbf24"></span>Em Aberto (Vivo)</span><span class="dl-val">${nOpen}</span></div>
+      `;
+
+      // 4. Disco Top Pares Mais Lucrativos (ou mais ativos se ainda sem fechados)
+      const palette = ['#10b981', '#00d4ff', '#e81cff', '#fbbf24', '#38bdf8'];
+      const topCoins = rank.slice(0, 4);
+      const coinVal = document.getElementById('dc-coin-val');
+      const coinLbl = document.getElementById('dc-coin-lbl');
+      if (topCoins.length > 0) {
+        coinVal.textContent = topCoins[0].coin;
+        coinLbl.textContent = topCoins[0].closed_count > 0 ? 'MAIS LUCRO' : 'EM MONITOR';
+        const segs = topCoins.map((c, idx) => ({
+          value: c.sum_roi_50x > 0 ? c.sum_roi_50x : Math.max(1, c.total),
+          color: palette[idx % palette.length],
+        }));
+        drawDonutSvg('svg-donut-coins', segs);
+        document.getElementById('leg-donut-coins').innerHTML = topCoins.map((c, idx) => {
+          const roiTxt = c.closed_count > 0 ? `${c.sum_roi_50x >= 0 ? '+' : ''}${c.sum_roi_50x}%` : `${c.open_count} aberto`;
+          const clr = c.sum_roi_50x > 0 ? '#10b981' : (c.sum_roi_50x < 0 ? '#f87171' : '#fbbf24');
+          return `<div class="dl-item clickable" onclick="openCoinHistory('${c.coin}')">
+            <span class="dl-left"><span class="dl-dot" style="background:${palette[idx % palette.length]}"></span>${c.coin} (${c.total})</span>
+            <span class="dl-val" style="color:${clr};">${roiTxt}</span>
+          </div>`;
+        }).join('');
+      } else {
+        coinVal.textContent = '--';
+        coinLbl.textContent = 'AGUARDANDO';
+        drawDonutSvg('svg-donut-coins', []);
+        document.getElementById('leg-donut-coins').innerHTML = `
+          <div class="dl-item"><span class="dl-left" style="color:#64748b;">Aguardando sinais 15m confirmados no banco</span></div>
+        `;
+      }
+    }
+
+    function renderKPIs(d) {
+      const btc = d.btc_beacon || 'NEUTRO';
+      const btcEl = document.getElementById('kpi-btc');
+      btcEl.textContent = btc;
+      btcEl.style.color = btc === 'BULL' ? '#10b981' : (btc === 'BEAR' ? '#f87171' : '#94a3b8');
+      const reg = d.v241_regime || {};
+      document.getElementById('kpi-btc-sub').textContent =
+        `BTC ${fmtPx(reg.btc_close)} • ATR ${reg.btc_atr_pct ?? '--'}% • V241: ${reg.active_engine || '--'}`;
+
+      document.getElementById('kpi-uni-cnt').textContent = d.universe_count ?? (d.mola_radar ? d.mola_radar.length : 0);
+      document.getElementById('kpi-15m-sub').textContent =
+        `Prontas 5m (2ºC): ${d.entry_15m_ready_count ?? 0} • Ativos 4H: ${d.mola_active_count ?? 0}`;
+
+      const sum = d.audit_summary || {};
+      document.getElementById('kpi-open-cnt').textContent = sum.open_count ?? 0;
+      const openRoi = Number(sum.avg_open_roi_50x || 0);
+      document.getElementById('kpi-open-sub').textContent =
+        `PnL médio 50x: ${openRoi >= 0 ? '+' : ''}${openRoi.toFixed(1)}% • Travados +2%: ${sum.locked_2_count ?? 0}`;
+
+      const closed = sum.closed_count ?? 0;
+      const wrEl = document.getElementById('kpi-wr');
+      wrEl.textContent = closed > 0 ? `${sum.win_rate}%` : '0% (Novo)';
+      wrEl.style.color = (sum.win_rate >= 45) ? '#10b981' : (closed > 0 ? '#fbbf24' : '#94a3b8');
+      const totRoi = Number(sum.total_roi_50x || 0);
+      document.getElementById('kpi-wl-sub').textContent =
+        `${sum.wins ?? 0} lucros • ${sum.losses ?? 0} stops • ROI 50x: ${totRoi >= 0 ? '+' : ''}${totRoi.toFixed(1)}%`;
+
+      const bestCoinEl = document.getElementById('kpi-best-coin');
+      if (sum.best_coin) {
+        bestCoinEl.textContent = sum.best_coin;
+        document.getElementById('kpi-best-sub').textContent =
+          `WR ${sum.best_coin_wr}% • ROI 50x: +${Number(sum.best_coin_roi_50x || 0).toFixed(1)}%`;
+      } else {
+        bestCoinEl.textContent = '--';
+        document.getElementById('kpi-best-sub').textContent = 'Aguardando 1º sinal encerrado';
+      }
+
+      document.getElementById('cnt-mola').textContent = d.mola_radar ? d.mola_radar.length : 0;
+      document.getElementById('cnt-open').textContent = d.open_simulations ? d.open_simulations.length : 0;
+      document.getElementById('cnt-rank').textContent = d.coin_ranking ? d.coin_ranking.length : 0;
+      document.getElementById('cnt-hist').textContent = d.audit_history ? d.audit_history.length : 0;
     }
 
     function renderMola() {
       const tb = document.getElementById('tbody-mola');
       if (!lastData || !lastData.mola_radar) return;
+      const q = (document.getElementById('radar-search')?.value || '').trim().toUpperCase();
       let rows = lastData.mola_radar.slice();
-      if (currentFilter === 'HOT') rows = rows.filter(r => ['SINAL_ATIVO', 'SINAL_MODERADO', 'ARMADO_PULLBACK'].includes(r.status));
-      else if (currentFilter === 'BTC') rows = rows.filter(r => r.btc_aligned);
+      if (q) rows = rows.filter(r => r.coin.includes(q));
+      if (currentFilter === 'READY15M') rows = rows.filter(r => r.entry_15m_ready);
+      else if (currentFilter === 'HOT') rows = rows.filter(r => ['SINAL_ATIVO', 'SINAL_MODERADO', 'ARMADO_PULLBACK'].includes(r.status));
+      else if (currentFilter === 'ELITE') rows = rows.filter(r => r.is_elite11);
       else if (currentFilter === 'VOL') rows = rows.filter(r => r.vol_strong);
 
       if (rows.length === 0) {
@@ -488,129 +1031,251 @@
         return;
       }
 
-      const statusLabels = {
+      const st4hMap = {
         'SINAL_ATIVO': ['SINAL ATIVO', 'b-long'],
         'SINAL_MODERADO': ['SINAL MODERADO', 'b-cyan'],
         'ARMADO_PULLBACK': ['ARMADO PULLBACK', 'b-mag'],
         'CRUZADO': ['SMA CRUZADA', 'b-dim'],
         'OBSERVACAO': ['OBSERVAÇÃO', 'b-dim'],
       };
+      const st15mMap = {
+        'ENTRADA_5M_2C_CONFIRMADA': ['ENTRADA 5M (2ºC) PRONTA', 'b-cyan'],
+        'ENTRADA_15M_CONFIRMADA': ['ENTRADA 5M (2ºC) PRONTA', 'b-cyan'],
+        'AGUARDANDO_2_CANDLE_5M': ['1º CANDLE OK • AG. 2º', 'b-amber'],
+        'NO_PULLBACK_5M': ['NO PULLBACK 5M', 'b-mag'],
+        'AGUARDANDO_PULLBACK_5M': ['ESPERANDO PULLBACK 5M', 'b-dim'],
+        'AGUARDANDO_RETOMADA_15M': ['NO PULLBACK 5M', 'b-amber'],
+        'AGUARDANDO_PULLBACK_15M': ['ESPERANDO PULLBACK 5M', 'b-dim'],
+        'DIVERGENTE_15M': ['15M CONTRA', 'b-dim'],
+        'AGUARDANDO_4H': ['AGUARDANDO 4H', 'b-dim'],
+        'SEM_DADOS_5M': ['--', 'b-dim'],
+        'SEM_DADOS_15M': ['--', 'b-dim'],
+      };
 
       tb.innerHTML = rows.map(r => {
         const dirCls = r.side === 'LONG' ? 'b-long' : 'b-short';
         const dirTxt = r.side === 'LONG' ? 'LONG ↑' : 'SHORT ↓';
-        const [stTxt, stCls] = statusLabels[r.status] || [r.status, 'b-dim'];
+        const [stLbl, stCls] = st4hMap[r.status] || [r.status, 'b-dim'];
+        const [e15Lbl, e15Cls] = st15mMap[r.entry_15m_status] || [r.entry_15m_status || '--', 'b-dim'];
+        const rowCls = r.entry_15m_ready ? 'row-ready' : (r.status === 'SINAL_ATIVO' ? 'row-hot' : '');
         const volColor = r.vol_strong ? '#00d4ff' : '#94a3b8';
-        const boxColor = r.box_tight ? '#10b981' : '#94a3b8';
-        const btcBadge = r.btc_aligned ? '<span class="badge b-long">ALINHADO</span>' : '<span class="badge b-dim">CONTRA</span>';
-        const rowCls = r.status === 'SINAL_ATIVO' ? 'row-hot' : '';
-        return `
-          <tr class="${rowCls}">
-            <td><strong style="color:#f8fafc;">${r.coin}</strong> <span style="color:#64748b;font-size:10.5px;">USDT.P</span></td>
-            <td><span class="badge ${dirCls}">${dirTxt}</span></td>
-            <td><span class="badge ${stCls}">${stTxt}</span></td>
-            <td style="color:#f8fafc;">${fmtPx(r.price)}</td>
-            <td style="color:${volColor}; font-weight:700;">${r.vol_ratio_3b.toFixed(2)}x</td>
-            <td style="color:${boxColor};">${r.box_atr.toFixed(1)} ATR</td>
-            <td>${btcBadge}</td>
-            <td>${fmtPx(r.stop_loss)} <span style="color:#64748b;">(${r.stop_dist_pct}%)</span></td>
-            <td style="color:#10b981;">${fmtPx(r.target_sr)} <span style="color:#94a3b8;">(+${r.spread_pct}%)</span></td>
-            <td>
-              <button class="act-btn" onclick="copyTicker('${r.symbol}', this)">Copiar</button>
-              <a class="act-btn" href="/cockpit">Cockpit</a>
-            </td>
-          </tr>
-        `;
+        const btcBadge = r.btc_aligned ? '<span class="badge b-long">BTC OK</span>' : '<span class="badge b-dim">CONTRA</span>';
+        const eliteStar = r.is_elite11 ? '<span style="color:#fbbf24; margin-left:4px;" title="ELITE 11">★</span>' : '';
+        const vol24 = r.vol_usdt_24h ? `<span style="color:#64748b; font-size:10px; margin-left:5px;">${fmtVolM(r.vol_usdt_24h)}</span>` : '';
+
+        return `<tr class="${rowCls}">
+          <td><strong style="color:#f8fafc;">${r.coin}</strong>${eliteStar}<span style="color:#64748b; font-size:10px;"> ${r.max_lever || 50}x</span>${vol24}</td>
+          <td><span class="badge ${dirCls}">${dirTxt}</span></td>
+          <td><span class="badge ${stCls}">${stLbl}</span></td>
+          <td><span class="badge ${e15Cls}">${e15Lbl}</span></td>
+          <td style="color:#f8fafc; font-weight:700;">${fmtPx(r.price)}</td>
+          <td style="color:#f87171;">${fmtPx(r.stop_1pct)} <span style="color:#64748b;">(-1.00%)</span></td>
+          <td style="color:#10b981; font-weight:700;">${fmtPx(r.lock_2pct_net)} <span style="color:#64748b;">(+2% líq)</span></td>
+          <td style="color:#38bdf8;">${fmtPx(r.target_sr)} <span style="color:#64748b;">(+${r.spread_pct}%)</span></td>
+          <td><span style="color:${volColor}; font-weight:700;">${r.vol_ratio_3b}x</span> ${btcBadge}</td>
+          <td>
+            <button class="act-btn" onclick="copyTicker('${r.symbol}', this)">Copiar</button>
+            <a class="act-btn" href="/cockpit?symbol=${r.symbol}">Cockpit</a>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderOpenSimulations() {
+      const tb = document.getElementById('tbody-open');
+      const items = (lastData && lastData.open_simulations) ? lastData.open_simulations : [];
+      if (!items.length) {
+        tb.innerHTML = '<tr><td colspan="11" style="text-align:center; padding:32px; color:#64748b;">Nenhuma entrada simulada aberta agora. Assim que um alerta confirmar o timing no 15m, ela aparece aqui automaticamente.</td></tr>';
+        return;
+      }
+      tb.innerHTML = items.map(x => {
+        const dirCls = x.side === 'LONG' ? 'b-long' : 'b-short';
+        const roi = Number(x.net_roi_50x || 0);
+        const netP = Number(x.net_pct || 0);
+        const pnlColor = roi >= 0 ? '#10b981' : '#f87171';
+        const lockBadge = x.locked_2pct ? '<span class="badge b-long">TRAVADO +2%</span>' : '<span class="badge b-amber">EM RISCO 1%</span>';
+        return `<tr class="${x.locked_2pct ? 'row-hot' : ''}">
+          <td><strong style="color:#f8fafc;">${x.coin}</strong> <span style="color:#64748b; font-size:10px;">${x.timeframe_macro}→${x.entry_tf}</span></td>
+          <td><span class="badge ${dirCls}">${x.side}</span></td>
+          <td>${fmtIso(x.opened_at)}</td>
+          <td>${fmtPx(x.entry_price)}</td>
+          <td style="color:#f8fafc; font-weight:700;">${fmtPx(x.current_price)}</td>
+          <td style="color:#f87171;">${fmtPx(x.stop_loss)}</td>
+          <td style="color:#10b981;">${fmtPx(x.lock_2pct_price)}</td>
+          <td style="color:#38bdf8;">${fmtPx(x.target_sr)}</td>
+          <td>${lockBadge}</td>
+          <td style="color:${pnlColor}; font-weight:700;">${netP >= 0 ? '+' : ''}${netP.toFixed(2)}% (${roi >= 0 ? '+' : ''}${roi.toFixed(1)}%)</td>
+          <td><span style="color:#10b981;">+${Number(x.max_fav_pct || 0).toFixed(2)}%</span> / <span style="color:#f87171;">-${Number(x.max_adv_pct || 0).toFixed(2)}%</span></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderCoinRanking() {
+      const tb = document.getElementById('tbody-rank');
+      const rows = (lastData && lastData.coin_ranking) ? lastData.coin_ranking : [];
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="12" style="text-align:center; padding:32px; color:#64748b;">Ainda não há histórico no banco. Conforme os alertas 15m forem confirmados, o ranking de lucro por moeda será montado aqui.</td></tr>';
+        return;
+      }
+      tb.innerHTML = rows.map((r, idx) => {
+        const roiColor = r.sum_roi_50x > 0 ? '#10b981' : (r.sum_roi_50x < 0 ? '#f87171' : '#94a3b8');
+        const wrColor = r.win_rate >= 50 ? '#10b981' : (r.win_rate >= 35 ? '#fbbf24' : '#f87171');
+        return `<tr class="${idx === 0 && r.sum_roi_50x > 0 ? 'row-hot' : ''}">
+          <td style="color:#64748b;">#${idx + 1}</td>
+          <td><strong style="color:#f8fafc;">${r.coin}</strong></td>
+          <td>${r.total}</td>
+          <td style="color:#fbbf24;">${r.open_count}</td>
+          <td style="color:#10b981; font-weight:700;">${r.wins}</td>
+          <td style="color:#f87171;">${r.losses}</td>
+          <td style="color:${wrColor}; font-weight:700;">${r.win_rate}%</td>
+          <td style="color:#00d4ff;">${r.locked_2_count}</td>
+          <td>${r.profit_factor}</td>
+          <td style="color:${roiColor}; font-weight:700;">${r.sum_roi_50x >= 0 ? '+' : ''}${r.sum_roi_50x}%</td>
+          <td><span style="color:#10b981;">+${r.best_pct}%</span> / <span style="color:#f87171;">${r.worst_pct}%</span></td>
+          <td><button class="act-btn" onclick="openCoinHistory('${r.coin}')">Ver Sinais</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function populateCoinSelect(history) {
+      const sel = document.getElementById('hist-coin-sel');
+      if (!sel) return;
+      const prev = sel.value || 'ALL';
+      const coins = Array.from(new Set((history || []).map(x => x.coin))).sort();
+      sel.innerHTML = '<option value="ALL">Todas as Moedas (' + coins.length + ')</option>' +
+        coins.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (coins.includes(prev)) sel.value = prev;
+    }
+
+    function renderAuditHistory() {
+      const tb = document.getElementById('tbody-hist');
+      const all = (lastData && lastData.audit_history) ? lastData.audit_history : [];
+      const coinFlt = document.getElementById('hist-coin-sel')?.value || 'ALL';
+      const stFlt = document.getElementById('hist-status-sel')?.value || 'ALL';
+
+      let rows = all.slice();
+      if (coinFlt !== 'ALL') rows = rows.filter(x => x.coin === coinFlt);
+      if (stFlt === 'OPEN') rows = rows.filter(x => x.status === 'OPEN');
+      else if (stFlt === 'WIN') rows = rows.filter(x => ['WIN_SR', 'WIN_LOCK_2', 'EXPIRED_WIN'].includes(x.status));
+      else if (stFlt === 'LOSS') rows = rows.filter(x => ['LOSS_SL_1', 'EXPIRED_LOSS'].includes(x.status));
+
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="12" style="text-align:center; padding:32px; color:#64748b;">Nenhum sinal encontrado para esse filtro no banco de dados.</td></tr>';
+        return;
+      }
+
+      const stBadge = {
+        'OPEN': ['EM ABERTO', 'b-amber'],
+        'WIN_SR': ['LUCRO ALVO S/R', 'b-long'],
+        'WIN_LOCK_2': ['LUCRO TRAVA +2%', 'b-long'],
+        'EXPIRED_WIN': ['LUCRO (48H)', 'b-cyan'],
+        'LOSS_SL_1': ['STOP LOSS (-1%)', 'b-short'],
+        'EXPIRED_LOSS': ['PREJUÍZO (48H)', 'b-short'],
+      };
+
+      tb.innerHTML = rows.map(x => {
+        const dirCls = x.side === 'LONG' ? 'b-long' : 'b-short';
+        const [lbl, cls] = stBadge[x.status] || [x.status, 'b-dim'];
+        const netP = Number(x.net_pct || 0);
+        const roi = Number(x.net_roi_50x || 0);
+        const clr = netP >= 0 ? '#10b981' : '#f87171';
+        const exitPx = x.close_price != null ? x.close_price : x.current_price;
+        return `<tr>
+          <td>${fmtIso(x.opened_at)}</td>
+          <td><strong style="color:#f8fafc;">${x.coin}</strong></td>
+          <td><span class="badge ${dirCls}">${x.side}</span></td>
+          <td>${fmtPx(x.entry_price)}</td>
+          <td style="color:#f8fafc;">${fmtPx(exitPx)}</td>
+          <td style="color:#f87171;">${fmtPx(x.stop_loss)}</td>
+          <td style="color:#10b981;">${fmtPx(x.lock_2pct_price)}</td>
+          <td><span class="badge ${cls}">${lbl}</span></td>
+          <td>${Number(x.gross_pct || 0) >= 0 ? '+' : ''}${Number(x.gross_pct || 0).toFixed(2)}%</td>
+          <td style="color:${clr}; font-weight:700;">${netP >= 0 ? '+' : ''}${netP.toFixed(2)}%</td>
+          <td style="color:${clr}; font-weight:700;">${roi >= 0 ? '+' : ''}${roi.toFixed(1)}%</td>
+          <td><span style="color:#10b981;">+${Number(x.max_fav_pct || 0).toFixed(2)}%</span> / <span style="color:#f87171;">-${Number(x.max_adv_pct || 0).toFixed(2)}%</span></td>
+        </tr>`;
       }).join('');
     }
 
     function renderV241() {
       const tb = document.getElementById('tbody-v241');
-      if (!lastData || !lastData.v241_signals) return;
-      tb.innerHTML = lastData.v241_signals.map(r => {
-        const stBadge = r.signal_active
-          ? '<span class="badge b-long">GATILHO ATIVO</span>'
-          : '<span class="badge b-dim">VIGILÂNCIA</span>';
-        const dirCls = (r.side === 'LONG' || r.side === 'BULL') ? 'b-long' : ((r.side === 'SHORT' || r.side === 'BEAR') ? 'b-short' : 'b-dim');
-        const volColor = r.vol_ok ? '#00d4ff' : '#94a3b8';
-        return `
-          <tr class="${r.signal_active ? 'row-hot' : ''}">
-            <td><strong style="color:#f8fafc;">${r.coin}</strong> <span style="color:#64748b;font-size:10.5px;">ELITE 11</span></td>
-            <td><span class="badge b-cyan">${r.engine}</span></td>
-            <td>${stBadge}</td>
-            <td><span class="badge ${dirCls}">${r.side}</span></td>
-            <td style="color:#f8fafc;">${fmtPx(r.price)}</td>
-            <td>${r.dist_breakout_pct.toFixed(2)}%</td>
-            <td>${r.rsi10.toFixed(1)}</td>
-            <td style="color:${volColor}; font-weight:700;">${Number(r.vol_ratio || 1).toFixed(2)}x</td>
-            <td>${r.stop_loss ? fmtPx(r.stop_loss) + ' / ' + fmtPx(r.be_trigger) : '--'}</td>
-            <td>
-              <button class="act-btn" onclick="copyTicker('${r.symbol}', this)">Copiar</button>
-              <a class="act-btn" href="/cockpit">Cockpit</a>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function renderHist() {
-      const tb = document.getElementById('tbody-hist');
-      if (!lastData || !lastData.recent_alerts || lastData.recent_alerts.length === 0) {
-        tb.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:28px; color:#64748b;">Nenhum alerta recente disparado neste ciclo.</td></tr>';
+      const rows = (lastData && lastData.v241_signals) ? lastData.v241_signals : [];
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:28px; color:#64748b;">Sem dados V241 no momento.</td></tr>';
         return;
       }
-      tb.innerHTML = lastData.recent_alerts.map(a => {
-        const dirCls = a.side === 'LONG' ? 'b-long' : 'b-short';
-        const dirTxt = a.side === 'LONG' ? 'LONG ↑' : 'SHORT ↓';
-        return `
-          <tr>
-            <td>${fmtTs(a.ts)}</td>
-            <td><strong style="color:#f8fafc;">${a.coin}</strong> <span style="color:#64748b;">USDT.P</span></td>
-            <td><span class="badge ${dirCls}">${dirTxt}</span></td>
-            <td><span class="badge b-cyan">${a.timeframe}</span></td>
-            <td style="color:#f8fafc;">${fmtPx(a.price)}</td>
-            <td style="color:${a.vol_ratio >= 1.8 ? '#00d4ff' : '#94a3b8'};">${a.vol_ratio.toFixed(2)}x</td>
-            <td>${fmtPx(a.stop_loss)}</td>
-            <td><button class="act-btn" onclick="copyTicker('${a.symbol}', this)">Copiar</button></td>
-          </tr>
-        `;
+      tb.innerHTML = rows.map(r => {
+        const stCls = r.signal_active ? 'b-long' : 'b-dim';
+        const stTxt = r.signal_active ? 'SINAL OFICIAL' : 'MONITORANDO';
+        const dirCls = r.side === 'LONG' ? 'b-long' : (r.side === 'SHORT' ? 'b-short' : 'b-dim');
+        return `<tr class="${r.signal_active ? 'row-hot' : ''}">
+          <td><strong style="color:#f8fafc;">${r.coin}</strong></td>
+          <td><span class="badge b-cyan">${r.engine}</span></td>
+          <td><span class="badge ${stCls}">${stTxt}</span></td>
+          <td><span class="badge ${dirCls}">${r.side || r.trend}</span></td>
+          <td>${fmtPx(r.price)}</td>
+          <td>${r.dist_breakout_pct}%</td>
+          <td>${r.rsi10}</td>
+          <td>${r.vol_ratio}x</td>
+          <td>${r.stop_loss ? fmtPx(r.stop_loss) + ' / ' + fmtPx(r.be_trigger) : '--'}</td>
+          <td><a class="act-btn" href="/cockpit?symbol=${r.symbol}">Cockpit</a></td>
+        </tr>`;
       }).join('');
     }
 
-    async function loadSignals(force) {
-      const btn = document.getElementById('btn-refresh');
-      btn.disabled = true;
-      btn.textContent = 'Escaneando...';
+    async function refreshAuditOnly() {
+      const btn = document.getElementById('btn-prices');
+      if (btn) btn.disabled = true;
       try {
-        const res = await fetch(`/api/v1/signals/feed?tf=${currentTf}&refresh=${force ? 'true' : 'false'}`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        lastData = await res.json();
-
-        const btcEl = document.getElementById('kpi-btc');
-        btcEl.textContent = lastData.btc_beacon || 'NEUTRO';
-        btcEl.style.color = lastData.btc_beacon === 'BULL' ? '#10b981' : (lastData.btc_beacon === 'BEAR' ? '#f87171' : '#94a3b8');
-        const reg = lastData.v241_regime || {};
-        document.getElementById('kpi-btc-sub').textContent = `BTC ${fmtPx(reg.btc_price)} • ATR ${reg.btc_atr_pct || 0}%`;
-
-        document.getElementById('kpi-v241-cnt').textContent = String(lastData.v241_active_count || 0);
-        document.getElementById('kpi-v241-eng').textContent = `Motor ativo: ${reg.active_engine || 'B3_TURTLE40'}`;
-        document.getElementById('kpi-mola-cnt').textContent = String(lastData.mola_active_count || 0);
-        document.getElementById('kpi-armed-cnt').textContent = String(lastData.mola_armed_count || 0);
-        document.getElementById('sig-updated').textContent = `Última varredura OKX: ${fmtTs(Date.parse(lastData.updated_at))} UTC`;
-
-        renderMola();
-        renderV241();
-        renderHist();
+        const resp = await fetch('/api/v1/signals/audit?refresh_prices=true');
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const aud = await resp.json();
+        if (!lastData) lastData = {};
+        lastData.audit_summary = aud.summary;
+        lastData.open_simulations = aud.open_simulations;
+        lastData.coin_ranking = aud.coin_ranking;
+        lastData.audit_history = aud.history;
+        renderKPIs(lastData);
+        renderDonuts(lastData);
+        renderOpenSimulations();
+        renderCoinRanking();
+        populateCoinSelect(lastData.audit_history);
+        renderAuditHistory();
+        document.getElementById('sig-updated').textContent = 'Preços OKX atualizados em: ' + fmtIso(aud.updated_at) + ' UTC';
       } catch (e) {
-        document.getElementById('tbody-mola').innerHTML = `<tr><td colspan="10" style="text-align:center; padding:28px; color:#f87171;">Erro ao carregar Sala de Sinais: ${e.message}</td></tr>`;
+        console.error(e);
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Escanear OKX';
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function loadSignals(forceRefresh) {
+      const btn = document.getElementById('btn-refresh');
+      if (btn) { btn.disabled = true; btn.textContent = 'Escaneando...'; }
+      try {
+        const resp = await fetch(`/api/v1/signals/feed?tf=${currentTf}&refresh=${forceRefresh ? 'true' : 'false'}`);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        lastData = await resp.json();
+        renderKPIs(lastData);
+        renderDonuts(lastData);
+        renderMola();
+        renderOpenSimulations();
+        renderCoinRanking();
+        populateCoinSelect(lastData.audit_history);
+        renderAuditHistory();
+        renderV241();
+        document.getElementById('sig-updated').textContent =
+          'Última varredura OKX: ' + fmtIso(lastData.updated_at) + ' UTC (' + (lastData.universe_count || 0) + ' criptos >= 50x)';
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Escanear 66 Moedas'; }
       }
     }
 
     loadSignals(false);
-    setInterval(() => loadSignals(false), 60000);
+    setInterval(() => refreshAuditOnly(), 30000);
+    setInterval(() => loadSignals(false), 120000);
   </script>
 </body>
 </html>

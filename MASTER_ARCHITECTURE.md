@@ -19,7 +19,8 @@ Este e o unico documento de arquitetura do projeto — o Hermes le os primeiros 
 - **Persistencia & Memória Unificada**: PostgreSQL (SSOT) + Firebase (Firestore/RTDB) + SQLite WAL (`local_sniper.db`) + Obsidian Vault (`vault_galaxy/` para voz, chat e diários).
 - **Banco de Dados de Contexto OpenViking (`viking://`)**: Sistema de arquivos virtual cognitivo com Progressive Disclosure em 3 camadas: L0 (Abstract executivo ~100 tokens), L1 (Overview operacional ~1.5k tokens) e L2 (Detail completo). O Hermes e os agentes navegam pelas raízes `viking://resources/`, `viking://user/memories/` e `viking://agent/skills/`.
 - **Memória Auto-Evolutiva de Trading**: Ao fechar qualquer trade (Stop, TP, Trailing Stop ou Emergência), o sistema sintetiza automaticamente o caso em `viking://user/memories/cases/` e persiste no Obsidian Vault (`vault_galaxy/journal/`), eliminando a necessidade de o operador humano lembrar o sistema de regras ou erros passados.
-- **Protocolos de IA & RAG**: OpenViking Context Engine + RAG Semântico (`RAGService`), Model Context Protocol (`mcp_bridge.py` MCP 2.x - 16 Ferramentas), Laya Neural System 1 (v0.4.31) e Hermes Intelligence Orchestrator.
+- **Protocolos de IA & RAG**: OpenViking Context Engine + RAG Semântico (`RAGService`), Model Context Protocol (`mcp_bridge.py` MCP 2.x - 19 Ferramentas, incluindo `get_signals_room_audit`), Laya Neural System 1 (v0.4.31) e Hermes Intelligence Orchestrator.
+- **Sala de Sinais Isolada (`/signals` — 66 Criptos `>= 50x` OKX + Sniper `4H → 15m → 2º Candle 5m` + Auditoria SQLite)**: Motor 100% independente da banca congelada V241 (`backend/services/signal_room_service.py` + `backend/services/signal_audit_db.py` + `backend/routes/signals_routes.py`), com banco dedicado `backend/data/signals_audit.db`, Stop cravado em `1,00%`, Trava `+2,00%` líquidos (`+2,25%` bruto pós-taxas OKX), atualização de preços ao vivo a cada 60s, Ranking de lucratividade por moeda e 4 gráficos de disco (Donut SVG) no painel ultrawide.
 - **Pipeline de Fine-Tuning & Datasets ML**: Geração contínua de datasets JSONL para calibração RLCD da Laya e adaptação temporal do Kronos via rotas `/api/v1/ml/*`.
 - **Precisão & Quantização Inviolável**: Motor `OKXUniverseService` com suporte a 507 pares perpétuos da OKX, garantindo tick size exato (`format_price_by_tick`), lot size e quantização correta de contratos (`quantize_order_contracts`).
 
@@ -33,6 +34,7 @@ flowchart TD
         UI_ProtectionHUD["Governança & Escudos de Proteção (Piso $140k + Circuit Breaker + Ceiling Sniper)"]
         UI_Telemetry["telemetry.html (Telemetria Unificada: uPlot 60 FPS + Muralhas Liquidação + Microestrutura Sniper)"]
         UI_Plutus["plutus.html (Método ARCA Renda Perpétua + Universal Shell)"]
+        UI_Signals["signals.html (Sala de Sinais Ultrawide: 66 Criptos 50x + 4 Discos + Sniper 4H->15m->5m 2oC + Ranking)"]
         UI_Hermes["hermes.html (Hermes Orchestrator & Forensic Audit)"]
         UI_Redirect["/laya -> 301 HTTP Redirect permanente para /telemetry (Titan 360 Unificado)"]
         UI_Charts["4 Quadrant Grid Charts (LightweightCharts + Weaving Orbs)"]
@@ -49,7 +51,8 @@ flowchart TD
         R_Viking["/api/v1/hermes/viking/tree, /read, /search, /sync & /commit-lesson"]
         R_RAG["/api/v1/hermes/rag/search & /status & /reindex"]
         R_ML["/api/v1/ml/status & /dataset-stats & /generate-dataset & /train-laya"]
-        R_MCP["/api/v1/mcp/tools (Catálogo 16 Ferramentas)"]
+        R_MCP["/api/v1/mcp/tools (Catálogo 19 Ferramentas)"]
+        R_Signals["/api/v1/signals/feed & /api/v1/signals/audit (66 Criptos >=50x + Simulador SQLite Isolado)"]
         R_Intel["/api/v1/market/screener-matrix & /ai-context (1C-EXP & 1C-RANGE)"]
         R_Precision["/api/v1/market/contract-specs (TickSz & LotSz Audit)"]
         R_Heatmap["/api/v1/hermes/laya/liquidation-heatmap (Coinglass Matrix & Whale Magnet)"]
@@ -57,7 +60,7 @@ flowchart TD
     end
 
     subgraph Protocol_Bridges["Protocol & AI Bridges"]
-        MCP_Bridge["MCP 2.x Starlette Mount (/mcp/sse, /mcp/tools - 16 Ferramentas)"]
+        MCP_Bridge["MCP 2.x Starlette Mount (/mcp/sse, /mcp/tools - 19 Ferramentas)"]
         OpenViking_Engine["OpenViking Context Engine (viking:// Virtual FS - L0/L1/L2 Progressive Disclosure)"]
         RAG_Engine["RAGService (BM25 / TF-IDF Second Brain: Blueprints + Vault)"]
         LayaNeural["Laya Neural v0.4.31 (Rede Neural System 1, Cognição Reflexa & Calibração RLCD)"]
@@ -94,7 +97,7 @@ flowchart TD
     end
 
     subgraph Data_Layer["Data & Persistence Layer"]
-        DB_SQLite["SQLite WAL (local_sniper.db)"]
+        DB_SQLite["SQLite WAL (local_sniper.db) + Signals Audit SQLite (backend/data/signals_audit.db)"]
         DB_Postgres["PostgreSQL (Production SSOT)"]
         DB_Firebase["Firebase RTDB / Firestore (Mirroring)"]
         DB_Galaxy["Obsidian Vault (vault_galaxy)"]

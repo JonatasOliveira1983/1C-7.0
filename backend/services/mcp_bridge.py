@@ -435,7 +435,13 @@ if mcp is not None:
             from services.laya_news_sentinel import laya_news_sentinel
             return laya_news_sentinel.get_status()
 
-        logger.info("[MCP] 18 ferramentas oficiais do 1Crypten registradas no MCP Server (incluindo Motor #2 Rayner 4H ELITE 11, Laya News Sentinel, OpenViking & Liquidity Zones).")
+        @mcp.tool()
+        async def get_signals_room_audit(coin: str = "ALL", status: str = "ALL") -> Dict[str, Any]:
+            """Retorna o placar ao vivo da Sala de Sinais (66 criptos >=50x OKX, tripla confluencia 4H->15m->2o candle 5m, SL 1%, Trava +2% liq/+2.25% bruto, ranking por moeda e simulacoes SQLite isoladas da V241)."""
+            from services.signal_room_service import signal_room_service
+            return await signal_room_service.get_audit_view(coin=coin, status=status, refresh_prices=True)
+
+        logger.info("[MCP] 19 ferramentas oficiais do 1Crypten registradas no MCP Server (incluindo Sala de Sinais 66 Criptos 50x, Motor #2 Rayner 4H ELITE 11, Laya News Sentinel, OpenViking & Liquidity Zones).")
     except Exception as _e_reg:
         logger.warning(f"[MCP-WARN] Failed to register tools on MCP Server: {_e_reg}")
 
@@ -470,7 +476,8 @@ def get_asgi_app():
                             {"name": "viking_commit_lesson", "description": "Persists an episodic memory lesson to OpenViking and Obsidian Vault."},
                             {"name": "get_liquidity_zones_heatmap", "description": "Returns 2D liquidation heatmap, whale magnets and 3-zone Encryptos classification (Hunt, Dead Zone, Exhaustion)."},
                             {"name": "get_motor2_rayner4h_status", "description": "Returns live state of Motor #2 (Rayner 4H Snowball ELITE 11, 10x/20x/50x dynamic leverage, open positions and 4H RSI10 radar)."},
-                            {"name": "get_laya_news_sentinel", "description": "Returns real-time crypto/macro news guardrail state classified by Laya System 1 (NORMAL, ALERTA, BLACK_SWAN_PAUSE) and recent headlines."}
+                            {"name": "get_laya_news_sentinel", "description": "Returns real-time crypto/macro news guardrail state classified by Laya System 1 (NORMAL, ALERTA, BLACK_SWAN_PAUSE) and recent headlines."},
+                            {"name": "get_signals_room_audit", "description": "Returns live Signal Room audit (66 OKX >=50x cryptos, 4H->15m->5m 2nd candle trigger, SL 1%, Lock +2% net/+2.25% gross, open simulations, coin profitability ranking & SQLite history isolated from V241)."}
                         ]
                     })
                 _mcp_asgi_app.routes.append(Route("/tools", _list_tools_endpoint, methods=["GET"]))
