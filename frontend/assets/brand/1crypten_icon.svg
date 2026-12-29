@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <linearGradient id="barGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF00E5"/>
+      <stop offset="48%" stop-color="#8B1FFF"/>
+      <stop offset="82%" stop-color="#2979FF"/>
+      <stop offset="100%" stop-color="#00F0FF"/>
+    </linearGradient>
+    <linearGradient id="arcGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#3500D3"/>
+      <stop offset="32%" stop-color="#8A1FFF"/>
+      <stop offset="70%" stop-color="#2484FF"/>
+      <stop offset="100%" stop-color="#10F4FF"/>
+    </linearGradient>
+    <linearGradient id="outerArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D500F9"/>
+      <stop offset="45%" stop-color="#3D10E8"/>
+      <stop offset="80%" stop-color="#50B5FF"/>
+      <stop offset="100%" stop-color="#5CF9FF"/>
+    </linearGradient>
+  </defs>
+  <!-- Left Vertical Bar 1 -->
+  <rect x="26" y="22" width="11" height="174" rx="5.5" fill="url(#barGrad)"/>
+  <!-- Right Vertical Bar 2 (offset down) -->
+  <rect x="52" y="48" width="11" height="170" rx="5.5" fill="url(#barGrad)"/>
+  <!-- Outer thin C arc -->
+  <path d="M 207 72 A 76 76 0 1 0 207 176" stroke="url(#outerArcGrad)" stroke-width="6.5" stroke-linecap="butt" fill="none"/>
+  <!-- Inner thick C arc -->
+  <path d="M 193 85 A 55 55 0 1 0 193 163" stroke="url(#arcGrad)" stroke-width="21" stroke-linecap="butt" fill="none"/>
+</svg>

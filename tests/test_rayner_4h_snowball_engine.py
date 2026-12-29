@@ -23,7 +23,12 @@ from backend.services.rayner_4h_snowball_engine import (
 )
 
 
-def _make_bull_breakout_40(n: int = 250, start_ts: int = 1700000000000, overshot: bool = False):
+def _make_bull_breakout_40(
+    n: int = 250,
+    start_ts: int = 1700000000000,
+    overshot: bool = False,
+    breakout_volume: float = 2500.0,
+):
     bars = []
     px = 100.0
     for i in range(n - 41):
@@ -56,7 +61,7 @@ def _make_bull_breakout_40(n: int = 250, start_ts: int = 1700000000000, overshot
         "high": brk_close * (1.03 if overshot else 1.002),
         "low": px * 0.998,
         "close": brk_close,
-        "volume": 2500.0,
+        "volume": breakout_volume,
     })
     return bars
 
@@ -170,3 +175,24 @@ class TestV240DualEngineSignalsAndRunner:
         runner = Rayner4HPaperRunner(config=cfg, state_path=str(tmp_path / "pause.json"))
         runner.step_live({"BTC-USDT-SWAP": _make_bull_breakout_40()}, now_iso="2026-12-27T12:00:00Z", pause_new_entries=True)
         assert len(runner.active_positions) == 0
+
+    def test_v241_b3_volume_confirmation_filter(self):
+        cfg = Rayner4HSnowballConfig()
+        eng = Rayner4HSnowballEngine(cfg)
+
+        # Rompimento com volume fraco (1.0x EMA20 < 1.50x) -> REJEITADO na V241
+        weak_vol_bars = _make_bull_breakout_40(breakout_volume=950.0)
+        info_weak = eng.inspect_symbol("BTC-USDT-SWAP", weak_vol_bars)
+        assert info_weak is not None
+        assert info_weak["vol_ok"] is False
+        assert eng.detect_signal("BTC-USDT-SWAP", weak_vol_bars, active_engine="B3_TURTLE40") is None
+
+        # Rompimento com volume forte (>= 1.50x EMA20) -> APROVADO na V241
+        strong_vol_bars = _make_bull_breakout_40(breakout_volume=2500.0)
+        info_strong = eng.inspect_symbol("BTC-USDT-SWAP", strong_vol_bars)
+        assert info_strong is not None
+        assert info_strong["vol_ok"] is True
+        sig = eng.detect_signal("BTC-USDT-SWAP", strong_vol_bars, active_engine="B3_TURTLE40")
+        assert sig is not None
+        assert sig["strategy"] == "TURTLE_40_ADAPTIVE_V241"
+        assert sig["vol_ratio"] >= 1.50

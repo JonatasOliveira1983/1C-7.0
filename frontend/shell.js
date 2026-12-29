@@ -1,13 +1,31 @@
 /* ==========================================================================
-   1CRYPTEN V230 — WISE UNIFIED SHELL & SIDEBAR DRAWER (DARK + LIGHT)
-   Wise Design System: #9fe870 Green, #163300 Forest Ink, 9999px Pills.
-   No emojis — 100% Crisp Vector SVGs.
+   1CRYPTEN V241 — OBSIDIAN SPACE UNIFIED SHELL & SIDEBAR (1crypten.space)
+   Obsidian Dark Space (#05070B), Fluid Glass Header, Sliding Nav Indicator,
+   Vector 1C Brand Identity & Official Wordmark. Zero Emojis.
    ========================================================================== */
 
 (function () {
-  // Apply saved theme immediately to avoid FOUC
-  const savedTheme = localStorage.getItem("1c_theme") || "dark";
-  document.documentElement.setAttribute("data-theme", savedTheme);
+  // Lock 100% Obsidian Dark Space theme across the entire platform
+  document.documentElement.setAttribute("data-theme", "dark");
+  localStorage.setItem("1c_theme", "dark");
+
+  // Inject official 1C SVG Favicon + Space Grotesk / Inter / JetBrains Mono fonts
+  (function injectBrandHead() {
+    document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]').forEach(function (el) { el.remove(); });
+    const fav = document.createElement("link");
+    fav.rel = "icon";
+    fav.type = "image/svg+xml";
+    fav.href = "/static/assets/brand/1crypten_icon.svg";
+    document.head.appendChild(fav);
+
+    if (!document.getElementById("1c-brand-fonts")) {
+      const fonts = document.createElement("link");
+      fonts.id = "1c-brand-fonts";
+      fonts.rel = "stylesheet";
+      fonts.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap";
+      document.head.appendChild(fonts);
+    }
+  })();
 
   const ICONS = {
     menu: `<svg aria-hidden="true" class="sh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
@@ -80,11 +98,7 @@
     sidebarEl.innerHTML = `
       <div class="sh-sidebar-head">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <div class="wise-brand-mark"></div>
-          <div>
-            <div class="sh-brand-name">1CRYPTEN <span class="sh-version-pill">V240</span></div>
-            <div class="sh-brand-sub">Rayner 4H Sovereign OS</div>
-          </div>
+          <img src="/static/assets/brand/1crypten_logo_full.png" alt="1Crypten" style="height: 30px; width: auto; display: block;" />
         </div>
         <button onclick="window.toggleSidebar()" class="sh-close-btn" title="Fechar Menu">
           ${ICONS.close}
@@ -96,7 +110,6 @@
           ${ICONS.chat}
           <span>Chat Hermes AI</span>
         </a>
-        <button id="sidebar-theme-toggle" onclick="window.toggle1CTheme()" class="sh-theme-btn"></button>
       </div>
 
       <div class="sh-scroll">
@@ -157,11 +170,11 @@
 
       <div class="sh-sidebar-foot">
         <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px;">
-          <span>PORTA 8085</span>
-          <span style="color: var(--green); font-weight: 700;">GROK / XAI</span>
+          <span>1CRYPTEN.SPACE</span>
+          <span style="color: #00d4ff; font-weight: 700;">V241 CONGELADA</span>
         </div>
         <div style="font-family: var(--font-mono); font-size: 9px; color: var(--text-dim);">
-          1Crypten V240 • Adaptive Brain (ELITE 11)
+          Adaptive Brain • OKX ELITE 11 • 24/7
         </div>
       </div>
     `;
@@ -177,14 +190,15 @@
           <button id="shell-sidebar-toggle" onclick="window.toggleSidebar()" class="shell-menu-btn" title="Menu">
             ${ICONS.menu}
           </button>
-          <a href="/" style="display: flex; align-items: center; gap: 8px; text-decoration: none;">
-            <div class="wise-brand-mark"></div>
+          <a href="/" style="display: flex; align-items: center; gap: 9px; text-decoration: none;">
+            <img src="/static/assets/brand/1crypten_icon.svg" alt="1C" class="sh-brand-svg" />
             <span class="wise-brand-title">1CRYPTEN</span>
-            <span class="sh-version-pill">V240</span>
+            <span class="sh-version-pill">V241</span>
           </a>
         </div>
 
-        <nav class="desktop-nav" aria-label="Navegação Principal">
+        <nav class="desktop-nav" id="shell-desktop-nav" aria-label="Navegação Principal">
+          <div id="nav-sliding-pill" class="nav-sliding-pill" aria-hidden="true"></div>
           <a href="/" class="nav-item ${activePage === 'home' ? 'active' : ''}">
             ${ICONS.home}<span>Home</span>
           </a>
@@ -204,7 +218,6 @@
 
         <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
           <a href="/mobile" class="mobile-app-shortcut" title="Abrir App Mobile">App Mobile</a>
-          <button id="shell-theme-toggle" onclick="window.toggle1CTheme()" class="shell-theme-btn" title="Alternar Claro/Escuro"></button>
           <div style="display: flex; align-items: center; gap: 6px; padding-left: 4px;">
             <span class="desktop-only" style="font-size: 11px; color: var(--text-dim); font-weight: 600;">Equity</span>
             <span id="shell-networth" class="shell-networth-val">$20,000.00</span>
@@ -225,13 +238,15 @@
       }
 
       .shell-header-bar {
-        height: 48px;
-        background: var(--bg-header);
-        border-bottom: 1px solid var(--border-subtle);
+        height: 52px;
+        background: rgba(5, 7, 11, 0.80);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0 14px;
+        padding: 0 18px;
         z-index: 1000;
         position: sticky;
         top: 0;
@@ -239,66 +254,77 @@
         width: 100%;
       }
 
-      .wise-brand-mark {
-        width: 12px;
-        height: 12px;
-        border-radius: 9999px;
-        background: var(--wise-green);
-        border: 2px solid var(--wise-forest);
+      .sh-brand-svg {
+        width: 22px;
+        height: 22px;
+        display: block;
         flex-shrink: 0;
       }
 
       .wise-brand-title {
-        font-weight: 800;
-        font-size: 14px;
-        letter-spacing: -0.02em;
-        color: var(--text-bright);
-        font-family: var(--font-sans);
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: -0.025em;
+        color: #f8fafc;
+        font-family: 'Space Grotesk', var(--font-sans, sans-serif);
       }
 
       .sh-version-pill {
         font-size: 10px;
         font-weight: 700;
-        font-family: var(--font-mono);
+        font-family: 'JetBrains Mono', var(--font-mono, monospace);
         padding: 2px 8px;
         border-radius: 9999px;
-        background: var(--bg-card-subtle);
-        color: var(--text-dim);
-        border: 1px solid var(--border-subtle);
+        background: rgba(0, 212, 255, 0.10);
+        color: #00d4ff;
+        border: 1px solid rgba(0, 212, 255, 0.28);
       }
 
       .shell-menu-btn,
-      .shell-theme-btn,
       .sh-close-btn {
-        background: var(--bg-card-subtle);
-        border: 1px solid var(--border-subtle);
-        color: var(--text-normal);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        color: #cbd5e1;
         height: 32px;
-        min-width: 32px;
-        padding: 0 10px;
+        width: 32px;
         border-radius: 9999px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
         cursor: pointer;
-        transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+        transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
       }
 
-      .shell-menu-btn { padding: 0; width: 32px; }
-
       .shell-menu-btn:hover,
-      .shell-theme-btn:hover,
       .sh-close-btn:hover {
-        background: var(--bg-elevated);
-        border-color: var(--border-strong);
-        color: var(--text-bright);
+        background: rgba(0, 212, 255, 0.12);
+        border-color: rgba(0, 212, 255, 0.35);
+        color: #ffffff;
       }
 
       .desktop-nav {
         display: flex;
         align-items: center;
         gap: 4px;
+        position: relative;
+        padding: 3px;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .nav-sliding-pill {
+        position: absolute;
+        top: 3px;
+        left: 0;
+        height: calc(100% - 6px);
+        border-radius: 9999px;
+        background: rgba(0, 212, 255, 0.14);
+        border: 1px solid rgba(0, 212, 255, 0.35);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+        pointer-events: none;
+        opacity: 0;
+        z-index: 0;
       }
 
       .nav-item {
@@ -306,23 +332,38 @@
         align-items: center;
         gap: 6px;
         padding: 6px 14px;
-        color: var(--text-dim);
+        color: #94a3b8;
         font-size: 12.5px;
         font-weight: 600;
         text-decoration: none;
         border-radius: 9999px;
-        transition: background-color 0.15s ease, color 0.15s ease;
+        position: relative;
+        z-index: 1;
+        transition: color 0.18s ease;
       }
 
       .nav-item:hover {
-        color: var(--text-bright);
-        background: var(--bg-card-subtle);
+        color: #f8fafc;
       }
 
       .nav-item.active {
-        color: var(--wise-forest);
-        background: var(--wise-green);
+        color: #00d4ff;
         font-weight: 700;
+      }
+
+      /* Global Transitions.dev Skeleton Shimmer & Specular Card Hover */
+      @keyframes shShimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+      }
+      .sh-skeleton {
+        background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 75%);
+        background-size: 200% 100%;
+        animation: shShimmer 1.4s infinite linear;
+        border-radius: 6px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .nav-sliding-pill, .sh-skeleton { transition: none !important; animation: none !important; }
       }
 
       .shell-networth-val {
@@ -542,7 +583,30 @@
     document.body.prepend(headerEl);
 
     mountSidebar(activePage);
-    updateThemeButtons(document.documentElement.getAttribute("data-theme") || "dark");
+
+    // Initialize Sliding Nav Indicator (transitions.dev style GPU glide)
+    (function initSlidingNav() {
+      const nav = document.getElementById("shell-desktop-nav");
+      const pill = document.getElementById("nav-sliding-pill");
+      if (!nav || !pill) return;
+      const links = Array.from(nav.querySelectorAll(".nav-item"));
+      const activeLink = nav.querySelector(".nav-item.active") || links[0];
+      function moveTo(el) {
+        if (!el) return;
+        const nr = nav.getBoundingClientRect();
+        const er = el.getBoundingClientRect();
+        if (er.width <= 0) return;
+        pill.style.width = er.width + "px";
+        pill.style.transform = "translateX(" + (er.left - nr.left) + "px)";
+        pill.style.opacity = "1";
+      }
+      requestAnimationFrame(function () { moveTo(activeLink); });
+      window.addEventListener("resize", function () { moveTo(activeLink); });
+      links.forEach(function (a) {
+        a.addEventListener("mouseenter", function () { moveTo(a); });
+      });
+      nav.addEventListener("mouseleave", function () { moveTo(activeLink); });
+    })();
 
     window.updateShellNetWorth = function (bal) {
       const networthEl = document.getElementById("shell-networth");

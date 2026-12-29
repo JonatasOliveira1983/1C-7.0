@@ -3,53 +3,50 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0e0f0c">
+  <meta name="theme-color" content="#05070b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="1Crypten Mobile: Painel operacional Wise para trading quantitativo 50X Cross na OKX.">
-  <title>1CRYPTEN Mobile: App Operacional</title>
+  <meta name="description" content="1Crypten Space Mobile: Cérebro Adaptativo V241 na OKX (1crypten.space).">
+  <link rel="icon" type="image/svg+xml" href="/static/assets/brand/1crypten_icon.svg">
+  <title>1CRYPTEN Space — App Mobile V241</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/design_tokens.css">
   <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
   <script>
-    (function () {
-      const t = localStorage.getItem('1c_theme') || 'dark';
-      document.documentElement.setAttribute('data-theme', t);
-    })();
+    document.documentElement.setAttribute('data-theme', 'dark');
+    localStorage.setItem('1c_theme', 'dark');
   </script>
 
   <style>
-/* hallmark v2.0.0 | theme: wise (by request) | scope: app | mobile_app */
-/* critique: Native-style Wise fintech mobile app with 5-tab bottom bar, hero balance home, and Light/Dark modes. */
-/* waive 58: Operational trading mobile workbench requires live telemetry and slot cards. */
-/* waive 44b: Mobile app viewport is governed by bottom tab bar and scrollable panels. */
+/* hallmark v3.1.0 | theme: 1crypten-obsidian-space | scope: app | mobile_app */
 
     :root, [data-theme="dark"] {
-      --wise-green: #9fe870;
-      --wise-green-hover: #8ee05a;
-      --wise-forest: #163300;
-      --bg-base: #0e0f0c;
-      --bg-card: #161814;
-      --bg-card-subtle: #1c1f1a;
-      --bg-elevated: #232720;
-      --bg-header: #121410;
-      --bg-bottombar: #121410;
-      --bg-backdrop: rgba(14, 15, 12, 0.85);
-      --border-subtle: rgba(255, 255, 255, 0.10);
-      --border-strong: rgba(255, 255, 255, 0.22);
-      --green: #9fe870;
-      --green-soft: rgba(159, 232, 112, 0.14);
-      --red: #ff5c72;
-      --red-soft: rgba(255, 92, 114, 0.14);
-      --blue: #5ea3ff;
-      --cyan: #9fe870;
-      --text-bright: #f2f5f0;
-      --text-normal: #d0d5cd;
-      --text-dim: #868685;
+      --wise-green: #00d4ff;
+      --wise-green-hover: #38e2ff;
+      --wise-forest: #05070b;
+      --bg-base: #05070b;
+      --bg-card: #0b101b;
+      --bg-card-subtle: #0f1625;
+      --bg-elevated: #141d30;
+      --bg-header: rgba(5, 7, 11, 0.84);
+      --bg-bottombar: rgba(5, 7, 11, 0.88);
+      --bg-backdrop: rgba(3, 5, 9, 0.88);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(0, 212, 255, 0.30);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --blue: #00d4ff;
+      --cyan: #00d4ff;
+      --text-bright: #f8fafc;
+      --text-normal: #cbd5e1;
+      --text-dim: #64748b;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Space Grotesk', 'Inter', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, monospace;
     }
 
@@ -102,11 +99,13 @@
       outline-offset: 2px;
     }
 
-    /* ─── Top App Bar ─── */
+    /* ─── Top App Bar (Fluid Glass) ─── */
     .app-topbar {
-      height: 52px;
+      height: 54px;
       padding: 0 16px;
       background: var(--bg-header);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
@@ -118,20 +117,19 @@
     .brand-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
 
-    .wise-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 9999px;
-      background: var(--wise-green);
-      border: 2px solid var(--wise-forest);
+    .brand-svg-m {
+      width: 22px;
+      height: 22px;
+      display: block;
     }
 
     .brand-name {
+      font-family: var(--font-display);
       font-size: 15px;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text-bright);
     }
@@ -142,9 +140,37 @@
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 9999px;
-      background: var(--bg-card-subtle);
-      color: var(--text-dim);
-      border: 1px solid var(--border-subtle);
+      background: rgba(0, 212, 255, 0.10);
+      color: #00d4ff;
+      border: 1px solid rgba(0, 212, 255, 0.28);
+    }
+
+    .mobile-space-banner {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      background: #05070b;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 112px;
+    }
+    .mobile-space-banner-left {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .mobile-space-banner-right {
+      position: relative;
+      overflow: hidden;
+    }
+    .mobile-space-banner-right img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
     }
 
     .topbar-actions {
@@ -663,12 +689,12 @@
   <!-- Top Bar -->
   <header class="app-topbar">
     <div class="brand-left">
-      <div class="wise-dot"></div>
+      <img src="/static/assets/brand/1crypten_icon.svg" alt="1C" class="brand-svg-m" />
       <span class="brand-name">1CRYPTEN</span>
-      <span class="version-pill">V230</span>
+      <span class="version-pill">V241</span>
     </div>
     <div class="topbar-actions">
-      <button id="mobile-theme-toggle" class="pill-btn-sm" onclick="toggleMobileTheme()">Claro</button>
+      <a href="/" class="pill-btn-sm">Home</a>
       <a href="/cockpit" class="pill-btn-sm">Desktop</a>
     </div>
   </header>
@@ -678,34 +704,47 @@
 
     <!-- 1. INÍCIO (HOME) -->
     <section class="app-view active" id="view-cockpit">
+      <div class="mobile-space-banner">
+        <div class="mobile-space-banner-left">
+          <img src="/static/assets/brand/1crypten_logo_full.png" alt="1Crypten" style="height: 24px; width: auto; align-self: flex-start;" />
+          <div style="font-family: var(--font-display); font-size: 13.5px; font-weight: 700; color: #f8fafc; line-height: 1.25;">
+            Operando da <span style="color: #00d4ff;">órbita</span> 24/7
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 10px; color: #64748b;">1crypten.space • ELITE 11</div>
+        </div>
+        <div class="mobile-space-banner-right">
+          <img src="/static/assets/brand/1crypten_astronaut_clean.jpg" alt="1Crypten Orbit" />
+        </div>
+      </div>
+
       <div class="wise-hero-card">
         <div class="hero-caption">
-          <span>Patrimônio total (50x Cross)</span>
+          <span>Patrimônio Soberano (V241 • Auto-Profile)</span>
           <span class="version-pill" id="mobile-mode-pill">PAPER</span>
         </div>
-        <div class="hero-balance" id="kpi-total-equity">$--.--</div>
+        <div class="hero-balance" id="kpi-total-equity">$20,000.00</div>
         <div class="hero-metrics-row">
-          <span class="metric-pill" id="kpi-daily-pnl">--</span>
-          <span class="metric-pill">Livre: <span id="kpi-available-margin">$--.--</span></span>
+          <span class="metric-pill up" id="kpi-daily-pnl">+$0.00 (+0.00%)</span>
+          <span class="metric-pill">Livre: <span id="kpi-available-margin">$20,000.00</span></span>
           <span class="metric-pill">Winrate: <span id="kpi-winrate">--</span></span>
         </div>
         <div class="laya-status-banner" id="mobile-laya-status-line">
-          Sincronizando Farol BTC e Titan Engine...
+          Cérebro Adaptativo V241 • ELITE 11 (4H) • Laya News ativa
         </div>
         <div class="hero-cta-row">
-          <button class="btn-wise-primary" onclick="switchTab('chart')">Ver Gráfico</button>
+          <button class="btn-wise-primary" onclick="switchTab('chart')">Ver Gráfico 4H</button>
           <button class="btn-wise-secondary" onclick="switchTab('hermes')">Hermes AI</button>
         </div>
       </div>
 
       <div class="section-head">
-        <span class="section-title">Slots operacionais</span>
-        <span class="section-meta" id="cockpit-slots-count">0/8 ativos</span>
+        <span class="section-title">Slots operacionais (Bola de Neve)</span>
+        <span class="section-meta" id="cockpit-slots-count">0 ativos</span>
       </div>
 
       <div id="cockpit-slots-list" style="display: flex; flex-direction: column; gap: 10px;">
         <div class="app-card" style="text-align: center; color: var(--text-dim);">
-          Carregando slots do Titan Engine...
+          Cérebro Adaptativo V241 monitorando ELITE 11 em 4H na OKX.
         </div>
       </div>
     </section>
@@ -1017,10 +1056,10 @@
         const res = await fetch('/api/sandbox/unified-state');
         if (!res.ok) return;
         const d = await res.json();
-        const baseBal = Number(d.initial_balance || 100000.00);
+        const baseBal = Number(d.initial_balance || 20000.00);
         const totalEquity = Number(d.consolidated_balance || d.virtual_balance || baseBal);
         const pnlUsd = totalEquity - baseBal;
-        const pnlPct = (pnlUsd / baseBal) * 100.0;
+        const pnlPct = (pnlUsd / Math.max(baseBal, 1)) * 100.0;
         const isUp = pnlPct >= 0;
 
         document.getElementById('kpi-total-equity').textContent = '$' + totalEquity.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1028,7 +1067,7 @@
         pnlEl.textContent = `${isUp ? '+' : '-'}$${Math.abs(pnlUsd).toFixed(2)} (${isUp ? '+' : ''}${pnlPct.toFixed(2)}%)`;
         pnlEl.className = 'metric-pill ' + (isUp ? 'up' : 'down');
 
-        const allocated = Number(d.allocated_margin_usd || ((window._activeSlotsData || []).length * 10000.0));
+        const allocated = Number(d.allocated_margin_usd || ((window._activeSlotsData || []).length * 2000.0));
         const free = Math.max(0, totalEquity - allocated);
         document.getElementById('kpi-available-margin').textContent = '$' + free.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         document.getElementById('kpi-winrate').textContent = d.winrate !== undefined ? `${Number(d.winrate).toFixed(1)}%` : '--';
@@ -1051,7 +1090,7 @@
         const custList = document.getElementById('custody-orders-list');
 
         if (slots.length === 0) {
-          homeList.innerHTML = '<div class="app-card" style="text-align:center;color:var(--text-dim);">Nenhuma posição aberta. Titan Engine monitorando 507 pares em 50x Cross.</div>';
+          homeList.innerHTML = '<div class="app-card" style="text-align:center;color:var(--text-dim);">Nenhuma posição aberta. Cérebro Adaptativo V241 monitorando ELITE 11 em 4H na OKX.</div>';
           custList.innerHTML = '<div class="app-card" style="text-align:center;color:var(--text-dim);">Nenhuma posição aberta na OKX SWAP no momento.</div>';
         } else {
           homeList.innerHTML = slots.map((s, idx) => {

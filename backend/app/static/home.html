@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>1Crypten V238 — Home • Patrimônio, Metas &amp; Cartão OKX</title>
+  <title>1Crypten V241 — 1crypten.space • Patrimônio &amp; Cartão OKX</title>
   <link rel="stylesheet" href="/static/css/design_tokens.css">
   <style>
     :root {
-      --home-bg: #0a0a0a;
-      --home-card: #141414;
-      --home-card-sub: #101012;
-      --home-border: #262626;
-      --home-text: #ffffff;
-      --home-muted: #a1a1aa;
-      --home-dim: #71717a;
-      --home-m1: #ff7a17;
-      --home-m2: #60a5fa;
-      --home-green: #0ecb81;
+      --home-bg: #05070b;
+      --home-card: #0b101b;
+      --home-card-sub: #080c15;
+      --home-border: rgba(255, 255, 255, 0.09);
+      --home-text: #f8fafc;
+      --home-muted: #94a3b8;
+      --home-dim: #64748b;
+      --home-m1: #e81cff;
+      --home-m2: #00d4ff;
+      --home-green: #10b981;
       --home-gold: #facc15;
-      --home-red: #f6465d;
+      --home-red: #f87171;
     }
 
     html[data-theme="light"] {
@@ -66,6 +66,71 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
+    }
+    .h-card:hover {
+      border-color: rgba(0, 212, 255, 0.28);
+      transform: translateY(-2px);
+    }
+
+    /* Editorial Space Hero Band (conversando 100% com a Capa do Pitch Deck) */
+    .space-hero-band {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      background: #05070b;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: 186px;
+    }
+    .space-hero-left {
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      background: #05070b;
+    }
+    .space-hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: #f8fafc;
+      margin: 0;
+    }
+    .space-hero-title span { color: #00d4ff; }
+    .space-hero-right {
+      position: relative;
+      overflow: hidden;
+      background: #05070b;
+    }
+    .space-hero-right img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+    }
+    .space-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      background: #00d4ff;
+      color: #05070b;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    .space-cta-btn:hover { transform: translateY(-1px); opacity: 0.92; }
+    @media (max-width: 900px) {
+      .space-hero-band { grid-template-columns: 1fr; }
+      .space-hero-right { height: 150px; }
     }
 
     .h-eyebrow {
@@ -444,13 +509,31 @@
 </head>
 <body>
   <main class="home-wrap">
+    <!-- FAIXA 0: HERO ORBITAL 1CRYPTEN SPACE -->
+    <section class="space-hero-band">
+      <div class="space-hero-left">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <img src="/static/assets/brand/1crypten_logo_full.png" alt="1Crypten" style="height: 36px; width: auto; display: block;" />
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 9999px; background: rgba(0, 212, 255, 0.10); color: #00d4ff; border: 1px solid rgba(0, 212, 255, 0.28);">1CRYPTEN.SPACE • V241 CONGELADA</span>
+        </div>
+        <h1 class="space-hero-title">Enquanto o mercado reage no escuro, <span>nós operamos da órbita.</span></h1>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <a href="/cockpit" class="space-cta-btn">Abrir Cockpit 4H</a>
+          <a href="/telemetry" style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #94a3b8; text-decoration: none; padding: 7px 14px; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.12);">Raio-X ELITE 11</a>
+        </div>
+      </div>
+      <div class="space-hero-right">
+        <img src="/static/assets/brand/1crypten_astronaut_clean.jpg" alt="1Crypten Astronaut Orbit" />
+      </div>
+    </section>
+
     <!-- FAIXA 1: PATRIMÔNIO SOBERANO + COFRE CARTÃO OKX -->
     <section class="hero-grid">
       <!-- Card Esquerdo: Patrimônio Soberano -->
       <div class="h-card">
         <div class="h-eyebrow">
           <span>PATRIMÔNIO SOBERANO</span>
-          <span id="home-cycle-tag" style="color: var(--home-dim);">V240 • CÉREBRO ADAPTATIVO (AUTO-REGIME + AUTO-PROFILE)</span>
+          <span id="home-cycle-tag" style="color: var(--home-dim);">V241 • CÉREBRO ADAPTATIVO (CONGELADA • VOL >= 1.5X)</span>
         </div>
 
         <div class="hero-num-row">
@@ -597,40 +680,40 @@
         </div>
       </div>
 
-      <!-- Auditoria Multi-Ano 2023-2026 (V240 Auto-Regime + Auto-Profile) -->
+      <!-- Auditoria Multi-Ano 2023-2026 (V241 Auto-Regime + Auto-Profile + Vol B3) -->
       <div class="h-card" style="padding: 18px 22px; gap: 12px;">
         <div class="h-eyebrow">
-          <span>AUDITORIA REAL 4 ANOS OKX (2023–2026 • 648 TRADES)</span>
-          <span style="color: var(--home-green);">PF 1.67 • ESTRESSE 2X +490%</span>
+          <span>AUDITORIA REAL 4 ANOS OKX (2023–2026 • 554 TRADES)</span>
+          <span style="color: var(--home-green);">PF 1.66 • ESTRESSE 2X +668%</span>
         </div>
         <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-family: var(--font-mono, monospace);">
           <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--home-border); border-radius: 8px; padding: 8px; text-align: center;">
             <div style="font-size: 9.5px; color: var(--home-dim);">2023 • DEFESA</div>
-            <div style="font-size: 15px; font-weight: 800; color: #f87171; margin-top: 2px;">-20.5%</div>
+            <div style="font-size: 15px; font-weight: 800; color: #f87171; margin-top: 2px;">-5.9%</div>
           </div>
           <div style="background: rgba(14,203,129,0.06); border: 1px solid rgba(14,203,129,0.28); border-radius: 8px; padding: 8px; text-align: center;">
             <div style="font-size: 9.5px; color: var(--home-dim);">2024 • TURTLE 40</div>
-            <div style="font-size: 15px; font-weight: 800; color: #0ecb81; margin-top: 2px;">+36.6%</div>
+            <div style="font-size: 15px; font-weight: 800; color: #0ecb81; margin-top: 2px;">+49.1%</div>
           </div>
           <div style="background: rgba(14,203,129,0.08); border: 1px solid rgba(14,203,129,0.35); border-radius: 8px; padding: 8px; text-align: center;">
             <div style="font-size: 9.5px; color: var(--home-dim);">2025 • ADAPT.</div>
-            <div style="font-size: 15px; font-weight: 800; color: #0ecb81; margin-top: 2px;">+203.5%</div>
+            <div style="font-size: 15px; font-weight: 800; color: #0ecb81; margin-top: 2px;">+222.0%</div>
           </div>
           <div style="background: rgba(14,203,129,0.10); border: 1px solid rgba(14,203,129,0.45); border-radius: 8px; padding: 8px; text-align: center;">
             <div style="font-size: 9.5px; color: var(--home-dim);">2026 • RAYNER 4H</div>
-            <div style="font-size: 15px; font-weight: 800; color: #0ecb81; margin-top: 2px;">+352.1%</div>
+            <div style="font-size: 15px; font-weight: 800; color: #0ecb81; margin-top: 2px;">+236.1%</div>
           </div>
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: var(--font-mono, monospace); font-size: 11px;">
           <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--home-border); border-radius: 8px; padding: 10px 12px;">
             <div style="font-size: 9.5px; color: var(--home-dim);">PROJEÇÃO 4 ANOS • BANCA $20K</div>
-            <div style="font-size: 15px; font-weight: 800; color: var(--home-text); margin-top: 2px;">$237,700 <span style="color:#0ecb81; font-size:11px;">(+1.089%)</span></div>
-            <div style="font-size: 9.5px; color: var(--home-muted); margin-top: 2px;">$172.598 OKX + $65.102 sacados</div>
+            <div style="font-size: 15px; font-weight: 800; color: var(--home-text); margin-top: 2px;">$303,562 <span style="color:#0ecb81; font-size:11px;">(+1.418%)</span></div>
+            <div style="font-size: 9.5px; color: var(--home-muted); margin-top: 2px;">$231.670 OKX + $71.892 sacados</div>
           </div>
           <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--home-border); border-radius: 8px; padding: 10px 12px;">
             <div style="font-size: 9.5px; color: var(--home-dim);">PROJEÇÃO 4 ANOS • BANCA $100K</div>
-            <div style="font-size: 15px; font-weight: 800; color: var(--home-text); margin-top: 2px;">$941,306 <span style="color:#0ecb81; font-size:11px;">(+841%)</span></div>
-            <div style="font-size: 9.5px; color: var(--home-muted); margin-top: 2px;">$817.394 OKX + $123.912 sacados</div>
+            <div style="font-size: 15px; font-weight: 800; color: var(--home-text); margin-top: 2px;">$936,793 <span style="color:#0ecb81; font-size:11px;">(+837%)</span></div>
+            <div style="font-size: 9.5px; color: var(--home-muted); margin-top: 2px;">$792.720 OKX + $144.073 sacados</div>
           </div>
         </div>
       </div>

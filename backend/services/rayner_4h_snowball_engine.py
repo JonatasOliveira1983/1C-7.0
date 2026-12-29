@@ -1,17 +1,18 @@
 # -*- coding: utf-8 -*-
 """
-Rayner4HSnowballEngine (V240 — Cérebro Adaptativo Autônomo: Auto-Regime + Auto-Profile)
-========================================================================================
+Rayner4HSnowballEngine (V241 — Cérebro Adaptativo Autônomo + Filtro Volume B3 • CONGELADA)
+==========================================================================================
 Auditado em 4 ANOS REAIS da OKX (2023 Lateral, 2024 Bull, 2025 Misto, 2026 Bear — 99.446 velas 4H,
-648 trades reais, PF 1.67, Max DD 41.8%, Estresse 2x +490% com PF 1.44):
-  - Banca $20k : $172.598 OKX + $65.102 sacados = $237.700 (+1.088,5%)
-  - Banca $100k: $817.394 OKX + $123.912 sacados = $941.306 (+841,3%, 10 meses em $10k/mês)
+554 trades reais, PF 1.66, Max DD 41.7%, Estresse 2x +668% com PF 1.49):
+  - Banca $20k : $231.670 OKX + $71.892 sacados = $303.562 (+1.417,8%) | 2023: -5,9%
+  - Banca $100k: $792.720 OKX + $144.073 sacados = $936.793 (+836,8%, 10 meses em $10k/mês)
 
 Arquitetura 100% Autônoma (Zero Seleção Manual):
   1. Oráculo de Regime Macro (100% Causal via BTC 4H):
      - BULL / EXPANSÃO (BTC > EMA 200 Diária [EMA 1200 em 4H] e Vol ativa):
-         -> Liga MOTOR A (B3 Turtle 40: Donchian 40 + EMA 50/200 + Anti-Esticado <=3 ATR,
-            SL 2.5 ATR, Risco Zero 1.8 ATR -> Trailing 3.0 ATR sem teto, máx. 2 riscos + ZR ilim.)
+         -> Liga MOTOR A (B3 Turtle 40: Donchian 40 + EMA 50/200 + Anti-Esticado <=3 ATR
+            + Confirmação de Volume >= 1.50x EMA20 Vol, SL 2.5 ATR, Risco Zero 1.8 ATR ->
+            Trailing 3.0 ATR sem teto, máx. 2 riscos + ZR ilim.)
      - BEAR / ALTA VOLATILIDADE (BTC < EMA 200 Diária e Vol ativa):
          -> Liga MOTOR B (Rayner 4H Snowball: EMA 200 + RSI10 <=30 / >=70,
             SL 3.0 ATR, Risco Zero 1.2 ATR, saída RSI 45/55 ou 48h, máx. 1 risco + ZR ilim.)
@@ -83,6 +84,8 @@ class Rayner4HSnowballConfig:
     ema_len: int = 200
     atr_period: int = 14
     max_candle_atr_mult: float = 3.0
+    vol_ema_len: int = 20
+    b3_vol_confirm_mult: float = 1.50         # V241: rompimento exige Volume >= 1.50x EMA20 Vol
     sl_atr_mult: float = 2.5
     be_trigger_atr: float = 1.8
     trailing_atr_mult: float = 3.0
@@ -329,10 +332,15 @@ class Rayner4HSnowballEngine:
             return None
 
         closes = [b["close"] for b in candles_4h]
+        vols = [float(b.get("volume", b.get("v", 0.0))) for b in candles_4h]
         ema50 = compute_ema_series(closes, cfg.ema_fast_len)[-1]
         ema200 = compute_ema_series(closes, cfg.ema_len)[-1]
         rsi = compute_rsi_series(closes, cfg.rsi_len)[-1]
         atr = compute_atr(candles_4h[-(cfg.atr_period + 6):], cfg.atr_period)
+        vol_ema20 = compute_ema_series(vols, cfg.vol_ema_len)[-1] if vols else 0.0
+        vol_cur = vols[-1] if vols else 0.0
+        vol_ratio = (vol_cur / vol_ema20) if vol_ema20 > 0 else 1.0
+        vol_ok = (vol_ema20 <= 0) or (vol_ratio >= cfg.b3_vol_confirm_mult)
 
         prev_window = candles_4h[-(cfg.donchian_len + 1):-1]
         hh40 = max(b["high"] for b in prev_window)
@@ -367,6 +375,8 @@ class Rayner4HSnowballEngine:
             "ll40": ll40,
             "dist_breakout_pct": round(dist_breakout_pct, 2),
             "candle_range_atr": round(candle_range_atr, 2),
+            "vol_ratio": round(vol_ratio, 2),
+            "vol_ok": vol_ok,
             "rsi10": rsi,
             "atr14": atr,
             "trend": trend,
@@ -403,7 +413,7 @@ class Rayner4HSnowballEngine:
             sl_price = (c - cfg.rayner_sl_atr_mult * atr) if side == "LONG" else (c + cfg.rayner_sl_atr_mult * atr)
             be_trigger = (c + cfg.rayner_be_trigger_atr * atr) if side == "LONG" else (c - cfg.rayner_be_trigger_atr * atr)
             return {
-                "strategy": "RAYNER_4H_ADAPTIVE_V240",
+                "strategy": "RAYNER_4H_ADAPTIVE_V241",
                 "engine_mode": "RAYNER_4H",
                 "symbol": symbol,
                 "side": side,
@@ -419,8 +429,10 @@ class Rayner4HSnowballEngine:
                 "be_trigger_price": be_trigger,
             }
 
-        # Motor A: B3 Turtle 40 (Explosão 4H)
+        # Motor A: B3 Turtle 40 (Explosão 4H + Confirmação Volume >= 1.50x EMA20 V241)
         if info["candle_range_atr"] > cfg.max_candle_atr_mult:
+            return None
+        if not info.get("vol_ok", True):
             return None
 
         side = None
@@ -434,7 +446,7 @@ class Rayner4HSnowballEngine:
         sl_price = (c - cfg.sl_atr_mult * atr) if side == "LONG" else (c + cfg.sl_atr_mult * atr)
         be_trigger = (c + cfg.be_trigger_atr * atr) if side == "LONG" else (c - cfg.be_trigger_atr * atr)
         return {
-            "strategy": "TURTLE_40_ADAPTIVE_V240",
+            "strategy": "TURTLE_40_ADAPTIVE_V241",
             "engine_mode": "B3_TURTLE40",
             "symbol": symbol,
             "side": side,
@@ -444,6 +456,7 @@ class Rayner4HSnowballEngine:
             "ema200": round(ema200, 6),
             "hh40": round(hh40, 6),
             "ll40": round(ll40, 6),
+            "vol_ratio": info.get("vol_ratio", 1.0),
             "rsi10": round(rsi, 2),
             "atr14": round(atr, 6),
             "stop_loss": sl_price,
@@ -533,7 +546,7 @@ class Rayner4HPaperRunner:
         with open(self.state_path, "w", encoding="utf-8") as f:
             json.dump(
                 {
-                    "strategy": "ADAPTIVE_REGIME_V240",
+                    "strategy": "ADAPTIVE_REGIME_V241",
                     "active_engine": active_eng,
                     "macro_regime": self.current_regime_info.get("regime", "BULL_TURTLE40"),
                     "macro_regime_info": self.current_regime_info,
