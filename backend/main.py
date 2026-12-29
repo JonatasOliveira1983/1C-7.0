@@ -855,6 +855,14 @@ try:
 except Exception as _e_wr:
     logger.error(f"Erro ao registrar rotas Wealth: {_e_wr}")
 
+# [V241-SIGNALS] Sala de Sinais (V241 ELITE 11 + Radar Mola 30 Moedas 4H/1H)
+try:
+    from routes.signals_routes import router as signals_router
+    app.include_router(signals_router)
+    logger.info("[SIGNALS] Rota /api/v1/signals/feed registrada com sucesso.")
+except Exception as _e_sr:
+    logger.error(f"Erro ao registrar rotas Sala de Sinais: {_e_sr}")
+
 
 # [V148-V172] High-Performance Universal Candles Proxy (Persistent Pool + Binance Fallback)
 _candles_cache = {}
@@ -1058,6 +1066,20 @@ async def get_telemetry_timeseries(limit: int = 1800):
 
 # Special Root Routes (Must stay in main for precedence or special handling)
 if settings.SERVE_STATIC_FRONTEND:
+    # ── Sala de Sinais (/signals) ──
+    @app.get("/signals", response_class=HTMLResponse)
+    @app.get("/signals.html", response_class=HTMLResponse)
+    async def signals_page():
+        path = os.path.join(FRONTEND_DIR, "signals.html")
+        if not os.path.exists(path):
+            path = os.path.join(APP_STATIC_DIR, "signals.html")
+        with open(path, "r", encoding="utf-8") as f:
+            from fastapi.responses import HTMLResponse
+            return HTMLResponse(
+                content=f.read(),
+                headers={"Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache"},
+            )
+
     # ── Telemetria Operacional Canônica (/telemetry) ──
     @app.get("/telemetry", response_class=HTMLResponse)
     @app.get("/telemetry.html", response_class=HTMLResponse)

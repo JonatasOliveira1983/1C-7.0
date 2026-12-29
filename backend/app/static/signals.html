@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>1Crypten Space — Sala de Sinais (V241 + Radar Mola 30 Moedas)</title>
+  <link rel="icon" type="image/svg+xml" href="/static/assets/brand/1crypten_icon.svg">
+  <link rel="stylesheet" href="/static/css/design_tokens.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #05070b;
+      color: #f8fafc;
+      font-family: var(--font-sans, 'Inter', sans-serif);
+      min-height: 100vh;
+    }
+
+    .sig-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 22px 36px 22px;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sig-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 20px 24px;
+      background: #0b101b;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+    }
+
+    .sig-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 0;
+      color: #f8fafc;
+    }
+    .sig-title span { color: #00d4ff; }
+
+    .sig-sub {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .sig-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tf-group {
+      display: inline-flex;
+      background: #05070b;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 9999px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .tf-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .tf-btn.active {
+      background: #00d4ff;
+      color: #05070b;
+    }
+
+    .btn-scan {
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      background: rgba(0, 212, 255, 0.10);
+      color: #00d4ff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.12s ease;
+    }
+    .btn-scan:hover { background: rgba(0, 212, 255, 0.20); transform: translateY(-1px); }
+    .btn-scan:disabled { opacity: 0.5; cursor: wait; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .kpi-card {
+      background: #0b101b;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #64748b;
+    }
+    .kpi-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+
+    /* Tabs & Filter Bar */
+    .tabs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .tab-pills {
+      display: inline-flex;
+      gap: 6px;
+      background: #0b101b;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9999px;
+      padding: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .tab-btn.active {
+      background: rgba(0, 212, 255, 0.16);
+      color: #00d4ff;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .flt-btn {
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: transparent;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+    }
+    .flt-btn.active {
+      border-color: #00d4ff;
+      color: #00d4ff;
+      background: rgba(0, 212, 255, 0.10);
+    }
+
+    /* Table Panel */
+    .table-card {
+      background: #0b101b;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .table-scroll {
+      overflow-x: auto;
+    }
+    table.sig-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    table.sig-table th {
+      text-align: left;
+      padding: 13px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+      background: #080c15;
+    }
+    table.sig-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-family: 'JetBrains Mono', monospace;
+      color: #cbd5e1;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    table.sig-table tr:hover td {
+      background: rgba(0, 212, 255, 0.04);
+    }
+    table.sig-table tr.row-hot td {
+      background: rgba(16, 185, 129, 0.07);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .b-long { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .b-short { background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.35); }
+    .b-cyan { background: rgba(0, 212, 255, 0.14); color: #00d4ff; border: 1px solid rgba(0, 212, 255, 0.35); }
+    .b-mag { background: rgba(232, 28, 255, 0.14); color: #e81cff; border: 1px solid rgba(232, 28, 255, 0.35); }
+    .b-dim { background: rgba(255, 255, 255, 0.05); color: #94a3b8; border: 1px solid rgba(255, 255, 255, 0.10); }
+
+    .act-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      margin-right: 4px;
+    }
+    .act-btn:hover { border-color: #00d4ff; color: #00d4ff; }
+
+    .sig-disclaimer {
+      font-size: 11.5px;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 4px 4px;
+    }
+  </style>
+</head>
+<body>
+  <main class="sig-wrap">
+    <!-- Top Header -->
+    <section class="sig-hero">
+      <div>
+        <h1 class="sig-title">Sala de Sinais <span>1Crypten Space</span></h1>
+        <div class="sig-sub">
+          Painel informativo de alta precisão (100% separado da banca do robô V241) • SuperTrend + SMA 8/21 + Pós-Pullback + Volume + Farol BTC.
+        </div>
+      </div>
+      <div class="sig-controls">
+        <div class="tf-group" role="group" aria-label="Timeframe do Radar Mola">
+          <button class="tf-btn active" id="tf-4h" onclick="setTf('4H')">4H (Auditado)</button>
+          <button class="tf-btn" id="tf-1h" onclick="setTf('1H')">1H (Rápido)</button>
+        </div>
+        <button class="btn-scan" id="btn-refresh" onclick="loadSignals(true)">Escanear OKX</button>
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-lbl">Farol BTC (<span id="kpi-tf-lbl">4H</span>)</span>
+        <div class="kpi-val" id="kpi-btc">--</div>
+        <span class="kpi-sub" id="kpi-btc-sub">Sincronizando com a OKX...</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-lbl">Sinais Oficiais V241 (ELITE 11)</span>
+        <div class="kpi-val" id="kpi-v241-cnt" style="color: #00d4ff;">--</div>
+        <span class="kpi-sub" id="kpi-v241-eng">Motor ativo: --</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-lbl">Radar Mola — Sinais Ativos</span>
+        <div class="kpi-val" id="kpi-mola-cnt" style="color: #10b981;">--</div>
+        <span class="kpi-sub">3 passos + Vol &gt;= 1.8x + BTC</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-lbl">Radar Mola — Armados (Pullback)</span>
+        <div class="kpi-val" id="kpi-armed-cnt" style="color: #e81cff;">--</div>
+        <span class="kpi-sub">Prontos aguardando retomada</span>
+      </div>
+    </section>
+
+    <!-- Tabs & Filters -->
+    <section class="tabs-row">
+      <div class="tab-pills">
+        <button class="tab-btn active" id="tab-mola" onclick="switchTab('mola')">Radar Mola / Pós-Pullback (30 Moedas)</button>
+        <button class="tab-btn" id="tab-v241" onclick="switchTab('v241')">Sinais Oficiais V241 (ELITE 11 • 4H)</button>
+        <button class="tab-btn" id="tab-hist" onclick="switchTab('hist')">Histórico de Alertas</button>
+      </div>
+      <div class="filter-pills" id="mola-filters">
+        <button class="flt-btn active" onclick="setFilter('ALL', this)">Todos (30)</button>
+        <button class="flt-btn" onclick="setFilter('HOT', this)">Sinal Ativo / Armado</button>
+        <button class="flt-btn" onclick="setFilter('BTC', this)">Alinhados BTC</button>
+        <button class="flt-btn" onclick="setFilter('VOL', this)">Volume &gt;= 1.8x</button>
+      </div>
+    </section>
+
+    <!-- Panel 1: Radar Mola 30 Moedas -->
+    <section class="table-card" id="panel-mola">
+      <div class="table-scroll">
+        <table class="sig-table">
+          <thead>
+            <tr>
+              <th>Ativo (OKX)</th>
+              <th>Direção</th>
+              <th>Status 3 Passos</th>
+              <th>Preço</th>
+              <th>Vol (3v / EMA20)</th>
+              <th>Caixote (ATR)</th>
+              <th>Farol BTC</th>
+              <th>Stop SuperTrend</th>
+              <th>Alvo S/R (Spread)</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-mola">
+            <tr><td colspan="10" style="text-align:center; padding:32px; color:#64748b;">Escaneando 30 contratos perpétuos na OKX em tempo real...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Panel 2: Sinais Oficiais V241 -->
+    <section class="table-card" id="panel-v241" style="display:none;">
+      <div class="table-scroll">
+        <table class="sig-table">
+          <thead>
+            <tr>
+              <th>Ativo (ELITE 11)</th>
+              <th>Motor V241</th>
+              <th>Status</th>
+              <th>Tendência / Direção</th>
+              <th>Preço (4H)</th>
+              <th>Dist. Rompimento</th>
+              <th>RSI 10</th>
+              <th>Vol / EMA20</th>
+              <th>Stop / Risco Zero</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-v241">
+            <tr><td colspan="10" style="text-align:center; padding:32px; color:#64748b;">Carregando Sinais Oficiais V241...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Panel 3: Histórico de Alertas -->
+    <section class="table-card" id="panel-hist" style="display:none;">
+      <div class="table-scroll">
+        <table class="sig-table">
+          <thead>
+            <tr>
+              <th>Data / Hora (UTC)</th>
+              <th>Ativo</th>
+              <th>Direção</th>
+              <th>Timeframe</th>
+              <th>Preço do Alerta</th>
+              <th>Vol / EMA20</th>
+              <th>Stop Estrutural</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-hist">
+            <tr><td colspan="8" style="text-align:center; padding:32px; color:#64748b;">Carregando histórico recente...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="sig-disclaimer">
+      <span id="sig-updated">Última varredura OKX: --</span>
+      <span>1crypten.space • Alertas informativos para análise manual — o robô autônomo permanece 100% isolado na V241 congelada.</span>
+    </div>
+  </main>
+
+  <script src="/static/shell.js"></script>
+  <script>
+    if (window.mount1CryptenShell) window.mount1CryptenShell('signals');
+
+    let currentTf = '4H';
+    let currentTab = 'mola';
+    let currentFilter = 'ALL';
+    let lastData = null;
+
+    function fmtPx(p) {
+      const n = Number(p || 0);
+      if (n === 0) return '--';
+      if (n < 0.01) return '$' + n.toFixed(6);
+      if (n < 1) return '$' + n.toFixed(4);
+      if (n < 100) return '$' + n.toFixed(3);
+      return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtTs(ts) {
+      if (!ts) return '--';
+      const ms = ts > 1e12 ? ts : ts * 1000;
+      const d = new Date(ms);
+      return d.toISOString().replace('T', ' ').slice(0, 16);
+    }
+
+    function copyTicker(sym, btn) {
+      navigator.clipboard?.writeText(sym).catch(() => {});
+      const old = btn.textContent;
+      btn.textContent = 'Copiado!';
+      btn.style.borderColor = '#10b981';
+      btn.style.color = '#10b981';
+      setTimeout(() => {
+        btn.textContent = old;
+        btn.style.borderColor = '';
+        btn.style.color = '';
+      }, 1200);
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['mola', 'v241', 'hist'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+        document.getElementById('panel-' + t).style.display = (t === tab) ? '' : 'none';
+      });
+      document.getElementById('mola-filters').style.display = (tab === 'mola') ? 'flex' : 'none';
+    }
+
+    function setTf(tf) {
+      currentTf = tf;
+      document.getElementById('tf-4h').classList.toggle('active', tf === '4H');
+      document.getElementById('tf-1h').classList.toggle('active', tf === '1H');
+      document.getElementById('kpi-tf-lbl').textContent = tf;
+      loadSignals(false);
+    }
+
+    function setFilter(flt, el) {
+      currentFilter = flt;
+      document.querySelectorAll('.flt-btn').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+      renderMola();
+    }
+
+    function renderMola() {
+      const tb = document.getElementById('tbody-mola');
+      if (!lastData || !lastData.mola_radar) return;
+      let rows = lastData.mola_radar.slice();
+      if (currentFilter === 'HOT') rows = rows.filter(r => ['SINAL_ATIVO', 'SINAL_MODERADO', 'ARMADO_PULLBACK'].includes(r.status));
+      else if (currentFilter === 'BTC') rows = rows.filter(r => r.btc_aligned);
+      else if (currentFilter === 'VOL') rows = rows.filter(r => r.vol_strong);
+
+      if (rows.length === 0) {
+        tb.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:28px; color:#64748b;">Nenhum ativo corresponde ao filtro selecionado agora.</td></tr>';
+        return;
+      }
+
+      const statusLabels = {
+        'SINAL_ATIVO': ['SINAL ATIVO', 'b-long'],
+        'SINAL_MODERADO': ['SINAL MODERADO', 'b-cyan'],
+        'ARMADO_PULLBACK': ['ARMADO PULLBACK', 'b-mag'],
+        'CRUZADO': ['SMA CRUZADA', 'b-dim'],
+        'OBSERVACAO': ['OBSERVAÇÃO', 'b-dim'],
+      };
+
+      tb.innerHTML = rows.map(r => {
+        const dirCls = r.side === 'LONG' ? 'b-long' : 'b-short';
+        const dirTxt = r.side === 'LONG' ? 'LONG ↑' : 'SHORT ↓';
+        const [stTxt, stCls] = statusLabels[r.status] || [r.status, 'b-dim'];
+        const volColor = r.vol_strong ? '#00d4ff' : '#94a3b8';
+        const boxColor = r.box_tight ? '#10b981' : '#94a3b8';
+        const btcBadge = r.btc_aligned ? '<span class="badge b-long">ALINHADO</span>' : '<span class="badge b-dim">CONTRA</span>';
+        const rowCls = r.status === 'SINAL_ATIVO' ? 'row-hot' : '';
+        return `
+          <tr class="${rowCls}">
+            <td><strong style="color:#f8fafc;">${r.coin}</strong> <span style="color:#64748b;font-size:10.5px;">USDT.P</span></td>
+            <td><span class="badge ${dirCls}">${dirTxt}</span></td>
+            <td><span class="badge ${stCls}">${stTxt}</span></td>
+            <td style="color:#f8fafc;">${fmtPx(r.price)}</td>
+            <td style="color:${volColor}; font-weight:700;">${r.vol_ratio_3b.toFixed(2)}x</td>
+            <td style="color:${boxColor};">${r.box_atr.toFixed(1)} ATR</td>
+            <td>${btcBadge}</td>
+            <td>${fmtPx(r.stop_loss)} <span style="color:#64748b;">(${r.stop_dist_pct}%)</span></td>
+            <td style="color:#10b981;">${fmtPx(r.target_sr)} <span style="color:#94a3b8;">(+${r.spread_pct}%)</span></td>
+            <td>
+              <button class="act-btn" onclick="copyTicker('${r.symbol}', this)">Copiar</button>
+              <a class="act-btn" href="/cockpit">Cockpit</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderV241() {
+      const tb = document.getElementById('tbody-v241');
+      if (!lastData || !lastData.v241_signals) return;
+      tb.innerHTML = lastData.v241_signals.map(r => {
+        const stBadge = r.signal_active
+          ? '<span class="badge b-long">GATILHO ATIVO</span>'
+          : '<span class="badge b-dim">VIGILÂNCIA</span>';
+        const dirCls = (r.side === 'LONG' || r.side === 'BULL') ? 'b-long' : ((r.side === 'SHORT' || r.side === 'BEAR') ? 'b-short' : 'b-dim');
+        const volColor = r.vol_ok ? '#00d4ff' : '#94a3b8';
+        return `
+          <tr class="${r.signal_active ? 'row-hot' : ''}">
+            <td><strong style="color:#f8fafc;">${r.coin}</strong> <span style="color:#64748b;font-size:10.5px;">ELITE 11</span></td>
+            <td><span class="badge b-cyan">${r.engine}</span></td>
+            <td>${stBadge}</td>
+            <td><span class="badge ${dirCls}">${r.side}</span></td>
+            <td style="color:#f8fafc;">${fmtPx(r.price)}</td>
+            <td>${r.dist_breakout_pct.toFixed(2)}%</td>
+            <td>${r.rsi10.toFixed(1)}</td>
+            <td style="color:${volColor}; font-weight:700;">${Number(r.vol_ratio || 1).toFixed(2)}x</td>
+            <td>${r.stop_loss ? fmtPx(r.stop_loss) + ' / ' + fmtPx(r.be_trigger) : '--'}</td>
+            <td>
+              <button class="act-btn" onclick="copyTicker('${r.symbol}', this)">Copiar</button>
+              <a class="act-btn" href="/cockpit">Cockpit</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderHist() {
+      const tb = document.getElementById('tbody-hist');
+      if (!lastData || !lastData.recent_alerts || lastData.recent_alerts.length === 0) {
+        tb.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:28px; color:#64748b;">Nenhum alerta recente disparado neste ciclo.</td></tr>';
+        return;
+      }
+      tb.innerHTML = lastData.recent_alerts.map(a => {
+        const dirCls = a.side === 'LONG' ? 'b-long' : 'b-short';
+        const dirTxt = a.side === 'LONG' ? 'LONG ↑' : 'SHORT ↓';
+        return `
+          <tr>
+            <td>${fmtTs(a.ts)}</td>
+            <td><strong style="color:#f8fafc;">${a.coin}</strong> <span style="color:#64748b;">USDT.P</span></td>
+            <td><span class="badge ${dirCls}">${dirTxt}</span></td>
+            <td><span class="badge b-cyan">${a.timeframe}</span></td>
+            <td style="color:#f8fafc;">${fmtPx(a.price)}</td>
+            <td style="color:${a.vol_ratio >= 1.8 ? '#00d4ff' : '#94a3b8'};">${a.vol_ratio.toFixed(2)}x</td>
+            <td>${fmtPx(a.stop_loss)}</td>
+            <td><button class="act-btn" onclick="copyTicker('${a.symbol}', this)">Copiar</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadSignals(force) {
+      const btn = document.getElementById('btn-refresh');
+      btn.disabled = true;
+      btn.textContent = 'Escaneando...';
+      try {
+        const res = await fetch(`/api/v1/signals/feed?tf=${currentTf}&refresh=${force ? 'true' : 'false'}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        lastData = await res.json();
+
+        const btcEl = document.getElementById('kpi-btc');
+        btcEl.textContent = lastData.btc_beacon || 'NEUTRO';
+        btcEl.style.color = lastData.btc_beacon === 'BULL' ? '#10b981' : (lastData.btc_beacon === 'BEAR' ? '#f87171' : '#94a3b8');
+        const reg = lastData.v241_regime || {};
+        document.getElementById('kpi-btc-sub').textContent = `BTC ${fmtPx(reg.btc_price)} • ATR ${reg.btc_atr_pct || 0}%`;
+
+        document.getElementById('kpi-v241-cnt').textContent = String(lastData.v241_active_count || 0);
+        document.getElementById('kpi-v241-eng').textContent = `Motor ativo: ${reg.active_engine || 'B3_TURTLE40'}`;
+        document.getElementById('kpi-mola-cnt').textContent = String(lastData.mola_active_count || 0);
+        document.getElementById('kpi-armed-cnt').textContent = String(lastData.mola_armed_count || 0);
+        document.getElementById('sig-updated').textContent = `Última varredura OKX: ${fmtTs(Date.parse(lastData.updated_at))} UTC`;
+
+        renderMola();
+        renderV241();
+        renderHist();
+      } catch (e) {
+        document.getElementById('tbody-mola').innerHTML = `<tr><td colspan="10" style="text-align:center; padding:28px; color:#f87171;">Erro ao carregar Sala de Sinais: ${e.message}</td></tr>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Escanear OKX';
+      }
+    }
+
+    loadSignals(false);
+    setInterval(() => loadSignals(false), 60000);
+  </script>
+</body>
+</html>

@@ -36,6 +36,7 @@
     docs: `<svg aria-hidden="true" class="sh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
     chat: `<svg aria-hidden="true" class="sh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
     pulse: `<svg aria-hidden="true" class="sh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+    signals: `<svg aria-hidden="true" class="sh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>`,
     plutus: `<svg aria-hidden="true" class="sh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15.5 10.5H10a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8.5"/></svg>`,
     sun: `<svg aria-hidden="true" class="sh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
     moon: `<svg aria-hidden="true" class="sh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
@@ -121,6 +122,9 @@
           <a href="/cockpit" class="sh-link ${activePage === 'cockpit' ? 'active' : ''}">
             ${ICONS.cockpit}<span>Cockpit</span>
           </a>
+          <a href="/signals" class="sh-link ${activePage === 'signals' ? 'active' : ''}">
+            ${ICONS.signals}<span>Sala de Sinais</span>
+          </a>
           <a href="/mobile" class="sh-link ${activePage === 'mobile' ? 'active' : ''}">
             ${ICONS.mobile}<span>App Mobile</span>
           </a>
@@ -204,6 +208,9 @@
           </a>
           <a href="/cockpit" class="nav-item ${activePage === 'cockpit' ? 'active' : ''}">
             ${ICONS.cockpit}<span>Cockpit</span>
+          </a>
+          <a href="/signals" class="nav-item ${activePage === 'signals' ? 'active' : ''}">
+            ${ICONS.signals}<span>Sinais</span>
           </a>
           <a href="/telemetry" class="nav-item ${(activePage === 'observatory' || activePage === 'telemetry') ? 'active' : ''}">
             ${ICONS.pulse}<span>Telemetria</span>
