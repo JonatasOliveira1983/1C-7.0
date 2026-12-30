@@ -684,8 +684,8 @@
     <!-- Panel 1: Radar 66 Moedas (>= 50x) + Timing 15m -->
     <section class="table-card" id="panel-mola">
       <div class="table-head-bar">
-        <span class="table-head-title">Radar Campeão A2 (66 Criptos OKX) — B3 Turtle 40 (Bull) / Rayner 4H RSI10 (Bear)</span>
-        <span class="table-head-meta">Stop Estrutural ATR (2.5–3.0 ATR) • Trava +2,25% = +2,00% líquidos + Trailing 1,0% sem teto • Alav. recomendada: 10x</span>
+        <span class="table-head-title">Radar Campeão A2 (66 Criptos OKX) + Semáforo Tático (2H SMA 8/21 → Pullback → 5m 2ºC)</span>
+        <span class="table-head-meta">ATR% • Stop Estrutural ATR • Trava +2,25% (+2% líq.) + Trailing 1% sem teto • Referência 10x</span>
       </div>
       <div class="table-scroll">
         <table class="sig-table">
@@ -693,13 +693,13 @@
             <tr>
               <th>Ativo (OKX 50x+)</th>
               <th>Direção</th>
-              <th>Status A2</th>
-              <th>Gatilho (RSI / Dist.)</th>
-              <th>Preço OKX</th>
+              <th>Status A2 (4H)</th>
+              <th>Semáforo 2H → Pullback → 5m</th>
+              <th>Preço / ATR%</th>
               <th>Stop Estrutural ATR</th>
               <th>Trava +2% Líq. (+2,25%)</th>
               <th>Alvo S/R (4H)</th>
-              <th>Vol / Regime</th>
+              <th>Vol / Gatilho</th>
               <th>Ações</th>
             </tr>
           </thead>
@@ -1127,28 +1127,39 @@
         'OBSERVACAO': ['OBSERVAÇÃO', 'b-dim'],
       };
 
+      const tacMap = {
+        'ENTRADA_5M_2C_CONFIRMADA': ['5M 2ºC PRONTO ★', 'b-cyan'],
+        'AGUARDANDO_2_CANDLE_5M': ['1ºC OK • AG. 2º (5M)', 'b-amber'],
+        'NO_PULLBACK_5M': ['2H OK • NO PULLBACK', 'b-mag'],
+        'AGUARDANDO_PULLBACK_5M': ['2H OK • AG. PULLBACK', 'b-long'],
+        'DIVERGENTE_15M': ['2H OK • 15M CONTRA', 'b-dim'],
+        'AGUARDANDO_CRUZAMENTO_2H': ['AG. SMA 8/21 (2H)', 'b-dim'],
+        'MONITORANDO_4H': ['MONITOR 4H', 'b-dim'],
+        'SEM_DADOS_5M': ['--', 'b-dim'],
+      };
+
       tb.innerHTML = rows.map(r => {
         const dirCls = r.side === 'LONG' ? 'b-long' : 'b-short';
         const dirTxt = r.side === 'LONG' ? 'LONG ↑' : 'SHORT ↓';
         const [stLbl, stCls] = st4hMap[r.status] || [r.status, 'b-dim'];
-        const e15Lbl = r.entry_15m_status || '--';
-        const e15Cls = r.entry_15m_ready ? 'b-cyan' : (r.status === 'PROXIMO_GATILHO' ? 'b-amber' : 'b-dim');
-        const rowCls = r.entry_15m_ready ? 'row-ready' : (r.status === 'PROXIMO_GATILHO' ? 'row-hot' : '');
+        const [tacLbl, tacCls] = tacMap[r.tactical_stage] || [r.tactical_stage || '--', 'b-dim'];
+        const rowCls = (r.entry_15m_ready || r.tactical_ready_5m) ? 'row-ready' : (r.status === 'PROXIMO_GATILHO' ? 'row-hot' : '');
         const volColor = r.vol_strong ? '#00d4ff' : '#94a3b8';
-        const engBadge = `<span class="badge b-dim">${r.engine || 'A2'}</span>`;
-        const eliteStar = r.is_elite11 ? '<span style="color:#fbbf24; margin-left:4px;" title="ELITE 11">★</span>' : '';
+        const gatBadge = `<span class="badge b-dim">${r.entry_15m_status || r.engine || 'A2'}</span>`;
+        const eliteStar = r.is_elite11 ? '<span style="color:#fbbf24; margin-left:4px;" title="ELITE 20">★</span>' : '';
         const vol24 = r.vol_usdt_24h ? `<span style="color:#64748b; font-size:10px; margin-left:5px;">${fmtVolM(r.vol_usdt_24h)}</span>` : '';
+        const atrTxt = r.atr_pct != null ? `<span style="color:#94a3b8; font-size:10.5px;"> ATR ${r.atr_pct}%</span>` : '';
 
         return `<tr class="${rowCls}">
           <td><strong style="color:#f8fafc;">${r.coin}</strong>${eliteStar}<span style="color:#64748b; font-size:10px;"> ${r.max_lever || 50}x</span>${vol24}</td>
           <td><span class="badge ${dirCls}">${dirTxt}</span></td>
           <td><span class="badge ${stCls}">${stLbl}</span></td>
-          <td><span class="badge ${e15Cls}">${e15Lbl}</span></td>
-          <td style="color:#f8fafc; font-weight:700;">${fmtPx(r.price)}</td>
+          <td><span class="badge ${tacCls}">${tacLbl}</span></td>
+          <td style="color:#f8fafc; font-weight:700;">${fmtPx(r.price)}${atrTxt}</td>
           <td style="color:#f87171;">${fmtPx(r.stop_loss || r.stop_1pct)} <span style="color:#64748b;">(-${r.stop_dist_pct ?? '1.0'}%)</span></td>
           <td style="color:#10b981; font-weight:700;">${fmtPx(r.lock_2pct_net)} <span style="color:#64748b;">(+2% líq)</span></td>
           <td style="color:#38bdf8;">${fmtPx(r.target_sr)} <span style="color:#64748b;">(+${r.spread_pct}%)</span></td>
-          <td><span style="color:${volColor}; font-weight:700;">${r.vol_ratio_3b}x</span> ${engBadge}</td>
+          <td><span style="color:${volColor}; font-weight:700;">${r.vol_ratio_3b}x</span> ${gatBadge}</td>
           <td>
             <button class="act-btn" onclick="copyTicker('${r.symbol}', this)">Copiar</button>
             <a class="act-btn" href="/cockpit?symbol=${r.symbol}">Cockpit</a>

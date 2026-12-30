@@ -903,6 +903,7 @@ class SignalRoomService:
 
             price = float(info["close"])
             atr14 = compute_atr(bars[-20:], 14)
+            atr_pct = round((atr14 / price) * 100.0, 2) if price > 0 else 0.0
             res48 = max(float(b["high"]) for b in bars[-49:-1])
             sup48 = min(float(b["low"]) for b in bars[-49:-1])
             side_a2 = sig_a2["side"] if sig_a2 else (info["trend"] if info["trend"] in ("LONG", "SHORT") else ("LONG" if btc_dir >= 0 else "SHORT"))
@@ -956,10 +957,11 @@ class SignalRoomService:
                 "status": status_a2,
                 "score": score_a2,
                 "price": price,
+                "atr_pct": atr_pct,
                 "rsi10": rsi10,
                 "dist_breakout_pct": dist_brk,
                 "stop_loss": stop_atr,
-                "stop_1pct": stop_atr,  # compatibilidade de campo (agora Stop Estrutural ATR)
+                "stop_1pct": stop_atr,  # compatibilidade de campo (Stop Estrutural ATR)
                 "stop_dist_pct": stop_dist_pct,
                 "lock_2pct_net": lock_2pct_net,
                 "fee_slip_pct": OKX_FEE_SLIP_PCT,
@@ -971,13 +973,43 @@ class SignalRoomService:
                 "btc_aligned": True if active_engine != "DEFESA_BAIXA_VOL" else False,
                 "entry_15m_status": stage_lbl,
                 "entry_15m_ready": sig_a2 is not None,
-                "sma_2h_aligned": status_a2 in ("SINAL_A2_ATIVO", "PROXIMO_GATILHO"),
+                "tactical_stage": "MONITORANDO_4H",
+                "tactical_ready_5m": False,
+                "sma_2h_aligned": False,
                 "fired_ts": int(bars[-1]["ts"]),
                 "ts": int(bars[-1]["ts"]),
             }
             mola_items.append(item_a2)
             if sig_a2 is not None and active_engine != "DEFESA_BAIXA_VOL":
                 a2_ready_to_open.append(item_a2)
+
+        # 4.5. Semaforo Tatico Vinculado aos Alertas (2H SMA 8/21 -> Pullback -> 5m 2o Candle)
+        # Rodado nos sinais A2 ativos, proximos do gatilho e top 12 mais liquidas (max 20 chamadas leves)
+        tactical_targets = [x for x in mola_items if x["status"] in ("SINAL_A2_ATIVO", "PROXIMO_GATILHO")]
+        if len(tactical_targets) < 16:
+            extras = sorted(
+                [x for x in mola_items if x not in tactical_targets],
+                key=lambda x: -x.get("vol_usdt_24h", 0.0),
+            )[: (16 - len(tactical_targets))]
+            tactical_targets.extend(extras)
+        tactical_targets = tactical_targets[:20]
+
+        def _eval_tactical(item: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+            try:
+                bars2h = _fetch_okx_candles_sync(item["symbol"], bar="2H", limit=30)
+                bars5 = _fetch_okx_candles_sync(item["symbol"], bar="5m", limit=100)
+                bars15 = _aggregate_5m_to_15m(bars5)
+                direction = 1 if item["side"] == "LONG" else -1
+                return item, analyze_entry_15m_5m_2nd(bars15, bars5, direction, candles_2h=bars2h)
+            except Exception:
+                return item, {"entry_15m_status": "SEM_DADOS_5M", "entry_15m_ready": False, "sma_2h_aligned": False}
+
+        if tactical_targets:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+                for item, tinfo in ex.map(_eval_tactical, tactical_targets):
+                    item["tactical_stage"] = tinfo.get("entry_15m_status", "MONITORANDO_4H")
+                    item["tactical_ready_5m"] = bool(tinfo.get("entry_15m_ready", False))
+                    item["sma_2h_aligned"] = bool(tinfo.get("sma_2h_aligned", False))
 
         # Abre simulacoes automaticas A2 (max 3 por direcao em 15 min, priorizando maior liquidez 24h)
         a2_ready_to_open.sort(key=lambda x: (-x.get("vol_usdt_24h", 0.0)))
