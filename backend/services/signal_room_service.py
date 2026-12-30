@@ -284,33 +284,60 @@ def analyze_entry_15m_5m_2nd(
     candles_15m: List[Dict[str, float]],
     candles_5m: List[Dict[str, float]],
     direction: int,  # 1 = LONG, -1 = SHORT
+    candles_2h: Optional[List[Dict[str, float]]] = None,
 ) -> Dict[str, Any]:
     """
-    Gatilho Tripla Confluencia (4H -> 15m alinhado -> 2o candle de 5m rompendo o 1o):
-      1. 15m: Pivot Point SuperTrend (1,2,10) alinhado com a direcao do 4H.
-      2. 5m: SuperTrend (1,2,10) alinhado + Pullback nas SMAs 8/21 + Volume secando.
-      3. 5m: 2 candles consecutivos fechando na direcao do alvo, com o 2o rompendo
-             a maxima (LONG) ou minima (SHORT) do 1o candle.
+    Gatilho Quadrupla Confluencia (4H + BTC Estrito -> 2H SMA 8/21 -> 15m SMA 8/21 + ST -> 5m ST + Pullback + 2o Candle + Volume):
+      1. 2H (quando fornecido): SMA 8 cruzada a favor da SMA 21 (LONG: SMA8 > SMA21; SHORT: SMA8 < SMA21).
+      2. 15m: Pivot Point SuperTrend (1,2,10) E SMA 8/21 alinhados com a direcao.
+      3. 5m: SuperTrend (1,2,10) + SMA 8/21 alinhados + Pullback nas SMAs 8/21 + Volume secando no pullback.
+      4. 5m: 2 candles consecutivos fechando na direcao do alvo, com o 2o rompendo a maxima (LONG) ou
+             minima (SHORT) do 1o candle E volume entrando a favor maior que o volume do pullback.
     """
     if len(candles_15m) < 25 or len(candles_5m) < 35 or direction not in (1, -1):
         return {
             "entry_15m_status": "SEM_DADOS_5M",
             "entry_15m_ready": False,
             "entry_15m_vol_dry": False,
+            "sma_2h_aligned": False,
             "entry_15m_price": None,
             "entry_15m_ts": None,
         }
 
+    # 1. Filtro de Cruzamento SMA 8 / SMA 21 no 2H
+    sma_2h_aligned = True
+    if candles_2h is not None and len(candles_2h) >= 22:
+        c2h = [float(b["close"]) for b in candles_2h]
+        s8_2h = compute_sma_series(c2h, 8)[-1]
+        s21_2h = compute_sma_series(c2h, 21)[-1]
+        sma_2h_aligned = (s8_2h > s21_2h) if direction == 1 else (s8_2h < s21_2h)
+        if not sma_2h_aligned:
+            return {
+                "entry_15m_status": "AGUARDANDO_CRUZAMENTO_2H",
+                "entry_15m_ready": False,
+                "entry_15m_vol_dry": False,
+                "sma_2h_aligned": False,
+                "entry_15m_price": float(candles_5m[-1]["close"]),
+                "entry_15m_ts": int(candles_5m[-1]["ts"]),
+            }
+
+    # 2. Filtro 15m: SuperTrend 15m + SMA 8/21 alinhadas
+    c15 = [float(b["close"]) for b in candles_15m]
+    s8_15 = compute_sma_series(c15, 8)[-1]
+    s21_15 = compute_sma_series(c15, 21)[-1]
     st15, _ = compute_pivot_supertrend(candles_15m, prd=1, factor=2.0, atr_len=10)
-    if st15[-1] != direction:
+    sma15_ok = (s8_15 > s21_15) if direction == 1 else (s8_15 < s21_15)
+    if st15[-1] != direction or not sma15_ok:
         return {
             "entry_15m_status": "DIVERGENTE_15M",
             "entry_15m_ready": False,
             "entry_15m_vol_dry": False,
+            "sma_2h_aligned": sma_2h_aligned,
             "entry_15m_price": float(candles_5m[-1]["close"]),
             "entry_15m_ts": int(candles_5m[-1]["ts"]),
         }
 
+    # 3. Sniper 5m: SuperTrend 5m + SMA 8/21 + Pullback + Volume Secando + 2o Candle com Volume Entrando
     n = len(candles_5m)
     closes = [float(b["close"]) for b in candles_5m]
     vols = [float(b.get("volume", b.get("v", 0.0))) for b in candles_5m]
@@ -324,12 +351,14 @@ def analyze_entry_15m_5m_2nd(
             "entry_15m_status": "AGUARDANDO_PULLBACK_5M",
             "entry_15m_ready": False,
             "entry_15m_vol_dry": False,
+            "sma_2h_aligned": sma_2h_aligned,
             "entry_15m_price": closes[-1],
             "entry_15m_ts": int(candles_5m[-1]["ts"]),
         }
 
     pb_seen = False
     vol_dry = False
+    pb_vol_ref = 0.0
     first_ok_idx = -1
     confirmed_idx = -1
 
@@ -338,26 +367,31 @@ def analyze_entry_15m_5m_2nd(
         if st5[i] != direction:
             pb_seen = False
             vol_dry = False
+            pb_vol_ref = 0.0
             first_ok_idx = -1
             confirmed_idx = -1
             continue
         b = candles_5m[i]
         o, h, l, c, v = float(b["open"]), float(b["high"]), float(b["low"]), float(b["close"]), vols[i]
+        sma5_ok = (s8[i] > s21[i]) if direction == 1 else (s8[i] < s21[i])
         if direction == 1:
             touched = (l <= max(s8[i], s21[i]) * 1.0015) and (c > sl5[i])
             contra = c <= o
-            in_dir = (c > o) and (c > s8[i]) and (c > s21[i])
+            in_dir = sma5_ok and (c > o) and (c > s8[i]) and (c > s21[i])
         else:
             touched = (h >= min(s8[i], s21[i]) * 0.9985) and (c < sl5[i])
             contra = c >= o
-            in_dir = (c < o) and (c < s8[i]) and (c < s21[i])
+            in_dir = sma5_ok and (c < o) and (c < s8[i]) and (c < s21[i])
 
         if touched:
             pb_seen = True
+            pb_vol_ref = v if pb_vol_ref <= 0 else min(pb_vol_ref, v)
             if (ve20[i] > 0 and v <= ve20[i] * 1.05) or (i >= 1 and v < vols[i - 1]):
                 vol_dry = True
-        if pb_seen and contra and ((ve20[i] > 0 and v <= ve20[i] * 1.05) or (i >= 1 and v < vols[i - 1])):
-            vol_dry = True
+        if pb_seen and contra:
+            pb_vol_ref = v if pb_vol_ref <= 0 else min(pb_vol_ref, v)
+            if (ve20[i] > 0 and v <= ve20[i] * 1.05) or (i >= 1 and v < vols[i - 1]):
+                vol_dry = True
 
         if pb_seen and vol_dry:
             if in_dir:
@@ -366,7 +400,9 @@ def analyze_entry_15m_5m_2nd(
                 elif first_ok_idx == i - 1:
                     b1 = candles_5m[first_ok_idx]
                     broke = (c > float(b1["high"])) if direction == 1 else (c < float(b1["low"]))
-                    if broke:
+                    # Volume entrando na direcao da ordem nos candles de retomada (> volume do pullback)
+                    vol_resuming = max(vols[first_ok_idx], v) >= pb_vol_ref * 1.10
+                    if broke and vol_resuming:
                         confirmed_idx = i
                     else:
                         first_ok_idx = i
@@ -381,6 +417,7 @@ def analyze_entry_15m_5m_2nd(
             "entry_15m_status": "ENTRADA_5M_2C_CONFIRMADA",
             "entry_15m_ready": True,
             "entry_15m_vol_dry": True,
+            "sma_2h_aligned": sma_2h_aligned,
             "entry_15m_price": float(candles_5m[confirmed_idx]["close"]),
             "entry_15m_ts": int(candles_5m[confirmed_idx]["ts"]),
         }
@@ -389,6 +426,7 @@ def analyze_entry_15m_5m_2nd(
             "entry_15m_status": "AGUARDANDO_2_CANDLE_5M",
             "entry_15m_ready": False,
             "entry_15m_vol_dry": vol_dry,
+            "sma_2h_aligned": sma_2h_aligned,
             "entry_15m_price": closes[-1],
             "entry_15m_ts": int(candles_5m[-1]["ts"]),
         }
@@ -397,6 +435,7 @@ def analyze_entry_15m_5m_2nd(
             "entry_15m_status": "NO_PULLBACK_5M",
             "entry_15m_ready": False,
             "entry_15m_vol_dry": vol_dry,
+            "sma_2h_aligned": sma_2h_aligned,
             "entry_15m_price": closes[-1],
             "entry_15m_ts": int(candles_5m[-1]["ts"]),
         }
@@ -404,6 +443,7 @@ def analyze_entry_15m_5m_2nd(
         "entry_15m_status": "AGUARDANDO_PULLBACK_5M",
         "entry_15m_ready": False,
         "entry_15m_vol_dry": False,
+        "sma_2h_aligned": sma_2h_aligned,
         "entry_15m_price": closes[-1],
         "entry_15m_ts": int(candles_5m[-1]["ts"]),
     }
@@ -521,7 +561,8 @@ def analyze_mola_pos_pullback(
     vr_cur = (vols[-1] / ve20[-1]) if ve20[-1] > 0 else 1.0
 
     cur_dir = "LONG" if st_dir[-1] == 1 else "SHORT"
-    btc_aligned = (btc_dir == 0) or (cur_dir == "LONG" and btc_dir == 1) or (cur_dir == "SHORT" and btc_dir == -1)
+    # Farol BTC Estrito: NEUTRO (0) NAO libera mais entradas contra a mare macro!
+    btc_aligned = (cur_dir == "LONG" and btc_dir == 1) or (cur_dir == "SHORT" and btc_dir == -1)
     vol_strong = vr_3 >= 1.80
     box_tight = box_atr <= 12.0
 
@@ -870,20 +911,22 @@ class SignalRoomService:
 
         def _check_mtf_5m(item: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
             try:
+                bars2h = _fetch_okx_candles_sync(item["symbol"], bar="2H", limit=30)
                 bars5 = _fetch_okx_candles_sync(item["symbol"], bar="5m", limit=100)
                 bars15 = _aggregate_5m_to_15m(bars5)
                 direction = 1 if item["side"] == "LONG" else -1
-                return item, analyze_entry_15m_5m_2nd(bars15, bars5, direction)
+                return item, analyze_entry_15m_5m_2nd(bars15, bars5, direction, candles_2h=bars2h)
             except Exception:
-                return item, {"entry_15m_status": "SEM_DADOS_5M", "entry_15m_ready": False, "entry_15m_vol_dry": False}
+                return item, {"entry_15m_status": "SEM_DADOS_5M", "entry_15m_ready": False, "entry_15m_vol_dry": False, "sma_2h_aligned": False}
 
         if candidates_15m:
             ready_to_open: List[Tuple[Dict[str, Any], Dict[str, Any]]] = []
-            with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
                 for item, info_mtf in ex.map(_check_mtf_5m, candidates_15m):
                     item["entry_15m_status"] = info_mtf["entry_15m_status"]
                     item["entry_15m_ready"] = bool(info_mtf["entry_15m_ready"])
                     item["entry_15m_vol_dry"] = bool(info_mtf["entry_15m_vol_dry"])
+                    item["sma_2h_aligned"] = bool(info_mtf.get("sma_2h_aligned", False))
                     if item["entry_15m_ready"]:
                         item["score"] = min(100, item["score"] + 10)
                         # Filtro Sweet-Spot de Volume 4H (0.80x..3.00x: corta moedas mortas <0.8x e climax >3.0x)
@@ -892,7 +935,7 @@ class SignalRoomService:
                             item["status"] in ("SINAL_ATIVO", "SINAL_MODERADO")
                             or (item["status"] == "ARMADO_PULLBACK" and item["vol_strong"])
                         )
-                        if eligible_4h and vol_sweet_spot and item["btc_aligned"] and not item["stretched"]:
+                        if eligible_4h and vol_sweet_spot and item["btc_aligned"] and item["sma_2h_aligned"] and not item["stretched"]:
                             ready_to_open.append((item, info_mtf))
 
             # Anti-Manada: ordena por score + liquidez 24h e limita a max 2 novas entradas por direcao a cada 15 min
@@ -909,9 +952,9 @@ class SignalRoomService:
                     entry_price=entry_px,
                     target_sr=item["target_sr"],
                     timeframe_macro=tf,
-                    entry_tf="5m(2c)",
+                    entry_tf="2H→5m(2c)",
                     vol_ratio_4h=item["vol_ratio_3b"],
-                    notes=f"{item['status']} ({tf}) + 15m OK + 2o Candle 5m",
+                    notes=f"{item['status']} ({tf}) + 2H SMA8/21 + 15m + 5m(2c) Vol+",
                 )
 
         # 6. Atualiza todas as simulacoes OPEN com os precos mais recentes da OKX

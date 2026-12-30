@@ -202,3 +202,30 @@ def test_signal_audit_db_breakeven_1pct_and_always_active_trailing(tmp_path: Pat
     # 3. Contador anti-manada (2 LONGs abertos nos ultimos 15 min)
     assert db.count_recent_opened("LONG", minutes=15) == 2
 
+    # 4. KPIs explicitos (win_rate, loss_rate, be_rate, lock2_rate)
+    kpis = db.get_summary_kpis()
+    assert kpis["be_count"] == 1
+    assert kpis["be_rate"] == 50.0
+    assert kpis["win_rate"] == 50.0
+    assert kpis["loss_rate"] == 0.0
+
+
+def test_strict_btc_neutral_blocks_long_and_2h_sma_cross_gate():
+    bars = _make_mola_pullback_long_candles(strong_vol=True)
+    # Com btc_dir == 0 (NEUTRO), btc_aligned DEVE ser False (nao libera LONG em mercado indeciso)
+    res_neutro = analyze_mola_pos_pullback("OP-USDT-SWAP", bars, btc_dir=0, timeframe="4H")
+    assert res_neutro is not None
+    assert res_neutro["btc_aligned"] is False
+
+    # No 2H em queda (SMA8 < SMA21), bloqueia entrada LONG mesmo com 15m/5m positivos
+    bars2h_bear = []
+    px = 2.0
+    for i in range(30):
+        nxt = px * 0.992
+        bars2h_bear.append({"ts": 1700000000000 + i * 7200000, "open": px, "high": px * 1.002, "low": nxt * 0.998, "close": nxt, "volume": 1000.0})
+        px = nxt
+    info_blocked = analyze_entry_15m_5m_2nd(bars, bars, direction=1, candles_2h=bars2h_bear)
+    assert info_blocked["entry_15m_ready"] is False
+    assert info_blocked["entry_15m_status"] == "AGUARDANDO_CRUZAMENTO_2H"
+
+

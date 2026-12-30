@@ -415,13 +415,20 @@ class SignalAuditDB:
         items = [dict(r) for r in rows]
         open_items = [x for x in items if x["status"] == "OPEN"]
         closed_items = [x for x in items if x["status"] != "OPEN"]
-        wins = [x for x in closed_items if x["net_pct"] > 0]
-        losses = [x for x in closed_items if x["net_pct"] <= 0]
+        wins = [x for x in closed_items if x["status"] in ("WIN_SR", "WIN_TRAIL", "WIN_LOCK_2", "EXPIRED_WIN")]
+        be_items = [x for x in closed_items if x["status"] == "BREAKEVEN_0"]
+        losses = [x for x in closed_items if x["status"] in ("LOSS_SL_1", "EXPIRED_LOSS")]
+        sl_items = [x for x in closed_items if x["status"] == "LOSS_SL_1"]
 
-        gross_win = sum(x["net_pct"] for x in wins)
-        gross_loss = abs(sum(x["net_pct"] for x in losses))
+        gross_win = sum(x["net_pct"] for x in closed_items if x["net_pct"] > 0)
+        gross_loss = abs(sum(x["net_pct"] for x in closed_items if x["net_pct"] <= 0))
         pf = round(gross_win / gross_loss, 2) if gross_loss > 1e-6 else (round(gross_win, 2) if gross_win > 0 else 0.0)
-        wr = round(len(wins) / len(closed_items) * 100.0, 1) if closed_items else 0.0
+        n_closed = len(closed_items)
+        wr = round(len(wins) / n_closed * 100.0, 1) if n_closed else 0.0
+        loss_rate = round(len(losses) / n_closed * 100.0, 1) if n_closed else 0.0
+        be_rate = round(len(be_items) / n_closed * 100.0, 1) if n_closed else 0.0
+        locked_cnt = sum(1 for x in items if int(x["locked_2pct"]) == 1)
+        lock2_rate = round(sum(1 for x in closed_items if int(x["locked_2pct"]) == 1) / n_closed * 100.0, 1) if n_closed else 0.0
         total_roi_50x = round(sum(x["net_roi_50x"] for x in closed_items), 1)
         avg_open_roi_50x = round(sum(x["net_roi_50x"] for x in open_items) / len(open_items), 1) if open_items else 0.0
 
@@ -434,11 +441,16 @@ class SignalAuditDB:
         return {
             "total_signals": len(items),
             "open_count": len(open_items),
-            "closed_count": len(closed_items),
+            "closed_count": n_closed,
             "wins": len(wins),
+            "be_count": len(be_items),
             "losses": len(losses),
+            "sl_count": len(sl_items),
             "win_rate": wr,
-            "locked_2_count": sum(1 for x in items if int(x["locked_2pct"]) == 1),
+            "loss_rate": loss_rate,
+            "be_rate": be_rate,
+            "lock2_rate": lock2_rate,
+            "locked_2_count": locked_cnt,
             "profit_factor": pf,
             "total_roi_50x": total_roi_50x,
             "avg_open_roi_50x": avg_open_roi_50x,
