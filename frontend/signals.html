@@ -452,7 +452,7 @@
       <div>
         <h1 class="sig-title">Sala de Sinais <span>1Crypten Space</span></h1>
         <div class="sig-sub">
-          66 Criptos &gt;= 50x na OKX • Tripla Confluência 4H → 15m → 2º Candle 5m • Stop Cravado 1,00% • Trava +2,00% Líquidos (+2,25% pós-taxas OKX) • Banco SQLite 100% isolado da V241.
+          66 Criptos &gt;= 50x • 4H → 15m → 2º Candle 5m • Stop 1,00% • Risco Zero (+1% → +0,25%) • Trava +2% Líq. (+2,25%) + Trailing 1% • Vol 0,8x–3,0x • Máx 2/15m.
         </div>
       </div>
       <div class="sig-controls">
@@ -912,8 +912,8 @@
       `;
 
       // 3. Disco Placar da Auditoria
-      const nWinSr = hist.filter(x => x.status === 'WIN_SR').length;
-      const nWinLock = hist.filter(x => ['WIN_LOCK_2', 'EXPIRED_WIN'].includes(x.status)).length;
+      const nWinSr = hist.filter(x => ['WIN_SR', 'WIN_TRAIL'].includes(x.status)).length;
+      const nWinLock = hist.filter(x => ['WIN_LOCK_2', 'BREAKEVEN_0', 'EXPIRED_WIN'].includes(x.status)).length;
       const nLoss = hist.filter(x => ['LOSS_SL_1', 'EXPIRED_LOSS'].includes(x.status)).length;
       const nOpen = hist.filter(x => x.status === 'OPEN').length;
       const closed = nWinSr + nWinLock + nLoss;
@@ -935,8 +935,8 @@
         { value: nOpen, color: '#fbbf24' },
       ]);
       document.getElementById('leg-donut-audit').innerHTML = `
-        <div class="dl-item clickable" onclick="switchTab('hist'); document.getElementById('hist-status-sel').value='WIN'; renderAuditHistory();"><span class="dl-left"><span class="dl-dot" style="background:#10b981"></span>Lucro Alvo S/R</span><span class="dl-val">${nWinSr}</span></div>
-        <div class="dl-item clickable" onclick="switchTab('hist'); document.getElementById('hist-status-sel').value='WIN'; renderAuditHistory();"><span class="dl-left"><span class="dl-dot" style="background:#00d4ff"></span>Lucro Trava +2%</span><span class="dl-val">${nWinLock}</span></div>
+        <div class="dl-item clickable" onclick="switchTab('hist'); document.getElementById('hist-status-sel').value='WIN'; renderAuditHistory();"><span class="dl-left"><span class="dl-dot" style="background:#10b981"></span>Lucro S/R / Trailing</span><span class="dl-val">${nWinSr}</span></div>
+        <div class="dl-item clickable" onclick="switchTab('hist'); document.getElementById('hist-status-sel').value='WIN'; renderAuditHistory();"><span class="dl-left"><span class="dl-dot" style="background:#00d4ff"></span>Trava +2% / Risco Zero</span><span class="dl-val">${nWinLock}</span></div>
         <div class="dl-item clickable" onclick="switchTab('hist'); document.getElementById('hist-status-sel').value='LOSS'; renderAuditHistory();"><span class="dl-left"><span class="dl-dot" style="background:#f87171"></span>Stop Loss (-1%)</span><span class="dl-val">${nLoss}</span></div>
         <div class="dl-item clickable" onclick="switchTab('open');"><span class="dl-left"><span class="dl-dot" style="background:#fbbf24"></span>Em Aberto (Vivo)</span><span class="dl-val">${nOpen}</span></div>
       `;
@@ -1093,7 +1093,11 @@
         const roi = Number(x.net_roi_50x || 0);
         const netP = Number(x.net_pct || 0);
         const pnlColor = roi >= 0 ? '#10b981' : '#f87171';
-        const lockBadge = x.locked_2pct ? '<span class="badge b-long">TRAVADO +2%</span>' : '<span class="badge b-amber">EM RISCO 1%</span>';
+        const lockBadge = x.locked_2pct
+          ? '<span class="badge b-long">TRAVADO +2% + TRAIL</span>'
+          : (x.breakeven_1pct
+            ? '<span class="badge b-cyan">RISCO ZERO (+1%)</span>'
+            : '<span class="badge b-amber">EM RISCO 1%</span>');
         return `<tr class="${x.locked_2pct ? 'row-hot' : ''}">
           <td><strong style="color:#f8fafc;">${x.coin}</strong> <span style="color:#64748b; font-size:10px;">${x.timeframe_macro}→${x.entry_tf}</span></td>
           <td><span class="badge ${dirCls}">${x.side}</span></td>
@@ -1156,7 +1160,7 @@
       let rows = all.slice();
       if (coinFlt !== 'ALL') rows = rows.filter(x => x.coin === coinFlt);
       if (stFlt === 'OPEN') rows = rows.filter(x => x.status === 'OPEN');
-      else if (stFlt === 'WIN') rows = rows.filter(x => ['WIN_SR', 'WIN_LOCK_2', 'EXPIRED_WIN'].includes(x.status));
+      else if (stFlt === 'WIN') rows = rows.filter(x => ['WIN_SR', 'WIN_TRAIL', 'WIN_LOCK_2', 'BREAKEVEN_0', 'EXPIRED_WIN'].includes(x.status));
       else if (stFlt === 'LOSS') rows = rows.filter(x => ['LOSS_SL_1', 'EXPIRED_LOSS'].includes(x.status));
 
       if (!rows.length) {
@@ -1167,7 +1171,9 @@
       const stBadge = {
         'OPEN': ['EM ABERTO', 'b-amber'],
         'WIN_SR': ['LUCRO ALVO S/R', 'b-long'],
+        'WIN_TRAIL': ['LUCRO TRAILING', 'b-long'],
         'WIN_LOCK_2': ['LUCRO TRAVA +2%', 'b-long'],
+        'BREAKEVEN_0': ['RISCO ZERO (BE)', 'b-cyan'],
         'EXPIRED_WIN': ['LUCRO (48H)', 'b-cyan'],
         'LOSS_SL_1': ['STOP LOSS (-1%)', 'b-short'],
         'EXPIRED_LOSS': ['PREJUÍZO (48H)', 'b-short'],

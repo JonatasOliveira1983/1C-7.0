@@ -24,9 +24,11 @@ DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "data" / "signals_aud
 # Friccao realista OKX 50x (0.10% taxa taker ida/volta + ~0.12% slippage medio = 0.22%)
 OKX_FEE_SLIP_PCT = 0.22
 STOP_LOSS_PCT = 1.00          # Stop cravado em 1.00% de preco
-LOCK_NET_TARGET_PCT = 2.00    # Lucro liquido desejado ao travar (+100% ROI @ 50x)
+BE_TRIGGER_PCT = 1.00         # Degrau 1: ao bater +1.00% (+50% ROI), trava Risco Zero
+BE_LOCK_GROSS_PCT = 0.25      # Preco de Risco Zero (+0.25% bruto cobre 0.22% taxas OKX)
+LOCK_NET_TARGET_PCT = 2.00    # Degrau 2: lucro liquido desejado ao travar (+100% ROI @ 50x)
 LOCK_GROSS_TRIGGER_PCT = 2.25 # Preco bruto na OKX para garantir +2.00% liquidos apos taxas/slippage
-TRAILING_GAP_PCT = 1.00       # Trailing apos travar +2% caso nao tenha S/R mais distante
+TRAILING_GAP_PCT = 1.00       # Trailing sempre ativo 1.00% abaixo do pico apos travar +2%
 MAX_HOLD_HOURS = 48.0         # Encerra simulacao se passar de 48h sem definir
 
 
@@ -80,6 +82,7 @@ class SignalAuditDB:
                     lock_2pct_price REAL NOT NULL,
                     target_sr REAL NOT NULL,
                     trailing_stop REAL NOT NULL,
+                    breakeven_1pct INTEGER NOT NULL DEFAULT 0,
                     locked_2pct INTEGER NOT NULL DEFAULT 0,
                     max_fav_pct REAL NOT NULL DEFAULT 0.0,
                     max_adv_pct REAL NOT NULL DEFAULT 0.0,
@@ -97,7 +100,27 @@ class SignalAuditDB:
             conn.execute("CREATE INDEX IF NOT EXISTS idx_sig_sim_status ON signal_simulations(status)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_sig_sim_coin ON signal_simulations(coin)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_sig_sim_opened ON signal_simulations(opened_at DESC)")
+            # Auto-migracao segura para bancos ja existentes sem a coluna breakeven_1pct
+            cols = {row["name"] for row in conn.execute("PRAGMA table_info(signal_simulations)").fetchall()}
+            if "breakeven_1pct" not in cols:
+                conn.execute("ALTER TABLE signal_simulations ADD COLUMN breakeven_1pct INTEGER NOT NULL DEFAULT 0")
             conn.commit()
+
+    def count_recent_opened(self, side: str, minutes: int = 15) -> int:
+        """Conta quantas simulacoes na mesma direcao foram abertas nos ultimos N minutos (anti-manada)."""
+        side_u = "LONG" if str(side).upper() == "LONG" else "SHORT"
+        now_dt = datetime.now(timezone.utc)
+        with self._lock, self._connect() as conn:
+            rows = conn.execute(
+                "SELECT opened_at FROM signal_simulations WHERE side = ? ORDER BY opened_at DESC LIMIT 20",
+                (side_u,),
+            ).fetchall()
+        cnt = 0
+        for r in rows:
+            dt = _parse_iso(r["opened_at"])
+            if dt and (now_dt - dt).total_seconds() <= minutes * 60.0:
+                cnt += 1
+        return cnt
 
     def open_simulation(
         self,
@@ -183,6 +206,7 @@ class SignalAuditDB:
                 lock_px = float(r["lock_2pct_price"])
                 target_sr = float(r["target_sr"])
                 trailing = float(r["trailing_stop"])
+                be_armed = int(r["breakeven_1pct"]) if "breakeven_1pct" in r.keys() else 0
                 locked = int(r["locked_2pct"])
                 max_fav = float(r["max_fav_pct"])
                 max_adv = float(r["max_adv_pct"])
@@ -190,8 +214,12 @@ class SignalAuditDB:
 
                 if side == "LONG":
                     gross_pct = (px - entry) / entry * 100.0
+                    be_trigger_px = entry * (1.0 + BE_TRIGGER_PCT / 100.0)
+                    be_lock_px = entry * (1.0 + BE_LOCK_GROSS_PCT / 100.0)
                 else:
                     gross_pct = (entry - px) / entry * 100.0
+                    be_trigger_px = entry * (1.0 - BE_TRIGGER_PCT / 100.0)
+                    be_lock_px = entry * (1.0 - BE_LOCK_GROSS_PCT / 100.0)
 
                 if gross_pct > max_fav:
                     max_fav = gross_pct
@@ -202,15 +230,30 @@ class SignalAuditDB:
                 close_px: Optional[float] = None
                 closed_at: Optional[str] = None
 
-                # 1. Checa disparo do Lock +2.00% liquido (+2.25% bruto)
+                # 1. Degrau 1 — Risco Zero em +1.00% (+50% ROI) -> trava stop em +0.25% bruto (cobre taxas OKX)
+                if not be_armed and not locked:
+                    hit_be = (side == "LONG" and px >= be_trigger_px) or (side == "SHORT" and px <= be_trigger_px)
+                    if hit_be:
+                        be_armed = 1
+                        trailing = max(trailing, be_lock_px) if side == "LONG" else min(trailing, be_lock_px)
+
+                # 2. Degrau 2 — Lock +2.00% liquido (+2.25% bruto)
                 if not locked:
                     hit_lock = (side == "LONG" and px >= lock_px) or (side == "SHORT" and px <= lock_px)
                     if hit_lock:
+                        be_armed = 1
                         locked = 1
-                        trailing = lock_px
+                        trailing = max(trailing, lock_px) if side == "LONG" else min(trailing, lock_px)
 
-                # 2. Se ja travou +2% liquido, atualiza trailing e checa alvo S/R
+                # 3. Se ja travou +2% liquido: SEMPRE ativa Trailing 1.00% abaixo do pico + checa alvo S/R
                 if locked:
+                    if side == "LONG":
+                        cand = entry * (1.0 + (max_fav - TRAILING_GAP_PCT) / 100.0)
+                        trailing = max(trailing, lock_px, cand)
+                    else:
+                        cand = entry * (1.0 - (max_fav - TRAILING_GAP_PCT) / 100.0)
+                        trailing = min(trailing, lock_px, cand)
+
                     has_far_sr = (
                         (side == "LONG" and target_sr > lock_px * 1.003)
                         or (side == "SHORT" and target_sr < lock_px * 0.997)
@@ -221,24 +264,25 @@ class SignalAuditDB:
                             new_status = "WIN_SR"
                             close_px = target_sr
                             closed_at = now_iso
-                    else:
-                        # Trailing 1.00% abaixo do pico, nunca menor que lock_px
-                        if side == "LONG":
-                            cand = entry * (1.0 + (max_fav - TRAILING_GAP_PCT) / 100.0)
-                            trailing = max(trailing, lock_px, cand)
-                        else:
-                            cand = entry * (1.0 - (max_fav - TRAILING_GAP_PCT) / 100.0)
-                            trailing = min(trailing, lock_px, cand)
 
-                # 3. Checa Stop Loss / Trava de Lucro (se ainda nao fechou no S/R)
+                # 4. Checa Stop Loss / Risco Zero / Trava + Trailing
                 if new_status == "OPEN":
                     hit_stop = (side == "LONG" and px <= trailing) or (side == "SHORT" and px >= trailing)
                     if hit_stop:
-                        new_status = "WIN_LOCK_2" if locked else "LOSS_SL_1"
+                        if locked:
+                            trail_above_lock = (
+                                (side == "LONG" and trailing > lock_px * 1.003)
+                                or (side == "SHORT" and trailing < lock_px * 0.997)
+                            )
+                            new_status = "WIN_TRAIL" if trail_above_lock else "WIN_LOCK_2"
+                        elif be_armed:
+                            new_status = "BREAKEVEN_0"
+                        else:
+                            new_status = "LOSS_SL_1"
                         close_px = trailing
                         closed_at = now_iso
 
-                # 4. Checa expiracao de 48h
+                # 5. Checa expiracao de 48h
                 if new_status == "OPEN":
                     opened_dt = _parse_iso(r["opened_at"])
                     if opened_dt and (now_dt - opened_dt).total_seconds() >= MAX_HOLD_HOURS * 3600.0:
@@ -255,14 +299,14 @@ class SignalAuditDB:
                 conn.execute(
                     """
                     UPDATE signal_simulations
-                    SET current_price = ?, trailing_stop = ?, locked_2pct = ?,
+                    SET current_price = ?, trailing_stop = ?, breakeven_1pct = ?, locked_2pct = ?,
                         max_fav_pct = ?, max_adv_pct = ?, status = ?,
                         close_price = ?, closed_at = ?, gross_pct = ?,
                         net_pct = ?, net_roi_50x = ?
                     WHERE id = ?
                     """,
                     (
-                        px, round(trailing, 8), locked,
+                        px, round(trailing, 8), be_armed, locked,
                         round(max_fav, 2), round(max_adv, 2), new_status,
                         close_px, closed_at, round(eval_gross, 2),
                         round(eval_net, 2), round(eval_roi_50x, 1), r["id"],
@@ -300,7 +344,7 @@ class SignalAuditDB:
         if status and status.upper() != "ALL":
             st = status.upper()
             if st == "WIN":
-                clauses.append("status IN ('WIN_SR', 'WIN_LOCK_2', 'EXPIRED_WIN')")
+                clauses.append("status IN ('WIN_SR', 'WIN_TRAIL', 'WIN_LOCK_2', 'BREAKEVEN_0', 'EXPIRED_WIN')")
             elif st == "LOSS":
                 clauses.append("status IN ('LOSS_SL_1', 'EXPIRED_LOSS')")
             else:

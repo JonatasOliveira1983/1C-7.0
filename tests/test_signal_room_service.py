@@ -164,3 +164,41 @@ def test_signal_audit_db_tracks_lock_2pct_and_stop_1pct_and_ranking(tmp_path: Pa
     assert summary["wins"] == 1
     assert summary["losses"] == 1
     assert summary["best_coin"] == "OP"
+
+
+def test_signal_audit_db_breakeven_1pct_and_always_active_trailing(tmp_path: Path):
+    db = SignalAuditDB(db_path=tmp_path / "test_be_trail.db")
+
+    # 1. Degrau 1 (Risco Zero em +1.0% -> trava +0.25%): FIL sobe +1.2% e devolve tudo -> sai no BREAKEVEN_0 (nao toma stop -1%)
+    db.open_simulation(
+        signal_key="FIL-USDT-SWAP_4H_1",
+        symbol="FIL-USDT-SWAP",
+        side="LONG",
+        entry_price=1.000,
+        target_sr=1.080,
+    )
+    db.update_open_simulations({"FIL-USDT-SWAP": 1.012})  # arma BE em 1.0025
+    opens = db.get_open_simulations()
+    assert opens[0]["breakeven_1pct"] == 1
+    db.update_open_simulations({"FIL-USDT-SWAP": 1.001})  # volta abaixo do BE -> fecha BREAKEVEN_0
+    hist_fil = db.get_history(coin="FIL")
+    assert hist_fil[0]["status"] == "BREAKEVEN_0"
+    assert hist_fil[0]["net_pct"] >= 0.0
+
+    # 2. Trailing sempre ativo apos +2.25% mesmo com target_sr longe (+10%): OP sobe +5.7% e recua 1.1% -> fecha WIN_TRAIL ~+4.48% liq!
+    db.open_simulation(
+        signal_key="OP-USDT-SWAP_4H_2",
+        symbol="OP-USDT-SWAP",
+        side="LONG",
+        entry_price=1.000,
+        target_sr=1.100,
+    )
+    db.update_open_simulations({"OP-USDT-SWAP": 1.057})  # trava +2.25% e sobe trailing para 1.047
+    db.update_open_simulations({"OP-USDT-SWAP": 1.045})  # bate trailing em 1.047
+    hist_op = db.get_history(coin="OP")
+    assert hist_op[0]["status"] == "WIN_TRAIL"
+    assert hist_op[0]["net_pct"] > 4.2  # +4.70% bruto - 0.22% taxas = +4.48% liq (+224% ROI 50x!)
+
+    # 3. Contador anti-manada (2 LONGs abertos nos ultimos 15 min)
+    assert db.count_recent_opened("LONG", minutes=15) == 2
+

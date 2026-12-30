@@ -878,6 +878,7 @@ class SignalRoomService:
                 return item, {"entry_15m_status": "SEM_DADOS_5M", "entry_15m_ready": False, "entry_15m_vol_dry": False}
 
         if candidates_15m:
+            ready_to_open: List[Tuple[Dict[str, Any], Dict[str, Any]]] = []
             with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
                 for item, info_mtf in ex.map(_check_mtf_5m, candidates_15m):
                     item["entry_15m_status"] = info_mtf["entry_15m_status"]
@@ -885,25 +886,33 @@ class SignalRoomService:
                     item["entry_15m_vol_dry"] = bool(info_mtf["entry_15m_vol_dry"])
                     if item["entry_15m_ready"]:
                         item["score"] = min(100, item["score"] + 10)
-                        # Abre simulacao automatica no SQLite para SINAL_ATIVO, SINAL_MODERADO ou ARMADO_PULLBACK com Vol >= 1.8x + BTC OK
+                        # Filtro Sweet-Spot de Volume 4H (0.80x..3.00x: corta moedas mortas <0.8x e climax >3.0x)
+                        vol_sweet_spot = 0.80 <= float(item.get("vol_ratio_3b", 0.0)) <= 3.00
                         eligible_4h = (
                             item["status"] in ("SINAL_ATIVO", "SINAL_MODERADO")
                             or (item["status"] == "ARMADO_PULLBACK" and item["vol_strong"])
                         )
-                        if eligible_4h and item["btc_aligned"] and not item["stretched"]:
-                            entry_px = float(info_mtf.get("entry_15m_price") or item["price"])
-                            sig_key = f"{item['symbol']}_{tf}_{item['fired_ts']}"
-                            signal_audit_db.open_simulation(
-                                signal_key=sig_key,
-                                symbol=item["symbol"],
-                                side=item["side"],
-                                entry_price=entry_px,
-                                target_sr=item["target_sr"],
-                                timeframe_macro=tf,
-                                entry_tf="5m(2c)",
-                                vol_ratio_4h=item["vol_ratio_3b"],
-                                notes=f"{item['status']} ({tf}) + 15m OK + 2o Candle 5m",
-                            )
+                        if eligible_4h and vol_sweet_spot and item["btc_aligned"] and not item["stretched"]:
+                            ready_to_open.append((item, info_mtf))
+
+            # Anti-Manada: ordena por score + liquidez 24h e limita a max 2 novas entradas por direcao a cada 15 min
+            ready_to_open.sort(key=lambda pair: (-pair[0]["score"], -pair[0].get("vol_usdt_24h", 0.0)))
+            for item, info_mtf in ready_to_open:
+                if signal_audit_db.count_recent_opened(item["side"], minutes=15) >= 2:
+                    continue
+                entry_px = float(info_mtf.get("entry_15m_price") or item["price"])
+                sig_key = f"{item['symbol']}_{tf}_{item['fired_ts']}"
+                signal_audit_db.open_simulation(
+                    signal_key=sig_key,
+                    symbol=item["symbol"],
+                    side=item["side"],
+                    entry_price=entry_px,
+                    target_sr=item["target_sr"],
+                    timeframe_macro=tf,
+                    entry_tf="5m(2c)",
+                    vol_ratio_4h=item["vol_ratio_3b"],
+                    notes=f"{item['status']} ({tf}) + 15m OK + 2o Candle 5m",
+                )
 
         # 6. Atualiza todas as simulacoes OPEN com os precos mais recentes da OKX
         live_prices = {sym: float(bars[-1]["close"]) for sym, bars in candles_by_sym.items() if bars}
