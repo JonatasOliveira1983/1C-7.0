@@ -587,8 +587,8 @@
 
       <div class="donut-card">
         <div class="donut-hdr">
-          <span class="donut-title">Funil (4H → 15m → 5m 2ºC)</span>
-          <span class="donut-tag">OPORTUNIDADES</span>
+          <span class="donut-title">Funil (4H → 2H → 15m → 5m)</span>
+          <span class="donut-tag">4 CAMADAS</span>
         </div>
         <div class="donut-body">
           <div class="donut-svg-wrap">
@@ -684,8 +684,8 @@
     <!-- Panel 1: Radar 66 Moedas (>= 50x) + Timing 15m -->
     <section class="table-card" id="panel-mola">
       <div class="table-head-bar">
-        <span class="table-head-title">Radar 66 Criptos &gt;= 50x — Contexto 4H + 15m Alinhado + 2º Candle 5m Rompendo o 1º</span>
-        <span class="table-head-meta">Stop cravado em 1,00% • Trava +2,25% bruto = +2,00% líquidos (+100% ROI @ 50x após taxas OKX)</span>
+        <span class="table-head-title">Radar 66 Criptos &gt;= 50x — Funil 4H → 2H (SMA 8/21) → 15m → 5m (2º Candle + Vol+)</span>
+        <span class="table-head-meta">Stop cravado em 1,00% • Risco Zero (+1%) • Trava +2,25% = +2,00% líquidos (+100% ROI @ 50x) + Trailing 1%</span>
       </div>
       <div class="table-scroll">
         <table class="sig-table">
@@ -694,7 +694,7 @@
               <th>Ativo (OKX 50x+)</th>
               <th>Direção</th>
               <th>Status 4H</th>
-              <th>Timing 15m → 5m (2ºC)</th>
+              <th>Funil 2H → 15m → 5m</th>
               <th>Preço OKX</th>
               <th>Stop Cravado (1,00%)</th>
               <th>Trava +2% Líq. (+2,25%)</th>
@@ -964,22 +964,22 @@
         <div class="dl-item"><span class="dl-left"><span class="dl-dot" style="background:#00d4ff"></span>Alinhados BTC</span><span class="dl-val">${btcAligned}/${totDir}</span></div>
       `;
 
-      // 2. Disco Funil (4H -> 15m)
+      // 2. Disco Funil (4H -> 2H SMA 8/21 -> 15m -> 5m 2oC)
       const nReady15 = radar.filter(r => r.entry_15m_ready).length;
-      const nAtivo4 = radar.filter(r => !r.entry_15m_ready && ['SINAL_ATIVO', 'SINAL_MODERADO'].includes(r.status)).length;
-      const nArmado = radar.filter(r => !r.entry_15m_ready && r.status === 'ARMADO_PULLBACK').length;
-      const nObs = Math.max(0, radar.length - nReady15 - nAtivo4 - nArmado);
+      const n2hOk = radar.filter(r => !r.entry_15m_ready && r.sma_2h_aligned).length;
+      const nArmado4h = radar.filter(r => !r.entry_15m_ready && !r.sma_2h_aligned && ['SINAL_ATIVO', 'SINAL_MODERADO', 'ARMADO_PULLBACK'].includes(r.status)).length;
+      const nObs = Math.max(0, radar.length - nReady15 - n2hOk - nArmado4h);
       document.getElementById('dc-fun-val').textContent = nReady15;
       drawDonutSvg('svg-donut-funnel', [
         { value: nReady15, color: '#00d4ff' },
-        { value: nAtivo4, color: '#10b981' },
-        { value: nArmado, color: '#e81cff' },
+        { value: n2hOk, color: '#10b981' },
+        { value: nArmado4h, color: '#e81cff' },
         { value: nObs, color: '#334155' },
       ]);
       document.getElementById('leg-donut-funnel').innerHTML = `
-        <div class="dl-item clickable" onclick="switchTab('mola'); setFilter('READY15M', null);"><span class="dl-left"><span class="dl-dot" style="background:#00d4ff"></span>Entrada 5m (2ºC) Pronta</span><span class="dl-val" style="color:#00d4ff;">${nReady15}</span></div>
-        <div class="dl-item clickable" onclick="switchTab('mola'); setFilter('HOT', null);"><span class="dl-left"><span class="dl-dot" style="background:#10b981"></span>Sinal 4H Ativo/Mod</span><span class="dl-val">${nAtivo4}</span></div>
-        <div class="dl-item clickable" onclick="switchTab('mola'); setFilter('HOT', null);"><span class="dl-left"><span class="dl-dot" style="background:#e81cff"></span>Armado Pullback</span><span class="dl-val">${nArmado}</span></div>
+        <div class="dl-item clickable" onclick="switchTab('mola'); setFilter('READY15M', null);"><span class="dl-left"><span class="dl-dot" style="background:#00d4ff"></span>5m (2ºC) Pronta</span><span class="dl-val" style="color:#00d4ff;">${nReady15}</span></div>
+        <div class="dl-item clickable" onclick="switchTab('mola'); setFilter('HOT', null);"><span class="dl-left"><span class="dl-dot" style="background:#10b981"></span>2H SMA 8/21 OK (15m/5m)</span><span class="dl-val">${n2hOk}</span></div>
+        <div class="dl-item clickable" onclick="switchTab('mola'); setFilter('HOT', null);"><span class="dl-left"><span class="dl-dot" style="background:#e81cff"></span>4H Armado (Ag. 2H)</span><span class="dl-val">${nArmado4h}</span></div>
         <div class="dl-item"><span class="dl-left"><span class="dl-dot" style="background:#475569"></span>Observação / Outros</span><span class="dl-val">${nObs}</span></div>
       `;
 
