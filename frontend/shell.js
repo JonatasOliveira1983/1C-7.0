@@ -1,5 +1,5 @@
 /* ==========================================================================
-   1CRYPTEN V241 — OBSIDIAN SPACE UNIFIED SHELL & SIDEBAR (1crypten.space)
+   1CRYPTEN V242 — OBSIDIAN SPACE UNIFIED SHELL & SIDEBAR (1crypten.space)
    Obsidian Dark Space (#05070B), Fluid Glass Header, Sliding Nav Indicator,
    Vector 1C Brand Identity & Official Wordmark. Zero Emojis.
    ========================================================================== */
@@ -146,7 +146,7 @@
         <div id="vitals-strip" style="padding: 6px 14px; display: flex; flex-direction: column; gap: 6px;">
           <div class="sh-vital-item">
             <span class="sh-vital-dot" data-vital="rayner" style="background:#60a5fa;"></span>
-            <span class="sh-vital-label">Rayner 4H (ELITE 11)</span>
+            <span class="sh-vital-label">Motor A2 (ELITE 20)</span>
             <span class="sh-vital-state">ATIVO</span>
           </div>
           <div class="sh-vital-item">
@@ -175,10 +175,10 @@
       <div class="sh-sidebar-foot">
         <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px;">
           <span>1CRYPTEN.SPACE</span>
-          <span style="color: #00d4ff; font-weight: 700;">V241 CONGELADA</span>
+          <span style="color: #00d4ff; font-weight: 700;">V242 ELITE 20</span>
         </div>
         <div style="font-family: var(--font-mono); font-size: 9px; color: var(--text-dim);">
-          Adaptive Brain • OKX ELITE 11 • 24/7
+          Adaptive A2 • OKX ELITE 20 • 24/7
         </div>
       </div>
     `;
@@ -197,7 +197,7 @@
           <a href="/" style="display: flex; align-items: center; gap: 9px; text-decoration: none;">
             <img src="/static/assets/brand/1crypten_icon.svg" alt="1C" class="sh-brand-svg" />
             <span class="wise-brand-title">1CRYPTEN</span>
-            <span class="sh-version-pill">V241</span>
+            <span class="sh-version-pill">V242</span>
           </a>
         </div>
 

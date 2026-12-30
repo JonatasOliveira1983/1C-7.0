@@ -931,12 +931,12 @@
       <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
         <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="solving" data-size="20" data-color="#60a5fa" width="20" height="20" style="width:20px;height:20px;"></canvas>
         <span style="font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.5px; color: #fff;">1CRYPTEN COCKPIT</span>
-        <span id="m2-header-badge" class="engine-pill engine-pill-m2" style="font-size: 10.5px; font-weight: 700; padding: 2px 8px;">TURTLE 40 • ELITE 11: ONLINE (2.0% RISCO)</span>
+        <span id="m2-header-badge" class="engine-pill engine-pill-m2" style="font-size: 10.5px; font-weight: 700; padding: 2px 8px;">V242 A2 • ELITE 20: ONLINE</span>
         <span id="cockpit-4h-countdown" class="badge-gold" style="font-size: 10.5px; padding: 2px 7px;">VELA 4H: --:--:--</span>
         <span id="kpi-laya-news-badge" onclick="openLayaThoughtModal()" class="badge-up" style="font-size: 10px; padding: 2px 7px; cursor: pointer;" title="Abrir Central Laya System 1 & Escudo de Notícias Cripto/Macro">LAYA NEWS: NORMAL</span>
       </div>
       <div style="display: flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); flex-wrap: wrap;">
-        <span>OKX 4H: <b id="kpi-btc-var" style="color: #fff;">ELITE 11</b></span>
+        <span>OKX 4H: <b id="kpi-btc-var" style="color: #fff;">ELITE 20</b></span>
         <span style="color: #333;">|</span>
         <span id="cockpit-clock" style="color: #aaa;">--:--:--</span>
       </div>
@@ -1320,7 +1320,7 @@
           <div class="card-lamborghini-header" style="padding-bottom: 4px; margin-bottom: 4px; flex-shrink: 0; flex-wrap: wrap; gap: 4px;">
             <div style="display: flex; align-items: center; gap: 6px;">
               <canvas aria-hidden="true" class="thinking-orb-canvas" data-state="solving" data-size="16" data-color="#60a5fa" width="16" height="16" style="width:16px;height:16px;"></canvas>
-              <span id="dual-cmd-title" class="card-title" style="color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 0.06em;">TURTLE 40 • RADAR ELITE 11</span>
+              <span id="dual-cmd-title" class="card-title" style="color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 0.06em;">V242 A2 • RADAR ELITE 20</span>
             </div>
             <div style="display: flex; align-items: center; gap: 4px;">
               <button onclick="openLayaThoughtModal()" class="btn-ghost" style="padding: 2px 8px; font-size: 9px; font-weight: 700; border-color: rgba(14, 203, 129, 0.45); color: #0ECB81; border-radius: 999px; cursor: pointer;" title="Abrir Central Laya News Sentinel">LAYA NEWS</button>
@@ -1399,7 +1399,7 @@
 
           <!-- Sub-abas 100% M2 (ELITE 11 + LAYA NEWS) -->
           <div id="laya-tabs-bar" style="display: flex; gap: 4px; margin-bottom: 6px; border-bottom: 1px solid #2B3139; padding-bottom: 4px; flex-shrink: 0; overflow-x: auto; flex-wrap: nowrap;">
-            <button id="tab-laya-rayner" onclick="switchLayaTab('rayner')" class="btn-gold" style="padding: 3px 10px; font-size: 8.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">ELITE 11 (4H)</button>
+            <button id="tab-laya-rayner" onclick="switchLayaTab('rayner')" class="btn-gold" style="padding: 3px 10px; font-size: 8.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">ELITE 20 (4H)</button>
             <button id="tab-laya-news" onclick="switchLayaTab('news')" class="btn-ghost" style="padding: 3px 10px; font-size: 8.5px; color: #0ECB81; white-space: nowrap; flex-shrink: 0;">LAYA NEWS</button>
           </div>
 
@@ -1417,7 +1417,7 @@
           <!-- Pane M2: Radar Motor #2 Rayner 4H Snowball (ELITE 11 ao vivo) -->
           <div id="pane-laya-rayner" class="laya-tab-pane" style="display: none; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; flex-shrink: 0; gap: 4px;">
-              <span style="font-size: 8px; color: #60a5fa; font-weight: 700; letter-spacing: 0.5px;">TURTLE 40 (4H) • ELITE 11:</span>
+              <span style="font-size: 8px; color: #60a5fa; font-weight: 700; letter-spacing: 0.5px;">V242 A2 (4H) • ELITE 20:</span>
               <span id="m2-rayner-subtext" style="font-size: 7.5px; color: #848E9C; font-family: var(--font-mono);">SINCRONIZANDO...</span>
               <a href="/telemetry" style="font-size: 7.5px; color: #60a5fa; text-decoration: none; font-family: var(--font-mono); font-weight: 700; border: 1px solid rgba(96,165,250,0.35); padding: 1px 5px; border-radius: 2px;">RAIO-X 11 -></a>
             </div>
@@ -4342,7 +4342,7 @@
         if (m2Hdr) {
           const engTag = (d.active_engine === "RAYNER_4H") ? "RAYNER 4H (BEAR)" : "TURTLE 40 (BULL)";
           const profTag = String(d.auto_profile || "AUTO_MODERADO").replace("_", " ");
-          m2Hdr.textContent = `V241 ${engTag} • ${profTag} (${lev}X)`;
+          m2Hdr.textContent = `V242 ${engTag} • ${profTag} (${lev}X)`;
         }
 
         const kpiM2Slots = document.getElementById("kpi-m2-slots");
@@ -4380,9 +4380,9 @@
           if (closest) {
             const cSym = String(closest.symbol || "").replace("-USDT-SWAP", "");
             const cSide = closest.trend === "BULL" ? "LONG <=30" : "SHORT >=70";
-            m2IntTxt.textContent = `ELITE 11 (${radar.length}) • ${riskUsed}/${riskMax} RISCO • PRÓXIMO: ${cSym} RSI ${Number(closest.rsi10).toFixed(1)} (${cSide})`;
+            m2IntTxt.textContent = `ELITE 20 (${radar.length}) • ${riskUsed}/${riskMax} RISCO • PRÓXIMO: ${cSym} RSI ${Number(closest.rsi10).toFixed(1)} (${cSide})`;
           } else {
-            m2IntTxt.textContent = `ELITE 11 ATIVO • ${riskUsed}/${riskMax} RISCO • AGUARDANDO FECHAMENTO 4H`;
+            m2IntTxt.textContent = `ELITE 20 ATIVO • ${riskUsed}/${riskMax} RISCO • AGUARDANDO FECHAMENTO 4H`;
           }
         }
         const m2MetaTxt = document.getElementById("custody-m2-meta-txt");

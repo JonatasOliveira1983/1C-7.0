@@ -39,6 +39,15 @@ ELITE_11_LIST = [
     "ARB-USDT-SWAP",
     "SUI-USDT-SWAP",
     "LTC-USDT-SWAP",
+    "HYPE-USDT-SWAP",
+    "STRK-USDT-SWAP",
+    "ENA-USDT-SWAP",
+    "FIL-USDT-SWAP",
+    "ONDO-USDT-SWAP",
+    "PEPE-USDT-SWAP",
+    "ZEC-USDT-SWAP",
+    "WLD-USDT-SWAP",
+    "UNI-USDT-SWAP",
 ]
 
 

@@ -26,7 +26,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from backend.services.rayner_4h_snowball_engine import (
-    ELITE_11_UNIVERSE,
+    ELITE_20_UNIVERSE,
     Rayner4HPaperRunner,
     Rayner4HSnowballConfig,
 )
@@ -51,7 +51,7 @@ def _http_get_json(url: str, timeout: int = 12) -> dict:
 
 
 def fetch_okx_4h_240_and_tickers(
-    symbols: Tuple[str, ...] = ELITE_11_UNIVERSE,
+    symbols: Tuple[str, ...] = ELITE_20_UNIVERSE,
 ) -> Tuple[Dict[str, List[Dict[str, float]]], Dict[str, float]]:
     """Coleta 240 velas 4H (3 páginas de 100) + Mark Prices ao vivo na OKX."""
     candles_map: Dict[str, List[Dict[str, float]]] = {}

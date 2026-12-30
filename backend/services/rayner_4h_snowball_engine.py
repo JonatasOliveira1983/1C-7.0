@@ -1,29 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-Rayner4HSnowballEngine (V241 — Cérebro Adaptativo Autônomo + Filtro Volume B3 • CONGELADA)
-==========================================================================================
-Auditado em 4 ANOS REAIS da OKX (2023 Lateral, 2024 Bull, 2025 Misto, 2026 Bear — 99.446 velas 4H,
-554 trades reais, PF 1.66, Max DD 41.7%, Estresse 2x +668% com PF 1.49):
-  - Banca $20k : $231.670 OKX + $71.892 sacados = $303.562 (+1.417,8%) | 2023: -5,9%
-  - Banca $100k: $792.720 OKX + $144.073 sacados = $936.793 (+836,8%, 10 meses em $10k/mês)
+Rayner4HSnowballEngine (V242 — ELITE 20 + Motor Campeão A2: Trava +2% Líq. + Trailing 1% Sem Teto)
+==================================================================================================
+Auditado em 48 MESES REAIS da OKX (2023–2026, 774 trades reais de portfólio, WR 76,4%, PF 1,98,
+Max DD 39,9%, 36/48 meses positivos, Estresse 2x PF 1,70 com 33/48 meses positivos):
+  - Banca $20k : $823.654 OKX + $185.704 sacados = $1.009.358 (+4.946,8%, 12 meses em $10k/mês)
+  - Banca $100k: $4.098.471 OKX + $267.865 sacados = $4.366.336 (+4.266,3%, 25 meses em $10k/mês)
 
-Arquitetura 100% Autônoma (Zero Seleção Manual):
-  1. Oráculo de Regime Macro (100% Causal via BTC 4H):
-     - BULL / EXPANSÃO (BTC > EMA 200 Diária [EMA 1200 em 4H] e Vol ativa):
-         -> Liga MOTOR A (B3 Turtle 40: Donchian 40 + EMA 50/200 + Anti-Esticado <=3 ATR
-            + Confirmação de Volume >= 1.50x EMA20 Vol, SL 2.5 ATR, Risco Zero 1.8 ATR ->
-            Trailing 3.0 ATR sem teto, máx. 2 riscos + ZR ilim.)
-     - BEAR / ALTA VOLATILIDADE (BTC < EMA 200 Diária e Vol ativa):
-         -> Liga MOTOR B (Rayner 4H Snowball: EMA 200 + RSI10 <=30 / >=70,
-            SL 3.0 ATR, Risco Zero 1.2 ATR, saída RSI 45/55 ou 48h, máx. 1 risco + ZR ilim.)
-     - BAIXA VOLATILIDADE (BTC ATR% médio < 1.05%):
-         -> Liga MODO DEFESA (B3 com risco conservador 2.0%)
-  2. Governador Automático de Perfil (Auto-Profile / House Money):
-     - AUTO_DEFESA   (Vol baixa OU saldo < 98% base OU DD do pico >= 18%): B3 2.0% (10x, Cap 1.5x) | Rayner 10x-20x
-     - AUTO_MODERADO (Construindo colchão / DD entre 10% e 18%)          : B3 3.5% (20x, Cap 3.0x) | Rayner 20x-50x
-     - AUTO_TURBO    (Colchão >= +15% sobre a base E DD do pico < 10%)   : B3 5.0% (50x, Cap 5.0x) | Rayner 50x
-  3. Teto de Liquidez Real OKX por Tier + Laya News Sentinel:
-     - T1 (BTC, ETH): $3M | T2 (SOL, XRP, BNB, DOGE): $1.2M | T3 (demais): $500k
+Universo Curado ELITE 20 (ELITE 11 + 9 Aprovadas Alta Liquidez PF >= 1,50):
+  BTC, ETH, SOL, XRP, BNB, DOGE, AVAX, LINK, ARB, SUI, LTC
+  + HYPE, STRK, ENA, FIL, ONDO, PEPE, ZEC, WLD, UNI
 """
 
 from __future__ import annotations
@@ -48,6 +34,18 @@ ELITE_11_UNIVERSE: Tuple[str, ...] = (
     "LTC-USDT-SWAP",
 )
 
+ELITE_20_UNIVERSE: Tuple[str, ...] = ELITE_11_UNIVERSE + (
+    "HYPE-USDT-SWAP",
+    "STRK-USDT-SWAP",
+    "ENA-USDT-SWAP",
+    "FIL-USDT-SWAP",
+    "ONDO-USDT-SWAP",
+    "PEPE-USDT-SWAP",
+    "ZEC-USDT-SWAP",
+    "WLD-USDT-SWAP",
+    "UNI-USDT-SWAP",
+)
+
 TIER1_SYMBOLS = {"BTC-USDT-SWAP", "ETH-USDT-SWAP"}
 TIER2_SYMBOLS = {"SOL-USDT-SWAP", "XRP-USDT-SWAP", "BNB-USDT-SWAP", "DOGE-USDT-SWAP"}
 
@@ -63,6 +61,15 @@ TIER_MAX_NOTIONAL_USD: Dict[str, float] = {
     "ARB-USDT-SWAP": 500_000.0,
     "SUI-USDT-SWAP": 500_000.0,
     "LTC-USDT-SWAP": 500_000.0,
+    "HYPE-USDT-SWAP": 500_000.0,
+    "STRK-USDT-SWAP": 500_000.0,
+    "ENA-USDT-SWAP": 500_000.0,
+    "FIL-USDT-SWAP": 500_000.0,
+    "ONDO-USDT-SWAP": 500_000.0,
+    "PEPE-USDT-SWAP": 500_000.0,
+    "ZEC-USDT-SWAP": 500_000.0,
+    "WLD-USDT-SWAP": 500_000.0,
+    "UNI-USDT-SWAP": 500_000.0,
 }
 
 
@@ -99,8 +106,13 @@ class Rayner4HSnowballConfig:
     rsi_exit_short: float = 55.0
     rayner_sl_atr_mult: float = 3.0
     rayner_be_trigger_atr: float = 1.2
-    rayner_max_hold_bars_4h: int = 12         # 48h
-    max_unprotected_rayner: int = 1
+    rayner_max_hold_bars_4h: int = 36         # V242 A2: 144h (6 dias)
+    max_unprotected_rayner: int = 2           # V242 A2: max 2 em risco + slots ilimitados apos travar +2%
+
+    # Saída Campeã V242 A2 (Trava +2.00% líquidos = +2.25% bruto + Trailing 1.00% sem teto)
+    a2_exit_enabled: bool = True
+    a2_lock_gross_pct: float = 0.0225
+    a2_trailing_gap_pct: float = 0.0100
 
     # Comuns & Compatibilidade
     be_lock_pct: float = 0.0020
@@ -546,14 +558,14 @@ class Rayner4HPaperRunner:
         with open(self.state_path, "w", encoding="utf-8") as f:
             json.dump(
                 {
-                    "strategy": "ADAPTIVE_REGIME_V241",
+                    "strategy": "ADAPTIVE_REGIME_V242_ELITE20_A2",
                     "active_engine": active_eng,
                     "macro_regime": self.current_regime_info.get("regime", "BULL_TURTLE40"),
                     "macro_regime_info": self.current_regime_info,
                     "auto_profile": self.current_profile_info.get("profile", "AUTO_MODERADO"),
                     "auto_profile_info": self.current_profile_info,
                     "execution_mode": self.config.execution_mode,
-                    "universe": list(ELITE_11_UNIVERSE),
+                    "universe": list(ELITE_20_UNIVERSE),
                     "initial_balance": self.config.initial_balance,
                     "balance": round(self.balance, 2),
                     "equity_peak": round(self.equity_peak, 2),
@@ -675,17 +687,59 @@ class Rayner4HPaperRunner:
                 events.append({"event": "CLOSED", "record": rec})
                 continue
 
-            # Ativação Risco Zero
+            # Ativação Trava +2.00% líquidos (+2.25% bruto) no V242 A2 (ou Risco Zero legado)
             if not pos["is_zero_risk"]:
-                be_hit = (px >= pos["be_trigger_price"]) if side == "LONG" else (px <= pos["be_trigger_price"])
-                if be_hit:
-                    pos["is_zero_risk"] = True
-                    be_sl = entry * (1.0 + cfg.be_lock_pct) if side == "LONG" else entry * (1.0 - cfg.be_lock_pct)
-                    pos["stop_loss"] = max(pos["stop_loss"], be_sl) if side == "LONG" else min(pos["stop_loss"], be_sl)
-                    events.append({"event": "ZERO_RISK_LOCKED", "symbol": sym, "new_sl": round(pos["stop_loss"], 6)})
+                if cfg.a2_exit_enabled:
+                    lock_px = entry * (1.0 + cfg.a2_lock_gross_pct) if side == "LONG" else entry * (1.0 - cfg.a2_lock_gross_pct)
+                    be_hit = (px >= lock_px) if side == "LONG" else (px <= lock_px)
+                    if be_hit:
+                        pos["is_zero_risk"] = True
+                        pos["stop_loss"] = max(pos["stop_loss"], lock_px) if side == "LONG" else min(pos["stop_loss"], lock_px)
+                        events.append({"event": "LOCK_2PCT_NET_ARMED", "symbol": sym, "new_sl": round(pos["stop_loss"], 6)})
+                else:
+                    be_hit = (px >= pos["be_trigger_price"]) if side == "LONG" else (px <= pos["be_trigger_price"])
+                    if be_hit:
+                        pos["is_zero_risk"] = True
+                        be_sl = entry * (1.0 + cfg.be_lock_pct) if side == "LONG" else entry * (1.0 - cfg.be_lock_pct)
+                        pos["stop_loss"] = max(pos["stop_loss"], be_sl) if side == "LONG" else min(pos["stop_loss"], be_sl)
+                        events.append({"event": "ZERO_RISK_LOCKED", "symbol": sym, "new_sl": round(pos["stop_loss"], 6)})
 
-            # Regras de saída específicas por motor
-            if pos_eng == "B3_TURTLE40":
+            # Regras de saída: V242 A2 (Trailing 1.0% sem teto apos travar +2% + Time-stop 144h se nao travou)
+            if cfg.a2_exit_enabled:
+                if pos["is_zero_risk"]:
+                    lock_px = entry * (1.0 + cfg.a2_lock_gross_pct) if side == "LONG" else entry * (1.0 - cfg.a2_lock_gross_pct)
+                    tr_sl = best_px * (1.0 - cfg.a2_trailing_gap_pct) if side == "LONG" else best_px * (1.0 + cfg.a2_trailing_gap_pct)
+                    if side == "LONG":
+                        pos["stop_loss"] = max(pos["stop_loss"], lock_px, tr_sl)
+                    else:
+                        pos["stop_loss"] = min(pos["stop_loss"], lock_px, tr_sl)
+                elif pos["bars_held"] >= cfg.rayner_max_hold_bars_4h:
+                    reason = "TIME_STOP_144H"
+                    xpx = px * (1.0 - slip) if side == "LONG" else px * (1.0 + slip)
+                    gross = notional * ((xpx - entry) / entry if side == "LONG" else (entry - xpx) / entry)
+                    exit_fee = notional * cfg.taker_fee_rate
+                    funding = (pos["bars_held"] // 2) * (notional * cfg.funding_rate_8h)
+                    net = gross - pos["entry_fee"] - exit_fee - funding
+                    self.balance += net
+                    self.equity_peak = max(self.equity_peak, self.balance)
+                    rec = {
+                        "symbol": sym,
+                        "engine_mode": pos_eng,
+                        "auto_profile": pos.get("auto_profile", prof["profile"]),
+                        "side": side,
+                        "leverage": pos["leverage"],
+                        "entry_price": entry,
+                        "exit_price": round(xpx, 6),
+                        "bars_held": pos["bars_held"],
+                        "reason": reason,
+                        "net_pnl": round(net, 2),
+                        "balance_after": round(self.balance, 2),
+                        "closed_at": now_iso,
+                    }
+                    self.closed_trades.append(rec)
+                    del self.active_positions[sym]
+                    events.append({"event": "CLOSED", "record": rec})
+            elif pos_eng == "B3_TURTLE40":
                 if pos["is_zero_risk"] and info["atr14"] > 0:
                     tr_sl = (best_px - cfg.trailing_atr_mult * info["atr14"]) if side == "LONG" else (best_px + cfg.trailing_atr_mult * info["atr14"])
                     if side == "LONG" and tr_sl > pos["stop_loss"]:

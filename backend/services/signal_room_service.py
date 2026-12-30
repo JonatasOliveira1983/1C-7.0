@@ -26,6 +26,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 try:
     from backend.services.rayner_4h_snowball_engine import (
         ELITE_11_UNIVERSE,
+        ELITE_20_UNIVERSE,
         Rayner4HSnowballConfig,
         Rayner4HSnowballEngine,
         compute_atr,
@@ -41,6 +42,7 @@ try:
 except ImportError:
     from services.rayner_4h_snowball_engine import (
         ELITE_11_UNIVERSE,
+        ELITE_20_UNIVERSE,
         Rayner4HSnowballConfig,
         Rayner4HSnowballEngine,
         compute_atr,
@@ -805,8 +807,8 @@ class SignalRoomService:
         meta_by_sym = {u["symbol"]: u for u in universe}
         symbols = [u["symbol"] for u in universe]
 
-        # Garante ELITE 11 sempre presente
-        for s in ELITE_11_UNIVERSE:
+        # Garante ELITE 20 sempre presente
+        for s in ELITE_20_UNIVERSE:
             if s not in meta_by_sym:
                 symbols.append(s)
                 meta_by_sym[s] = {"symbol": s, "coin": s.replace("-USDT-SWAP", ""), "max_lever": 50, "vol_usdt_24h": 0.0}
@@ -827,10 +829,10 @@ class SignalRoomService:
             for sym, bars in ex.map(_fetch_one, symbols):
                 if bars:
                     candles_by_sym[sym] = bars
-                    if tf == "4H" and sym in ELITE_11_UNIVERSE:
+                    if tf == "4H" and sym in ELITE_20_UNIVERSE:
                         candles_4h_v241[sym] = bars
 
-        # Se aba for 1H, puxa 4H da ELITE 11 para os Sinais Oficiais V241
+        # Se aba for 1H, puxa 4H da ELITE 20 para os Sinais Oficiais V242
         if tf != "4H":
             def _fetch_4h(sym: str) -> Tuple[str, List[Dict[str, float]]]:
                 try:
@@ -838,7 +840,7 @@ class SignalRoomService:
                 except Exception:
                     return sym, []
             with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
-                for sym, bars4 in ex.map(_fetch_4h, ELITE_11_UNIVERSE):
+                for sym, bars4 in ex.map(_fetch_4h, ELITE_20_UNIVERSE):
                     if bars4:
                         candles_4h_v241[sym] = bars4
 
@@ -854,11 +856,11 @@ class SignalRoomService:
             elif b_cl[-1] < b_s21 and b_st[-1] == -1:
                 btc_dir = -1
 
-        # 3. Aba V241 (ELITE 11 • 4H)
+        # 3. Aba V242 Oficial (ELITE 20 • 4H)
         regime_info = resolve_macro_regime(candles_4h_v241.get("BTC-USDT-SWAP"), self._v241_cfg)
         active_engine = regime_info["active_engine"]
         v241_items: List[Dict[str, Any]] = []
-        for sym in ELITE_11_UNIVERSE:
+        for sym in ELITE_20_UNIVERSE:
             bars4 = candles_4h_v241.get(sym)
             if not bars4:
                 continue
@@ -945,7 +947,7 @@ class SignalRoomService:
             item_a2 = {
                 "symbol": sym,
                 "coin": sym.replace("-USDT-SWAP", ""),
-                "is_elite11": sym in ELITE_11_UNIVERSE,
+                "is_elite11": sym in ELITE_20_UNIVERSE,
                 "max_lever": int(meta.get("max_lever", 50)),
                 "vol_usdt_24h": round(float(meta.get("vol_usdt_24h", 0.0)), 0),
                 "timeframe": tf,

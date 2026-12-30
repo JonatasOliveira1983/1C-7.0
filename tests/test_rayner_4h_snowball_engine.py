@@ -13,6 +13,7 @@ import pytest
 
 from backend.services.rayner_4h_snowball_engine import (
     ELITE_11_UNIVERSE,
+    ELITE_20_UNIVERSE,
     Rayner4HPaperRunner,
     Rayner4HSnowballConfig,
     Rayner4HSnowballEngine,
@@ -151,7 +152,7 @@ class TestV240DualEngineSignalsAndRunner:
         assert res_bull["auto_profile"] == "AUTO_MODERADO"
         assert len(r_bull.active_positions) == 2
 
-        # 2. Cenário BEAR -> Runner alterna automaticamente para RAYNER_4H (máx. 1 risco)
+        # 2. Cenário BEAR -> Runner alterna automaticamente para RAYNER_4H (V242 A2: máx. 2 riscos)
         r_bear = Rayner4HPaperRunner(config=cfg, state_path=str(tmp_path / "bear.json"))
         candles_bear = {
             "BTC-USDT-SWAP": _make_bear_rayner_bounce(),
@@ -159,10 +160,30 @@ class TestV240DualEngineSignalsAndRunner:
         }
         res_bear = r_bear.step_live(candles_bear, now_iso="2026-12-27T12:00:00Z")
         assert res_bear["active_engine"] == "RAYNER_4H"
-        assert len(r_bear.active_positions) == 1
+        assert len(r_bear.active_positions) == 2
         opened = next(iter(r_bear.active_positions.values()))
         assert opened["engine_mode"] == "RAYNER_4H"
         assert opened["side"] == "SHORT"
+
+    def test_v242_elite20_universe_and_a2_lock2_trailing_exit(self, tmp_path):
+        assert len(ELITE_20_UNIVERSE) == 20
+        assert "HYPE-USDT-SWAP" in ELITE_20_UNIVERSE
+        assert "UNI-USDT-SWAP" in ELITE_20_UNIVERSE
+        assert "ADA-USDT-SWAP" not in ELITE_20_UNIVERSE
+        assert "TAO-USDT-SWAP" not in ELITE_20_UNIVERSE
+
+        cfg = Rayner4HSnowballConfig(initial_balance=20_000.0)
+        runner = Rayner4HPaperRunner(config=cfg, state_path=str(tmp_path / "v242.json"))
+        candles = {"BTC-USDT-SWAP": _make_bull_breakout_40()}
+        runner.step_live(candles, now_iso="2026-12-30T12:00:00Z")
+        assert "BTC-USDT-SWAP" in runner.active_positions
+        entry = runner.active_positions["BTC-USDT-SWAP"]["entry_price"]
+
+        # Preco sobe +5.0% -> arma Lock +2.25% e puxa trailing 1.0% abaixo do topo (+4.0%)
+        runner.step_live(candles, live_prices={"BTC-USDT-SWAP": entry * 1.050}, now_iso="2026-12-30T16:00:00Z")
+        pos = runner.active_positions["BTC-USDT-SWAP"]
+        assert pos["is_zero_risk"] is True
+        assert pos["stop_loss"] > entry * 1.035
 
     def test_tier_caps_and_news_pause(self, tmp_path):
         cfg = Rayner4HSnowballConfig(initial_balance=20_000.0)
