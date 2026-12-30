@@ -813,17 +813,17 @@ class SignalRoomService:
 
         candles_by_sym: Dict[str, List[Dict[str, float]]] = {}
         candles_4h_v241: Dict[str, List[Dict[str, float]]] = {}
-        limit_tf = 100 if tf == "1H" else 120
+        # A2 precisa de 220 velas 4H para EMA 200 + Donchian 40 + RSI 10 + ATR 14
+        limit_tf = 100 if tf == "1H" else 220
 
         def _fetch_one(sym: str) -> Tuple[str, List[Dict[str, float]]]:
             try:
-                lim = 220 if (tf == "4H" and sym in ELITE_11_UNIVERSE) else limit_tf
-                return sym, _fetch_okx_candles_sync(sym, bar=tf, limit=lim)
+                return sym, _fetch_okx_candles_sync(sym, bar=tf, limit=limit_tf)
             except Exception as exc:
                 logger.debug(f"[SIGNALS] skip {sym} ({tf}): {exc}")
                 return sym, []
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
             for sym, bars in ex.map(_fetch_one, symbols):
                 if bars:
                     candles_by_sym[sym] = bars
@@ -883,87 +883,125 @@ class SignalRoomService:
             })
         v241_items.sort(key=lambda x: (not x["signal_active"], x["dist_breakout_pct"]))
 
-        # 4. Radar Mola (66 Criptos >= 50x)
+        # 4. Motor Campeao A2 (V241 Expandido nas 66 Criptos >= 50x: B3 Turtle 40 no Bull + Rayner 4H no Bear
+        #    com Stop Estrutural ATR + Trava +2.00% liquidos (+2.25% bruto) + Trailing 1.0% sem teto)
         mola_items: List[Dict[str, Any]] = []
         recent_history: List[Dict[str, Any]] = []
-        candidates_15m: List[Dict[str, Any]] = []
+        a2_ready_to_open: List[Dict[str, Any]] = []
 
         for sym in symbols:
             bars = candles_by_sym.get(sym)
-            if not bars:
+            if not bars or len(bars) < 60:
                 continue
             meta = meta_by_sym.get(sym, {})
-            res = analyze_mola_pos_pullback(
-                sym, bars, btc_dir=btc_dir, timeframe=tf,
-                max_lever=int(meta.get("max_lever", 50)),
-                vol_usdt_24h=float(meta.get("vol_usdt_24h", 0.0)),
+            info = self._v241_eng.inspect_symbol(sym, bars)
+            if not info:
+                continue
+            sig_a2 = self._v241_eng.detect_signal(sym, bars, active_engine=active_engine)
+
+            price = float(info["close"])
+            atr14 = compute_atr(bars[-20:], 14)
+            res48 = max(float(b["high"]) for b in bars[-49:-1])
+            sup48 = min(float(b["low"]) for b in bars[-49:-1])
+            side_a2 = sig_a2["side"] if sig_a2 else (info["trend"] if info["trend"] in ("LONG", "SHORT") else ("LONG" if btc_dir >= 0 else "SHORT"))
+
+            sl_mult = 2.5 if active_engine == "B3_TURTLE_40" else 3.0
+            if sig_a2 and sig_a2.get("stop_loss"):
+                stop_atr = round(float(sig_a2["stop_loss"]), 6)
+            else:
+                stop_atr = round((price - sl_mult * atr14) if side_a2 == "LONG" else (price + sl_mult * atr14), 6)
+            stop_dist_pct = round(abs(price - stop_atr) / max(price, 1e-9) * 100.0, 2)
+
+            if side_a2 == "LONG":
+                lock_2pct_net = round(price * (1.0 + LOCK_GROSS_TRIGGER_PCT / 100.0), 6)
+                target_px = res48
+            else:
+                lock_2pct_net = round(price * (1.0 - LOCK_GROSS_TRIGGER_PCT / 100.0), 6)
+                target_px = sup48
+            spread_pct = round(abs(target_px - price) / max(price, 1e-9) * 100.0, 2)
+
+            rsi10 = round(float(info.get("rsi10", 50.0)), 1)
+            dist_brk = round(float(info.get("dist_breakout_pct", 99.0)), 2)
+            vol_ratio = round(float(info.get("vol_ratio", 1.0)), 2)
+            vol_ok = bool(info.get("vol_ok", False))
+
+            # Classificacao A2 de proximidade
+            if sig_a2 is not None:
+                status_a2 = "SINAL_A2_ATIVO"
+                stage_lbl = f"GATILHO {active_engine}"
+                score_a2 = 98
+            elif (
+                (active_engine == "RAYNER_4H" and ((side_a2 == "LONG" and rsi10 <= 36.0) or (side_a2 == "SHORT" and rsi10 >= 64.0)))
+                or (active_engine == "B3_TURTLE_40" and dist_brk <= 2.5)
+            ):
+                status_a2 = "PROXIMO_GATILHO"
+                stage_lbl = f"RSI {rsi10} (PERTO)" if active_engine == "RAYNER_4H" else f"A {dist_brk}% DO ROMP."
+                score_a2 = 75
+            else:
+                status_a2 = "MONITORANDO"
+                stage_lbl = f"RSI {rsi10}" if active_engine == "RAYNER_4H" else f"DIST {dist_brk}%"
+                score_a2 = 30
+
+            item_a2 = {
+                "symbol": sym,
+                "coin": sym.replace("-USDT-SWAP", ""),
+                "is_elite11": sym in ELITE_11_UNIVERSE,
+                "max_lever": int(meta.get("max_lever", 50)),
+                "vol_usdt_24h": round(float(meta.get("vol_usdt_24h", 0.0)), 0),
+                "timeframe": tf,
+                "engine": active_engine,
+                "side": side_a2,
+                "status": status_a2,
+                "score": score_a2,
+                "price": price,
+                "rsi10": rsi10,
+                "dist_breakout_pct": dist_brk,
+                "stop_loss": stop_atr,
+                "stop_1pct": stop_atr,  # compatibilidade de campo (agora Stop Estrutural ATR)
+                "stop_dist_pct": stop_dist_pct,
+                "lock_2pct_net": lock_2pct_net,
+                "fee_slip_pct": OKX_FEE_SLIP_PCT,
+                "target_sr": round(target_px, 6),
+                "spread_pct": spread_pct,
+                "vol_ratio": vol_ratio,
+                "vol_ratio_3b": vol_ratio,
+                "vol_strong": vol_ok,
+                "btc_aligned": True if active_engine != "DEFESA_BAIXA_VOL" else False,
+                "entry_15m_status": stage_lbl,
+                "entry_15m_ready": sig_a2 is not None,
+                "sma_2h_aligned": status_a2 in ("SINAL_A2_ATIVO", "PROXIMO_GATILHO"),
+                "fired_ts": int(bars[-1]["ts"]),
+                "ts": int(bars[-1]["ts"]),
+            }
+            mola_items.append(item_a2)
+            if sig_a2 is not None and active_engine != "DEFESA_BAIXA_VOL":
+                a2_ready_to_open.append(item_a2)
+
+        # Abre simulacoes automaticas A2 (max 3 por direcao em 15 min, priorizando maior liquidez 24h)
+        a2_ready_to_open.sort(key=lambda x: (-x.get("vol_usdt_24h", 0.0)))
+        for item in a2_ready_to_open:
+            if signal_audit_db.count_recent_opened(item["side"], minutes=15) >= 3:
+                continue
+            sig_key = f"A2_{item['symbol']}_{tf}_{item['fired_ts']}"
+            signal_audit_db.open_simulation(
+                signal_key=sig_key,
+                symbol=item["symbol"],
+                side=item["side"],
+                entry_price=item["price"],
+                target_sr=item["target_sr"],
+                timeframe_macro=tf,
+                entry_tf="A2-4H",
+                vol_ratio_4h=item["vol_ratio"],
+                notes=f"A2 {item['engine']} ({tf}) | Stop ATR ({item['stop_dist_pct']}%) | Lock +2% + Trail 1%",
+                stop_loss_override=item["stop_loss"],
             )
-            if res:
-                recent_history.extend(res.pop("recent_alerts", []))
-                mola_items.append(res)
-                # Avalia 15m nos candidatos quentes alinhados ao BTC
-                if res["btc_aligned"] and res["status"] in ("SINAL_ATIVO", "SINAL_MODERADO", "ARMADO_PULLBACK"):
-                    candidates_15m.append(res)
 
-        # 5. Refinamento Sniper Tripla Confluencia (15m alinhado + 2o candle 5m rompendo o 1o)
-        candidates_15m.sort(key=lambda x: (-x["score"], -x["vol_ratio_3b"]))
-        candidates_15m = candidates_15m[:25]
-
-        def _check_mtf_5m(item: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
-            try:
-                bars2h = _fetch_okx_candles_sync(item["symbol"], bar="2H", limit=30)
-                bars5 = _fetch_okx_candles_sync(item["symbol"], bar="5m", limit=100)
-                bars15 = _aggregate_5m_to_15m(bars5)
-                direction = 1 if item["side"] == "LONG" else -1
-                return item, analyze_entry_15m_5m_2nd(bars15, bars5, direction, candles_2h=bars2h)
-            except Exception:
-                return item, {"entry_15m_status": "SEM_DADOS_5M", "entry_15m_ready": False, "entry_15m_vol_dry": False, "sma_2h_aligned": False}
-
-        if candidates_15m:
-            ready_to_open: List[Tuple[Dict[str, Any], Dict[str, Any]]] = []
-            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
-                for item, info_mtf in ex.map(_check_mtf_5m, candidates_15m):
-                    item["entry_15m_status"] = info_mtf["entry_15m_status"]
-                    item["entry_15m_ready"] = bool(info_mtf["entry_15m_ready"])
-                    item["entry_15m_vol_dry"] = bool(info_mtf["entry_15m_vol_dry"])
-                    item["sma_2h_aligned"] = bool(info_mtf.get("sma_2h_aligned", False))
-                    if item["entry_15m_ready"]:
-                        item["score"] = min(100, item["score"] + 10)
-                        # Filtro Sweet-Spot de Volume 4H (0.80x..3.00x: corta moedas mortas <0.8x e climax >3.0x)
-                        vol_sweet_spot = 0.80 <= float(item.get("vol_ratio_3b", 0.0)) <= 3.00
-                        eligible_4h = (
-                            item["status"] in ("SINAL_ATIVO", "SINAL_MODERADO")
-                            or (item["status"] == "ARMADO_PULLBACK" and item["vol_strong"])
-                        )
-                        if eligible_4h and vol_sweet_spot and item["btc_aligned"] and item["sma_2h_aligned"] and not item["stretched"]:
-                            ready_to_open.append((item, info_mtf))
-
-            # Anti-Manada: ordena por score + liquidez 24h e limita a max 2 novas entradas por direcao a cada 15 min
-            ready_to_open.sort(key=lambda pair: (-pair[0]["score"], -pair[0].get("vol_usdt_24h", 0.0)))
-            for item, info_mtf in ready_to_open:
-                if signal_audit_db.count_recent_opened(item["side"], minutes=15) >= 2:
-                    continue
-                entry_px = float(info_mtf.get("entry_15m_price") or item["price"])
-                sig_key = f"{item['symbol']}_{tf}_{item['fired_ts']}"
-                signal_audit_db.open_simulation(
-                    signal_key=sig_key,
-                    symbol=item["symbol"],
-                    side=item["side"],
-                    entry_price=entry_px,
-                    target_sr=item["target_sr"],
-                    timeframe_macro=tf,
-                    entry_tf="2H→5m(2c)",
-                    vol_ratio_4h=item["vol_ratio_3b"],
-                    notes=f"{item['status']} ({tf}) + 2H SMA8/21 + 15m + 5m(2c) Vol+",
-                )
-
-        # 6. Atualiza todas as simulacoes OPEN com os precos mais recentes da OKX
+        # 5. Atualiza todas as simulacoes OPEN com os precos mais recentes da OKX
         live_prices = {sym: float(bars[-1]["close"]) for sym, bars in candles_by_sym.items() if bars}
         signal_audit_db.update_open_simulations(live_prices)
 
-        # Ordena: Entrada 15m Pronta primeiro -> Score -> Volume
-        mola_items.sort(key=lambda x: (not x["entry_15m_ready"], -x["score"], -x["vol_ratio_3b"]))
-        recent_history.sort(key=lambda x: -x["ts"])
+        # Ordena: Sinal A2 Ativo primeiro -> Proximo do Gatilho -> Liquidez 24h
+        mola_items.sort(key=lambda x: (not x["entry_15m_ready"], -x["score"], -x["vol_usdt_24h"]))
 
         return {
             "updated_at": datetime.now(timezone.utc).isoformat(),
@@ -972,8 +1010,8 @@ class SignalRoomService:
             "btc_beacon": "BULL" if btc_dir == 1 else ("BEAR" if btc_dir == -1 else "NEUTRO"),
             "v241_regime": regime_info,
             "v241_active_count": sum(1 for x in v241_items if x["signal_active"]),
-            "mola_active_count": sum(1 for x in mola_items if x["status"] == "SINAL_ATIVO"),
-            "mola_armed_count": sum(1 for x in mola_items if x["status"] in ("SINAL_MODERADO", "ARMADO_PULLBACK")),
+            "mola_active_count": sum(1 for x in mola_items if x["status"] == "SINAL_A2_ATIVO"),
+            "mola_armed_count": sum(1 for x in mola_items if x["status"] == "PROXIMO_GATILHO"),
             "entry_15m_ready_count": sum(1 for x in mola_items if x["entry_15m_ready"]),
             "v241_signals": v241_items,
             "mola_radar": mola_items,

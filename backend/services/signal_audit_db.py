@@ -21,15 +21,16 @@ logger = logging.getLogger("1CRYPTEN-SIGNALS-DB")
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "data" / "signals_audit.db"
 
-# Friccao realista OKX 50x (0.10% taxa taker ida/volta + ~0.12% slippage medio = 0.22%)
+# Friccao realista OKX (0.10% taxa taker ida/volta + ~0.12% slippage medio = 0.22%)
 OKX_FEE_SLIP_PCT = 0.22
-STOP_LOSS_PCT = 1.00          # Stop cravado em 1.00% de preco
-BE_TRIGGER_PCT = 1.00         # Degrau 1: ao bater +1.00% (+50% ROI), trava Risco Zero
-BE_LOCK_GROSS_PCT = 0.25      # Preco de Risco Zero (+0.25% bruto cobre 0.22% taxas OKX)
-LOCK_NET_TARGET_PCT = 2.00    # Degrau 2: lucro liquido desejado ao travar (+100% ROI @ 50x)
+STOP_LOSS_PCT = 1.00          # Fallback caso nao seja passado Stop Estrutural ATR
+BE_TRIGGER_PCT = 1.00         # (Desativado no modo A2 para nao sufocar vencedores)
+BE_LOCK_GROSS_PCT = 0.25
+LOCK_NET_TARGET_PCT = 2.00    # Lucro liquido garantido ao travar (+20% ROI @ 10x)
 LOCK_GROSS_TRIGGER_PCT = 2.25 # Preco bruto na OKX para garantir +2.00% liquidos apos taxas/slippage
-TRAILING_GAP_PCT = 1.00       # Trailing sempre ativo 1.00% abaixo do pico apos travar +2%
-MAX_HOLD_HOURS = 48.0         # Encerra simulacao se passar de 48h sem definir
+TRAILING_GAP_PCT = 1.00       # Trailing sempre ativo 1.00% abaixo do pico apos travar +2.25%
+A2_LEVERAGE_REF = 10.0        # Alavancagem segura para Stop Estrutural ATR (2.5-3.0 ATR)
+MAX_HOLD_HOURS = 144.0        # Time-stop A2 (36 velas 4H = 6 dias)
 
 
 def _utc_now_iso() -> str:
@@ -131,9 +132,10 @@ class SignalAuditDB:
         entry_price: float,
         target_sr: float,
         timeframe_macro: str = "4H",
-        entry_tf: str = "15m",
+        entry_tf: str = "A2-4H",
         vol_ratio_4h: float = 0.0,
-        notes: str = "Gatilho 15m (Pullback SMA + Vol Secando)",
+        notes: str = "Motor A2 (V241 + Stop ATR + Trava +2% + Trail 1%)",
+        stop_loss_override: Optional[float] = None,
     ) -> Optional[Dict[str, Any]]:
         """Abre uma simulacao se o signal_key ainda nao existir e o ativo nao tiver outra OPEN."""
         if entry_price <= 0:
@@ -142,15 +144,17 @@ class SignalAuditDB:
         coin = symbol.replace("-USDT-SWAP", "")
 
         if side_u == "LONG":
-            stop_loss = round(entry_price * (1.0 - STOP_LOSS_PCT / 100.0), 8)
+            default_sl = round(entry_price * (1.0 - STOP_LOSS_PCT / 100.0), 8)
+            stop_loss = round(stop_loss_override, 8) if (stop_loss_override and stop_loss_override < entry_price) else default_sl
             lock_2pct_price = round(entry_price * (1.0 + LOCK_GROSS_TRIGGER_PCT / 100.0), 8)
         else:
-            stop_loss = round(entry_price * (1.0 + STOP_LOSS_PCT / 100.0), 8)
+            default_sl = round(entry_price * (1.0 + STOP_LOSS_PCT / 100.0), 8)
+            stop_loss = round(stop_loss_override, 8) if (stop_loss_override and stop_loss_override > entry_price) else default_sl
             lock_2pct_price = round(entry_price * (1.0 - LOCK_GROSS_TRIGGER_PCT / 100.0), 8)
 
+        lev = A2_LEVERAGE_REF if str(entry_tf).startswith("A2") else 50.0
         now_iso = _utc_now_iso()
         with self._lock, self._connect() as conn:
-            # Evita duplicar mesmo sinal ou abrir duas simulacoes simultaneas na mesma moeda
             exists = conn.execute(
                 "SELECT id FROM signal_simulations WHERE signal_key = ? OR (symbol = ? AND status = 'OPEN') LIMIT 1",
                 (signal_key, symbol),
@@ -171,14 +175,14 @@ class SignalAuditDB:
                     signal_key, symbol, coin, side_u, timeframe_macro, entry_tf,
                     now_iso, entry_price, entry_price, stop_loss, lock_2pct_price,
                     target_sr, stop_loss, OKX_FEE_SLIP_PCT, -OKX_FEE_SLIP_PCT,
-                    -OKX_FEE_SLIP_PCT * 50.0, round(vol_ratio_4h, 2), notes,
+                    round(-OKX_FEE_SLIP_PCT * lev, 1), round(vol_ratio_4h, 2), notes,
                 ),
             )
             conn.commit()
             row = conn.execute("SELECT * FROM signal_simulations WHERE id = ?", (cur.lastrowid,)).fetchone()
             logger.info(
-                f"[SIGNAL-AUDIT] Simulacao ABERTA: {coin} {side_u} @ {entry_price} | "
-                f"SL 1%={stop_loss} | Lock +2% liq={lock_2pct_price} | S/R={target_sr}"
+                f"[SIGNAL-AUDIT] Simulacao ABERTA ({entry_tf}): {coin} {side_u} @ {entry_price} | "
+                f"SL={stop_loss} | Lock +2% liq={lock_2pct_price}"
             )
             return dict(row) if row else None
 
@@ -230,14 +234,15 @@ class SignalAuditDB:
                 close_px: Optional[float] = None
                 closed_at: Optional[str] = None
 
-                # 1. Degrau 1 — Risco Zero em +1.00% (+50% ROI) -> trava stop em +0.25% bruto (cobre taxas OKX)
-                if not be_armed and not locked:
+                # 1. Degrau 1 (BE +1%): desativado no modo A2-4H (auditado 4 anos: sem BE +1%, WR sobe para 75-79%!)
+                is_a2_mode = str(r["entry_tf"] or "").startswith("A2")
+                if (not is_a2_mode) and (not be_armed) and (not locked):
                     hit_be = (side == "LONG" and px >= be_trigger_px) or (side == "SHORT" and px <= be_trigger_px)
                     if hit_be:
                         be_armed = 1
                         trailing = max(trailing, be_lock_px) if side == "LONG" else min(trailing, be_lock_px)
 
-                # 2. Degrau 2 — Lock +2.00% liquido (+2.25% bruto)
+                # 2. Lock +2.00% liquido (+2.25% bruto)
                 if not locked:
                     hit_lock = (side == "LONG" and px >= lock_px) or (side == "SHORT" and px <= lock_px)
                     if hit_lock:
@@ -245,7 +250,7 @@ class SignalAuditDB:
                         locked = 1
                         trailing = max(trailing, lock_px) if side == "LONG" else min(trailing, lock_px)
 
-                # 3. Se ja travou +2% liquido: SEMPRE ativa Trailing 1.00% abaixo do pico + checa alvo S/R
+                # 3. Apos travar +2% liquido: Trailing 1.00% abaixo do pico SEM TETO no modo A2 (deixa correr +4%, +5%, +10%+)
                 if locked:
                     if side == "LONG":
                         cand = entry * (1.0 + (max_fav - TRAILING_GAP_PCT) / 100.0)
@@ -254,16 +259,17 @@ class SignalAuditDB:
                         cand = entry * (1.0 - (max_fav - TRAILING_GAP_PCT) / 100.0)
                         trailing = min(trailing, lock_px, cand)
 
-                    has_far_sr = (
-                        (side == "LONG" and target_sr > lock_px * 1.003)
-                        or (side == "SHORT" and target_sr < lock_px * 0.997)
-                    )
-                    if has_far_sr:
-                        hit_sr = (side == "LONG" and px >= target_sr) or (side == "SHORT" and px <= target_sr)
-                        if hit_sr:
-                            new_status = "WIN_SR"
-                            close_px = target_sr
-                            closed_at = now_iso
+                    if not is_a2_mode:
+                        has_far_sr = (
+                            (side == "LONG" and target_sr > lock_px * 1.003)
+                            or (side == "SHORT" and target_sr < lock_px * 0.997)
+                        )
+                        if has_far_sr:
+                            hit_sr = (side == "LONG" and px >= target_sr) or (side == "SHORT" and px <= target_sr)
+                            if hit_sr:
+                                new_status = "WIN_SR"
+                                close_px = target_sr
+                                closed_at = now_iso
 
                 # 4. Checa Stop Loss / Risco Zero / Trava + Trailing
                 if new_status == "OPEN":
@@ -282,10 +288,11 @@ class SignalAuditDB:
                         close_px = trailing
                         closed_at = now_iso
 
-                # 5. Checa expiracao de 48h
+                # 5. Checa expiracao (144h no A2 / 48h nos demais)
                 if new_status == "OPEN":
                     opened_dt = _parse_iso(r["opened_at"])
-                    if opened_dt and (now_dt - opened_dt).total_seconds() >= MAX_HOLD_HOURS * 3600.0:
+                    hold_lim = MAX_HOLD_HOURS if is_a2_mode else 48.0
+                    if opened_dt and (now_dt - opened_dt).total_seconds() >= hold_lim * 3600.0:
                         final_net = gross_pct - fee_slip
                         new_status = "EXPIRED_WIN" if final_net > 0 else "EXPIRED_LOSS"
                         close_px = px
@@ -294,7 +301,8 @@ class SignalAuditDB:
                 eval_px = close_px if close_px is not None else px
                 eval_gross = ((eval_px - entry) / entry * 100.0) if side == "LONG" else ((entry - eval_px) / entry * 100.0)
                 eval_net = eval_gross - fee_slip
-                eval_roi_50x = eval_net * 50.0
+                lev = A2_LEVERAGE_REF if is_a2_mode else 50.0
+                eval_roi_50x = eval_net * lev
 
                 conn.execute(
                     """

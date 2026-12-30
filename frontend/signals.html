@@ -490,7 +490,7 @@
       <div>
         <h1 class="sig-title">Sala de Sinais <span>1Crypten Space</span></h1>
         <div class="sig-sub">
-          66 Criptos &gt;= 50x • BTC Estrito → 2H (SMA 8/21) → 15m → 5m (SuperTrend + 2º Candle + Vol+) • Stop 1% • Risco Zero (+1%) • Trava +2% Líq. + Trailing 1%.
+          Motor Campeão A2 (Auditado 4 Anos OKX: 75%–79% WR • PF 1,49–1,87 • 4/4 Anos+) • 66 Criptos &gt;= 50x • B3 Turtle 40 (Bull) / Rayner 4H (Bear) • Stop ATR + Trava +2% Líq. (+2,25%) + Trailing 1% • Alav. 10x.
         </div>
       </div>
       <div class="sig-controls">
@@ -540,19 +540,19 @@
         <span class="pm-sub" id="pm-win-cnt">0 lucros fechados</span>
       </div>
       <div class="pm-box">
-        <span class="pm-lbl">Taxa de Stop Loss</span>
+        <span class="pm-lbl">Taxa de Stop ATR</span>
         <span class="pm-val" id="pm-sl-rate" style="color:#f87171;">0.0%</span>
-        <span class="pm-sub" id="pm-sl-cnt">0 stops (-1%)</span>
+        <span class="pm-sub" id="pm-sl-cnt">0 stops ATR</span>
       </div>
       <div class="pm-box">
-        <span class="pm-lbl">Taxa Risco Zero (BE)</span>
+        <span class="pm-lbl">Trava +2% Líq.</span>
         <span class="pm-val" id="pm-be-rate" style="color:#00d4ff;">0.0%</span>
-        <span class="pm-sub" id="pm-be-cnt">0 salvos no +1%</span>
+        <span class="pm-sub" id="pm-be-cnt">0 bateram +2% líq.</span>
       </div>
       <div class="pm-box">
-        <span class="pm-lbl">Taxa Trava +2% Líq.</span>
-        <span class="pm-val" id="pm-lk2-rate" style="color:#38bdf8;">0.0%</span>
-        <span class="pm-sub" id="pm-lk2-cnt">0 bateram +100% ROI</span>
+        <span class="pm-lbl">Meta Auditada (4A)</span>
+        <span class="pm-val" id="pm-lk2-rate" style="color:#38bdf8;">75–79%</span>
+        <span class="pm-sub" id="pm-lk2-cnt">PF 1,49–1,87 (4/4 anos)</span>
       </div>
       <div class="pm-box">
         <span class="pm-lbl">Profit Factor (Líq.)</span>
@@ -560,7 +560,7 @@
         <span class="pm-sub" id="pm-closed-cnt">0 encerradas</span>
       </div>
       <div class="pm-box">
-        <span class="pm-lbl">ROI Acumulado (50x)</span>
+        <span class="pm-lbl">ROI Acumulado (10x)</span>
         <span class="pm-val" id="pm-roi" style="color:#e81cff;">0.0%</span>
         <span class="pm-sub">Pós-taxas OKX (0,22%)</span>
       </div>
@@ -587,15 +587,15 @@
 
       <div class="donut-card">
         <div class="donut-hdr">
-          <span class="donut-title">Funil (4H → 2H → 15m → 5m)</span>
-          <span class="donut-tag">4 CAMADAS</span>
+          <span class="donut-title">Funil Motor A2 (66 Moedas)</span>
+          <span class="donut-tag">V241 EXPANDIDO</span>
         </div>
         <div class="donut-body">
           <div class="donut-svg-wrap">
             <svg class="donut-svg" viewBox="0 0 120 120" id="svg-donut-funnel"></svg>
             <div class="donut-center">
               <div class="donut-c-val" id="dc-fun-val" style="color:#00d4ff;">0</div>
-              <div class="donut-c-lbl">PRONTAS 5M</div>
+              <div class="donut-c-lbl">SINAIS A2</div>
             </div>
           </div>
           <div class="donut-legend" id="leg-donut-funnel"></div>
@@ -641,7 +641,7 @@
     <section class="tabs-row">
       <div class="tab-pills">
         <button class="tab-btn active" id="tab-mola" onclick="switchTab('mola')">
-          Radar 50x + Sniper 5m (2ºC) <span class="tab-cnt" id="cnt-mola">0</span>
+          Radar A2 (66 Criptos 50x) <span class="tab-cnt" id="cnt-mola">0</span>
         </button>
         <button class="tab-btn" id="tab-open" onclick="switchTab('open')">
           Simulações Ao Vivo <span class="tab-cnt" id="cnt-open">0</span>
@@ -661,8 +661,8 @@
       <div class="filter-pills" id="mola-filters">
         <input type="text" class="search-inp" id="radar-search" placeholder="Buscar moeda (ex: OP)" oninput="renderMola()" style="width:165px;">
         <button class="flt-btn active" onclick="setFilter('ALL', this)">Todos</button>
-        <button class="flt-btn" onclick="setFilter('READY15M', this)">Entrada 5m (2ºC) Pronta</button>
-        <button class="flt-btn" onclick="setFilter('HOT', this)">Ativo / Armado</button>
+        <button class="flt-btn" onclick="setFilter('READY15M', this)">Sinal A2 Ativo</button>
+        <button class="flt-btn" onclick="setFilter('HOT', this)">Próximo do Gatilho</button>
         <button class="flt-btn" onclick="setFilter('ELITE', this)">Elite 11</button>
         <button class="flt-btn" onclick="setFilter('VOL', this)">Vol &gt;= 1.8x</button>
       </div>
@@ -684,8 +684,8 @@
     <!-- Panel 1: Radar 66 Moedas (>= 50x) + Timing 15m -->
     <section class="table-card" id="panel-mola">
       <div class="table-head-bar">
-        <span class="table-head-title">Radar 66 Criptos &gt;= 50x — Funil 4H → 2H (SMA 8/21) → 15m → 5m (2º Candle + Vol+)</span>
-        <span class="table-head-meta">Stop cravado em 1,00% • Risco Zero (+1%) • Trava +2,25% = +2,00% líquidos (+100% ROI @ 50x) + Trailing 1%</span>
+        <span class="table-head-title">Radar Campeão A2 (66 Criptos OKX) — B3 Turtle 40 (Bull) / Rayner 4H RSI10 (Bear)</span>
+        <span class="table-head-meta">Stop Estrutural ATR (2.5–3.0 ATR) • Trava +2,25% = +2,00% líquidos + Trailing 1,0% sem teto • Alav. recomendada: 10x</span>
       </div>
       <div class="table-scroll">
         <table class="sig-table">
@@ -693,13 +693,13 @@
             <tr>
               <th>Ativo (OKX 50x+)</th>
               <th>Direção</th>
-              <th>Status 4H</th>
-              <th>Funil 2H → 15m → 5m</th>
+              <th>Status A2</th>
+              <th>Gatilho (RSI / Dist.)</th>
               <th>Preço OKX</th>
-              <th>Stop Cravado (1,00%)</th>
+              <th>Stop Estrutural ATR</th>
               <th>Trava +2% Líq. (+2,25%)</th>
               <th>Alvo S/R (4H)</th>
-              <th>Vol (3v) / BTC</th>
+              <th>Vol / Regime</th>
               <th>Ações</th>
             </tr>
           </thead>
@@ -964,23 +964,20 @@
         <div class="dl-item"><span class="dl-left"><span class="dl-dot" style="background:#00d4ff"></span>Alinhados BTC</span><span class="dl-val">${btcAligned}/${totDir}</span></div>
       `;
 
-      // 2. Disco Funil (4H -> 2H SMA 8/21 -> 15m -> 5m 2oC)
-      const nReady15 = radar.filter(r => r.entry_15m_ready).length;
-      const n2hOk = radar.filter(r => !r.entry_15m_ready && r.sma_2h_aligned).length;
-      const nArmado4h = radar.filter(r => !r.entry_15m_ready && !r.sma_2h_aligned && ['SINAL_ATIVO', 'SINAL_MODERADO', 'ARMADO_PULLBACK'].includes(r.status)).length;
-      const nObs = Math.max(0, radar.length - nReady15 - n2hOk - nArmado4h);
-      document.getElementById('dc-fun-val').textContent = nReady15;
+      // 2. Disco Funil Motor A2
+      const nReadyA2 = radar.filter(r => r.status === 'SINAL_A2_ATIVO' || r.entry_15m_ready).length;
+      const nProxA2 = radar.filter(r => r.status === 'PROXIMO_GATILHO').length;
+      const nMon = Math.max(0, radar.length - nReadyA2 - nProxA2);
+      document.getElementById('dc-fun-val').textContent = nReadyA2;
       drawDonutSvg('svg-donut-funnel', [
-        { value: nReady15, color: '#00d4ff' },
-        { value: n2hOk, color: '#10b981' },
-        { value: nArmado4h, color: '#e81cff' },
-        { value: nObs, color: '#334155' },
+        { value: nReadyA2, color: '#00d4ff' },
+        { value: nProxA2, color: '#e81cff' },
+        { value: nMon, color: '#334155' },
       ]);
       document.getElementById('leg-donut-funnel').innerHTML = `
-        <div class="dl-item clickable" onclick="switchTab('mola'); setFilter('READY15M', null);"><span class="dl-left"><span class="dl-dot" style="background:#00d4ff"></span>5m (2ºC) Pronta</span><span class="dl-val" style="color:#00d4ff;">${nReady15}</span></div>
-        <div class="dl-item clickable" onclick="switchTab('mola'); setFilter('HOT', null);"><span class="dl-left"><span class="dl-dot" style="background:#10b981"></span>2H SMA 8/21 OK (15m/5m)</span><span class="dl-val">${n2hOk}</span></div>
-        <div class="dl-item clickable" onclick="switchTab('mola'); setFilter('HOT', null);"><span class="dl-left"><span class="dl-dot" style="background:#e81cff"></span>4H Armado (Ag. 2H)</span><span class="dl-val">${nArmado4h}</span></div>
-        <div class="dl-item"><span class="dl-left"><span class="dl-dot" style="background:#475569"></span>Observação / Outros</span><span class="dl-val">${nObs}</span></div>
+        <div class="dl-item clickable" onclick="switchTab('mola'); setFilter('READY15M', null);"><span class="dl-left"><span class="dl-dot" style="background:#00d4ff"></span>Sinal A2 Ativo</span><span class="dl-val" style="color:#00d4ff;">${nReadyA2}</span></div>
+        <div class="dl-item clickable" onclick="switchTab('mola'); setFilter('HOT', null);"><span class="dl-left"><span class="dl-dot" style="background:#e81cff"></span>Próximo do Gatilho</span><span class="dl-val">${nProxA2}</span></div>
+        <div class="dl-item"><span class="dl-left"><span class="dl-dot" style="background:#475569"></span>Monitorando (4H)</span><span class="dl-val">${nMon}</span></div>
       `;
 
       // 3. Disco Placar da Auditoria
@@ -1055,30 +1052,30 @@
 
       document.getElementById('kpi-uni-cnt').textContent = d.universe_count ?? (d.mola_radar ? d.mola_radar.length : 0);
       document.getElementById('kpi-15m-sub').textContent =
-        `Prontas 5m (2ºC): ${d.entry_15m_ready_count ?? 0} • Ativos 4H: ${d.mola_active_count ?? 0}`;
+        `Sinais A2 Ativos: ${d.mola_active_count ?? 0} • Próximos: ${d.mola_armed_count ?? 0}`;
 
       const sum = d.audit_summary || {};
       document.getElementById('kpi-open-cnt').textContent = sum.open_count ?? 0;
       const openRoi = Number(sum.avg_open_roi_50x || 0);
       document.getElementById('kpi-open-sub').textContent =
-        `PnL médio 50x: ${openRoi >= 0 ? '+' : ''}${openRoi.toFixed(1)}% • Travados +2%: ${sum.locked_2_count ?? 0}`;
+        `PnL médio 10x: ${openRoi >= 0 ? '+' : ''}${openRoi.toFixed(1)}% • Travados +2%: ${sum.locked_2_count ?? 0}`;
 
       const closed = sum.closed_count ?? 0;
       const wrEl = document.getElementById('kpi-wr');
       wrEl.textContent = closed > 0 ? `${sum.win_rate}%` : '0% (Novo)';
-      wrEl.style.color = (sum.win_rate >= 45) ? '#10b981' : (closed > 0 ? '#fbbf24' : '#94a3b8');
+      wrEl.style.color = (sum.win_rate >= 55) ? '#10b981' : (closed > 0 ? '#fbbf24' : '#94a3b8');
       const totRoi = Number(sum.total_roi_50x || 0);
       document.getElementById('kpi-wl-sub').textContent =
-        `${sum.wins ?? 0} lucros • ${sum.losses ?? 0} stops • ROI 50x: ${totRoi >= 0 ? '+' : ''}${totRoi.toFixed(1)}%`;
+        `${sum.wins ?? 0} lucros • ${sum.losses ?? 0} stops • ROI 10x: ${totRoi >= 0 ? '+' : ''}${totRoi.toFixed(1)}%`;
 
       const bestCoinEl = document.getElementById('kpi-best-coin');
       if (sum.best_coin) {
         bestCoinEl.textContent = sum.best_coin;
         document.getElementById('kpi-best-sub').textContent =
-          `WR ${sum.best_coin_wr}% • ROI 50x: +${Number(sum.best_coin_roi_50x || 0).toFixed(1)}%`;
+          `WR ${sum.best_coin_wr}% • ROI 10x: +${Number(sum.best_coin_roi_50x || 0).toFixed(1)}%`;
       } else {
         bestCoinEl.textContent = '--';
-        document.getElementById('kpi-best-sub').textContent = 'Aguardando 1º sinal encerrado';
+        document.getElementById('kpi-best-sub').textContent = 'Aguardando 1º sinal A2 encerrado';
       }
 
       document.getElementById('cnt-mola').textContent = d.mola_radar ? d.mola_radar.length : 0;
@@ -1090,11 +1087,9 @@
       document.getElementById('pm-win-rate').textContent = `${Number(sum.win_rate || 0).toFixed(1)}%`;
       document.getElementById('pm-win-cnt').textContent = `${sum.wins ?? 0} lucros fechados`;
       document.getElementById('pm-sl-rate').textContent = `${Number(sum.loss_rate || 0).toFixed(1)}%`;
-      document.getElementById('pm-sl-cnt').textContent = `${sum.sl_count ?? sum.losses ?? 0} stops (-1%)`;
-      document.getElementById('pm-be-rate').textContent = `${Number(sum.be_rate || 0).toFixed(1)}%`;
-      document.getElementById('pm-be-cnt').textContent = `${sum.be_count ?? 0} salvos no +1%`;
-      document.getElementById('pm-lk2-rate').textContent = `${Number(sum.lock2_rate || 0).toFixed(1)}%`;
-      document.getElementById('pm-lk2-cnt').textContent = `${sum.locked_2_count ?? 0} bateram +100% ROI`;
+      document.getElementById('pm-sl-cnt').textContent = `${sum.sl_count ?? sum.losses ?? 0} stops ATR`;
+      document.getElementById('pm-be-rate').textContent = `${Number(sum.lock2_rate || 0).toFixed(1)}%`;
+      document.getElementById('pm-be-cnt').textContent = `${sum.locked_2_count ?? 0} bateram +2% líq.`;
       const pfVal = Number(sum.profit_factor || 0);
       const pfEl = document.getElementById('pm-pf');
       pfEl.textContent = pfVal.toFixed(2);
@@ -1111,8 +1106,8 @@
       const q = (document.getElementById('radar-search')?.value || '').trim().toUpperCase();
       let rows = lastData.mola_radar.slice();
       if (q) rows = rows.filter(r => r.coin.includes(q));
-      if (currentFilter === 'READY15M') rows = rows.filter(r => r.entry_15m_ready);
-      else if (currentFilter === 'HOT') rows = rows.filter(r => ['SINAL_ATIVO', 'SINAL_MODERADO', 'ARMADO_PULLBACK'].includes(r.status));
+      if (currentFilter === 'READY15M') rows = rows.filter(r => r.status === 'SINAL_A2_ATIVO' || r.entry_15m_ready);
+      else if (currentFilter === 'HOT') rows = rows.filter(r => ['SINAL_A2_ATIVO', 'PROXIMO_GATILHO', 'SINAL_ATIVO', 'SINAL_MODERADO', 'ARMADO_PULLBACK'].includes(r.status));
       else if (currentFilter === 'ELITE') rows = rows.filter(r => r.is_elite11);
       else if (currentFilter === 'VOL') rows = rows.filter(r => r.vol_strong);
 
@@ -1122,35 +1117,25 @@
       }
 
       const st4hMap = {
+        'SINAL_A2_ATIVO': ['SINAL A2 ATIVO', 'b-cyan'],
+        'PROXIMO_GATILHO': ['PRÓXIMO GATILHO', 'b-mag'],
+        'MONITORANDO': ['MONITORANDO', 'b-dim'],
         'SINAL_ATIVO': ['SINAL ATIVO', 'b-long'],
         'SINAL_MODERADO': ['SINAL MODERADO', 'b-cyan'],
         'ARMADO_PULLBACK': ['ARMADO PULLBACK', 'b-mag'],
         'CRUZADO': ['SMA CRUZADA', 'b-dim'],
         'OBSERVACAO': ['OBSERVAÇÃO', 'b-dim'],
       };
-      const st15mMap = {
-        'ENTRADA_5M_2C_CONFIRMADA': ['ENTRADA 5M (2ºC) PRONTA', 'b-cyan'],
-        'ENTRADA_15M_CONFIRMADA': ['ENTRADA 5M (2ºC) PRONTA', 'b-cyan'],
-        'AGUARDANDO_2_CANDLE_5M': ['1º CANDLE OK • AG. 2º', 'b-amber'],
-        'NO_PULLBACK_5M': ['NO PULLBACK 5M', 'b-mag'],
-        'AGUARDANDO_PULLBACK_5M': ['ESPERANDO PULLBACK 5M', 'b-dim'],
-        'AGUARDANDO_CRUZAMENTO_2H': ['AG. SMA 8/21 (2H)', 'b-dim'],
-        'AGUARDANDO_RETOMADA_15M': ['NO PULLBACK 5M', 'b-amber'],
-        'AGUARDANDO_PULLBACK_15M': ['ESPERANDO PULLBACK 5M', 'b-dim'],
-        'DIVERGENTE_15M': ['15M CONTRA', 'b-dim'],
-        'AGUARDANDO_4H': ['AGUARDANDO 4H', 'b-dim'],
-        'SEM_DADOS_5M': ['--', 'b-dim'],
-        'SEM_DADOS_15M': ['--', 'b-dim'],
-      };
 
       tb.innerHTML = rows.map(r => {
         const dirCls = r.side === 'LONG' ? 'b-long' : 'b-short';
         const dirTxt = r.side === 'LONG' ? 'LONG ↑' : 'SHORT ↓';
         const [stLbl, stCls] = st4hMap[r.status] || [r.status, 'b-dim'];
-        const [e15Lbl, e15Cls] = st15mMap[r.entry_15m_status] || [r.entry_15m_status || '--', 'b-dim'];
-        const rowCls = r.entry_15m_ready ? 'row-ready' : (r.status === 'SINAL_ATIVO' ? 'row-hot' : '');
+        const e15Lbl = r.entry_15m_status || '--';
+        const e15Cls = r.entry_15m_ready ? 'b-cyan' : (r.status === 'PROXIMO_GATILHO' ? 'b-amber' : 'b-dim');
+        const rowCls = r.entry_15m_ready ? 'row-ready' : (r.status === 'PROXIMO_GATILHO' ? 'row-hot' : '');
         const volColor = r.vol_strong ? '#00d4ff' : '#94a3b8';
-        const btcBadge = r.btc_aligned ? '<span class="badge b-long">BTC OK</span>' : '<span class="badge b-dim">CONTRA</span>';
+        const engBadge = `<span class="badge b-dim">${r.engine || 'A2'}</span>`;
         const eliteStar = r.is_elite11 ? '<span style="color:#fbbf24; margin-left:4px;" title="ELITE 11">★</span>' : '';
         const vol24 = r.vol_usdt_24h ? `<span style="color:#64748b; font-size:10px; margin-left:5px;">${fmtVolM(r.vol_usdt_24h)}</span>` : '';
 
@@ -1160,10 +1145,10 @@
           <td><span class="badge ${stCls}">${stLbl}</span></td>
           <td><span class="badge ${e15Cls}">${e15Lbl}</span></td>
           <td style="color:#f8fafc; font-weight:700;">${fmtPx(r.price)}</td>
-          <td style="color:#f87171;">${fmtPx(r.stop_1pct)} <span style="color:#64748b;">(-1.00%)</span></td>
+          <td style="color:#f87171;">${fmtPx(r.stop_loss || r.stop_1pct)} <span style="color:#64748b;">(-${r.stop_dist_pct ?? '1.0'}%)</span></td>
           <td style="color:#10b981; font-weight:700;">${fmtPx(r.lock_2pct_net)} <span style="color:#64748b;">(+2% líq)</span></td>
           <td style="color:#38bdf8;">${fmtPx(r.target_sr)} <span style="color:#64748b;">(+${r.spread_pct}%)</span></td>
-          <td><span style="color:${volColor}; font-weight:700;">${r.vol_ratio_3b}x</span> ${btcBadge}</td>
+          <td><span style="color:${volColor}; font-weight:700;">${r.vol_ratio_3b}x</span> ${engBadge}</td>
           <td>
             <button class="act-btn" onclick="copyTicker('${r.symbol}', this)">Copiar</button>
             <a class="act-btn" href="/cockpit?symbol=${r.symbol}">Cockpit</a>

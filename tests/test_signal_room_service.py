@@ -124,6 +124,7 @@ def test_signal_audit_db_tracks_lock_2pct_and_stop_1pct_and_ranking(tmp_path: Pa
         side="SHORT",
         entry_price=1.000,
         target_sr=0.950,
+        entry_tf="15m",
     )
     assert s1 is not None
     assert abs(s1["stop_loss"] - 1.010) < 1e-6
@@ -176,6 +177,7 @@ def test_signal_audit_db_breakeven_1pct_and_always_active_trailing(tmp_path: Pat
         side="LONG",
         entry_price=1.000,
         target_sr=1.080,
+        entry_tf="15m",
     )
     db.update_open_simulations({"FIL-USDT-SWAP": 1.012})  # arma BE em 1.0025
     opens = db.get_open_simulations()
@@ -192,6 +194,7 @@ def test_signal_audit_db_breakeven_1pct_and_always_active_trailing(tmp_path: Pat
         side="LONG",
         entry_price=1.000,
         target_sr=1.100,
+        entry_tf="15m",
     )
     db.update_open_simulations({"OP-USDT-SWAP": 1.057})  # trava +2.25% e sobe trailing para 1.047
     db.update_open_simulations({"OP-USDT-SWAP": 1.045})  # bate trailing em 1.047
@@ -227,5 +230,34 @@ def test_strict_btc_neutral_blocks_long_and_2h_sma_cross_gate():
     info_blocked = analyze_entry_15m_5m_2nd(bars, bars, direction=1, candles_2h=bars2h_bear)
     assert info_blocked["entry_15m_ready"] is False
     assert info_blocked["entry_15m_status"] == "AGUARDANDO_CRUZAMENTO_2H"
+
+
+def test_a2_mode_uses_structural_atr_stop_skips_early_be_and_trails_uncapped(tmp_path: Path):
+    db = SignalAuditDB(db_path=tmp_path / "test_a2.db")
+    s = db.open_simulation(
+        signal_key="A2_OP_4H_1",
+        symbol="OP-USDT-SWAP",
+        side="LONG",
+        entry_price=1.000,
+        target_sr=1.040,
+        entry_tf="A2-4H",
+        stop_loss_override=0.940,  # 6% structural ATR stop
+    )
+    assert s is not None
+    assert abs(s["stop_loss"] - 0.940) < 1e-6
+
+    # Sobe +1.2% e recua para +0.1% -> no modo A2 NAO arma BE +1% precoce (permanece OPEN!)
+    db.update_open_simulations({"OP-USDT-SWAP": 1.012})
+    db.update_open_simulations({"OP-USDT-SWAP": 1.001})
+    assert len(db.get_open_simulations()) == 1
+
+    # Dispara +6.0% (passa do S/R 1.040 sem teto!) e recua 1.1% -> sai no WIN_TRAIL ~+4.78% liq (+47.8% ROI @ 10x)
+    db.update_open_simulations({"OP-USDT-SWAP": 1.060})
+    db.update_open_simulations({"OP-USDT-SWAP": 1.048})
+    hist = db.get_history(coin="OP")
+    assert hist[0]["status"] == "WIN_TRAIL"
+    assert hist[0]["net_pct"] > 4.5
+    assert hist[0]["net_roi_50x"] > 45.0  # 10x ROI
+
 
 
